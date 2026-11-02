@@ -1,0 +1,7 @@
+# Vérification de openapi.yaml : npx @redocly/cli lint docs/api/openapi.yaml
+extends:
+  - recommended
+
+rules:
+  # API propriétaire, non publiée sous licence.
+  info-license: off

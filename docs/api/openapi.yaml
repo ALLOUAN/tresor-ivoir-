@@ -1,0 +1,853 @@
+openapi: 3.1.0
+
+info:
+  title: API Trésors d'Ivoire — v1
+  version: 1.0.0
+  summary: Points d'accès partagés entre le site web et l'application mobile.
+  description: |
+    API REST de **Trésors d'Ivoire** (tourisme, culture et patrimoine de Côte d'Ivoire), consommée par
+    l'application mobile Flutter. Elle réutilise les modèles, règles et services du site : aucune règle
+    métier n'est dupliquée dans l'application.
+
+    ## Règles communes
+    - **Format** : toujours du JSON, y compris pour les erreurs (`Accept: application/json` est imposé par le serveur).
+    - **Langue** : en-tête `Accept-Language: fr` ou `en` (français par défaut). La réponse indique `Content-Language`.
+      Les textes (titres, messages d'erreur) sont déjà traduits et s'affichent tels quels.
+    - **Connexion** : jeton Sanctum, en-tête `Authorization: Bearer <token>`. Un jeton par appareil, valable
+      `MOBILE_TOKEN_TTL_DAYS` jours (90 par défaut).
+    - **Listes** : paginées (`data`, `links`, `meta`) ; paramètres `page` et `per_page` (50 au plus).
+    - **Fiches** : `{ "data": { … } }`.
+    - **Dates** : ISO 8601 avec fuseau (`2026-11-02T20:00:00+00:00` ; heure d'Abidjan = UTC).
+    - **Prix** : nombre en francs CFA, `currency: "XOF"`.
+    - **Images** : URL absolues.
+    - **Limites** : 120 requêtes/min par compte (ou adresse IP) ; 10/min pour connexion, inscription et codes.
+      Au-delà : **429** avec l'en-tête `Retry-After`.
+
+    ## Évolution
+    Ajouter un champ reste possible en v1 : les clients doivent **ignorer les champs inconnus**.
+    Toute modification incompatible (champ supprimé ou renommé, sens changé) se fait dans une **v2**.
+
+    Conformité de ce document avec l'API réelle : `docs/api/contract/` (voir `docs/api/README.md`).
+  contact:
+    name: Trésors d'Ivoire
+
+servers:
+  - url: http://10.0.2.2:8001/api/v1
+    description: Développement — serveur du PC vu depuis l'émulateur Android (`php artisan serve --port=8001`)
+  - url: http://127.0.0.1:8001/api/v1
+    description: Développement — depuis le PC
+  - url: https://tresorsivoire.test/api/v1
+    description: Développement — Laragon
+  - url: https://{domaine}/api/v1
+    description: Recette ou production
+    variables:
+      domaine:
+        default: tresorsivoire.ci
+
+tags:
+  - name: Démarrage
+    description: Informations lues au lancement de l'application.
+  - name: Compte
+    description: Connexion par jeton, inscription voyageur, vérification de l'e-mail.
+  - name: Événements
+    description: Agenda culturel — mêmes règles que la page /evenements du site.
+
+security: []
+
+paths:
+  /meta:
+    get:
+      tags: [Démarrage]
+      operationId: getMeta
+      summary: Informations de démarrage
+      description: |
+        Version minimale de l'application (en dessous : mise à jour obligatoire), mode maintenance,
+        coordonnées, réseaux sociaux, pages d'information et langues prises en charge.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Informations de démarrage.
+          headers:
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Meta'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/login:
+    post:
+      tags: [Compte]
+      operationId: login
+      summary: Connexion
+      description: |
+        Échange e-mail + mot de passe contre un jeton propre à cet appareil.
+        Les comptes désactivés et les comptes administrateurs (double authentification, site uniquement) sont refusés.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Connexion réussie.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '403':
+          description: Compte désactivé ou compte administrateur.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                message: Les comptes administrateurs se connectent sur le site web.
+        '422':
+          description: |
+            Données invalides, ou e-mail / mot de passe incorrect (message porté par le champ `email`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              example:
+                message: Email ou mot de passe incorrect.
+                errors:
+                  email: [Email ou mot de passe incorrect.]
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/register:
+    post:
+      tags: [Compte]
+      operationId: register
+      summary: Inscription voyageur
+      description: |
+        Crée un compte voyageur et renvoie directement un jeton. Un code à 6 chiffres part par e-mail
+        (à saisir avec `POST /auth/email/verify`). Si l'e-mail ne part pas, l'inscription réussit quand même
+        et `message` l'indique ; le code se renvoie avec `POST /auth/email/resend`.
+        Les prestataires s'inscrivent sur le site (abonnement).
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Compte créé, jeton délivré.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/TokenResponse'
+                  - type: object
+                    required: [message]
+                    properties:
+                      message:
+                        type: string
+                        description: Invitation à saisir le code, ou avertissement si l'e-mail n'a pas pu partir.
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/password/forgot:
+    post:
+      tags: [Compte]
+      operationId: forgotPassword
+      summary: Mot de passe oublié
+      description: |
+        Envoie le lien de réinitialisation (la réinitialisation se fait sur le site). La réponse est la même
+        que le compte existe ou non, pour ne pas révéler les adresses inscrites.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          $ref: '#/components/responses/Message'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/me:
+    get:
+      tags: [Compte]
+      operationId: getMe
+      summary: Profil de l'utilisateur connecté
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Profil.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/logout:
+    post:
+      tags: [Compte]
+      operationId: logout
+      summary: Déconnexion
+      description: Supprime le jeton de cet appareil uniquement (les autres appareils restent connectés).
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          $ref: '#/components/responses/Message'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/email/resend:
+    post:
+      tags: [Compte]
+      operationId: resendEmailCode
+      summary: Renvoyer le code de vérification
+      description: Renvoie un code à 6 chiffres. Si l'adresse est déjà vérifiée, répond 200 sans rien envoyer.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          $ref: '#/components/responses/Message'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          description: L'e-mail n'a pas pu être envoyé ; réessayer dans quelques minutes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/email/verify:
+    post:
+      tags: [Compte]
+      operationId: verifyEmail
+      summary: Vérifier l'adresse e-mail
+      description: |
+        Valide le code à 6 chiffres reçu par e-mail (espaces et tirets ignorés). Code expiré ou incorrect :
+        422 sur le champ `code`. Adresse déjà vérifiée : 200.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  description: 6 chiffres.
+                  examples: ['482913']
+      responses:
+        '200':
+          description: Adresse vérifiée.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, user]
+                properties:
+                  message:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /events:
+    get:
+      tags: [Événements]
+      operationId: listEvents
+      summary: Agenda des événements
+      description: Événements publiés, triés par date, filtrables par période, catégorie, ville et texte.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: periode
+          in: query
+          description: |
+            `upcoming` (défaut) : à venir **et en cours** ; `past` : terminés ; `all` : tous.
+          schema:
+            type: string
+            enum: [upcoming, past, all]
+            default: upcoming
+        - name: categorie
+          in: query
+          description: Slug d'une catégorie (voir `GET /event-categories`).
+          schema:
+            type: string
+            maxLength: 120
+          example: festivals
+        - name: ville
+          in: query
+          description: Nom exact de la ville.
+          schema:
+            type: string
+            maxLength: 150
+          example: Abidjan
+        - name: q
+          in: query
+          description: Recherche libre (titre, lieu…).
+          schema:
+            type: string
+            maxLength: 100
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: Page d'événements.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/EventSummary'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /events/{slug}:
+    get:
+      tags: [Événements]
+      operationId: getEvent
+      summary: Fiche d'un événement
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+          example: festival-masques-man-2025
+      responses:
+        '200':
+          description: Fiche complète.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/EventDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /event-categories:
+    get:
+      tags: [Événements]
+      operationId: listEventCategories
+      summary: Catégories d'événements
+      description: Toutes les catégories (non paginé), avec le nombre d'événements à venir ou en cours.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Catégories, dans l'ordre d'affichage.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/EventCategory'
+                        - type: object
+                          required: [events_count]
+                          properties:
+                            events_count:
+                              type: integer
+                              minimum: 0
+                              description: Événements publiés à venir ou en cours.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+components:
+  securitySchemes:
+    sanctum:
+      type: http
+      scheme: bearer
+      description: Jeton renvoyé par `POST /auth/login` ou `POST /auth/register` (Laravel Sanctum).
+
+  parameters:
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      description: Langue des textes renvoyés.
+      schema:
+        type: string
+        enum: [fr, en]
+        default: fr
+    Page:
+      name: page
+      in: query
+      description: Numéro de page (à partir de 1).
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PerPage:
+      name: per_page
+      in: query
+      description: Éléments par page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+
+  headers:
+    ContentLanguage:
+      description: Langue effectivement utilisée (`fr` ou `en`).
+      schema:
+        type: string
+        enum: [fr, en]
+
+  responses:
+    Message:
+      description: Opération effectuée ; `message` est affichable tel quel.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthenticated:
+      description: Jeton absent, invalide ou expiré — renvoyer vers l'écran de connexion.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Connexion requise.
+    NotFound:
+      description: Fiche introuvable ou non publiée.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Ressource introuvable.
+    ValidationFailed:
+      description: Données invalides — un ou plusieurs messages par champ.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+    TooManyRequests:
+      description: Trop de requêtes — attendre le nombre de secondes indiqué.
+      headers:
+        Retry-After:
+          description: Secondes avant de réessayer.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Trop de tentatives. Réessayez dans quelques instants.
+
+  schemas:
+    # ── Erreurs ───────────────────────────────────────────────────────────────
+    Error:
+      type: object
+      description: Message traduit, affichable tel quel. Sert aussi aux confirmations.
+      required: [message]
+      properties:
+        message:
+          type: string
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message:
+          type: string
+          description: Premier message (suivi de « (and N more errors) » s'il y en a plusieurs).
+        errors:
+          type: object
+          description: Messages par champ du formulaire.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          examples:
+            - email: [Adresse e-mail invalide.]
+              password: [Le mot de passe est obligatoire.]
+
+    # ── Pagination ────────────────────────────────────────────────────────────
+    PaginatedEnvelope:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data:
+          type: array
+        links:
+          type: object
+          required: [first, last, prev, next]
+          properties:
+            first: { type: [string, 'null'], format: uri }
+            last: { type: [string, 'null'], format: uri }
+            prev: { type: [string, 'null'], format: uri }
+            next: { type: [string, 'null'], format: uri }
+        meta:
+          type: object
+          required: [current_page, last_page, per_page, total]
+          properties:
+            current_page: { type: integer, minimum: 1 }
+            last_page: { type: integer, minimum: 1 }
+            per_page: { type: integer, minimum: 1 }
+            total: { type: integer, minimum: 0 }
+            from: { type: [integer, 'null'], description: Rang du premier élément (null si page vide). }
+            to: { type: [integer, 'null'], description: Rang du dernier élément (null si page vide). }
+            path: { type: string, format: uri }
+            links:
+              type: array
+              description: Liens de pagination prêts à afficher (inutiles sur mobile).
+              items:
+                type: object
+                properties:
+                  url: { type: [string, 'null'] }
+                  label: { type: string }
+                  page: { type: [integer, 'null'] }
+                  active: { type: boolean }
+
+    # ── Démarrage ─────────────────────────────────────────────────────────────
+    Meta:
+      type: object
+      required: [api_version, app, site, pages, locales, currency]
+      properties:
+        api_version:
+          const: v1
+        app:
+          type: object
+          required: [android]
+          properties:
+            android:
+              type: object
+              required: [min_version, latest_version, store_url]
+              properties:
+                min_version:
+                  type: string
+                  description: En dessous de cette version, l'application impose la mise à jour.
+                  examples: [1.0.0]
+                latest_version:
+                  type: string
+                  examples: [1.2.0]
+                store_url:
+                  type: string
+                  format: uri
+        site:
+          type: object
+          required: [name, url, maintenance, contact, social]
+          properties:
+            name: { type: string }
+            url: { type: string, format: uri }
+            maintenance:
+              type: boolean
+              description: Site en maintenance — l'application affiche un message d'attente.
+            contact:
+              type: object
+              properties:
+                phone_1: { type: [string, 'null'] }
+                phone_2: { type: [string, 'null'] }
+                email_primary: { type: [string, 'null'] }
+                email_secondary: { type: [string, 'null'] }
+                contact_form_email: { type: [string, 'null'] }
+                opening_hours: { type: [string, 'null'] }
+                address: { type: [string, 'null'] }
+                latitude: { type: [number, string, 'null'] }
+                longitude: { type: [number, string, 'null'] }
+            social:
+              type: object
+              properties:
+                facebook_url: { type: [string, 'null'] }
+                twitter_url: { type: [string, 'null'] }
+                linkedin_url: { type: [string, 'null'] }
+                instagram_url: { type: [string, 'null'] }
+                youtube_url: { type: [string, 'null'] }
+                whatsapp_phone: { type: [string, 'null'] }
+        pages:
+          type: array
+          description: Pages d'information du site (FAQ, mentions légales, confidentialité, CGU…).
+          items:
+            type: object
+            required: [slug, title, url]
+            properties:
+              slug: { type: string, examples: [privacy-policy] }
+              title: { type: [string, 'null'] }
+              url: { type: string, format: uri }
+        locales:
+          type: array
+          items:
+            type: string
+            enum: [fr, en]
+        currency:
+          const: XOF
+
+    # ── Compte ────────────────────────────────────────────────────────────────
+    LoginRequest:
+      type: object
+      required: [email, password, device_name]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        device_name:
+          type: string
+          maxLength: 100
+          description: Nom de l'appareil (ex. « Pixel 8 de Awa ») — un jeton par appareil.
+    RegisterRequest:
+      type: object
+      required: [first_name, last_name, email, password, password_confirmation, terms, device_name]
+      properties:
+        first_name: { type: string, maxLength: 80 }
+        last_name: { type: string, maxLength: 80 }
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: Doit être libre.
+        phone: { type: [string, 'null'], maxLength: 20 }
+        password:
+          type: string
+          format: password
+          minLength: 8
+          description: 8 caractères au moins, absent des fuites de données connues (NIST SP 800-63B).
+        password_confirmation:
+          type: string
+          format: password
+        terms:
+          description: Acceptation des conditions générales d'utilisation (doit valoir vrai).
+          enum: [true, 1, '1', 'yes', 'on', 'true']
+        newsletter_opt_in:
+          type: [boolean, 'null']
+          default: false
+        device_name: { type: string, maxLength: 100 }
+    TokenResponse:
+      type: object
+      required: [token, token_type, expires_at, user]
+      properties:
+        token:
+          type: string
+          description: À conserver dans le stockage chiffré de l'appareil.
+          examples: ['12|Xk3pQ…']
+        token_type:
+          const: Bearer
+        expires_at:
+          type: [string, 'null']
+          format: date-time
+          description: Expiration du jeton (null = valable jusqu'à la déconnexion).
+        user:
+          $ref: '#/components/schemas/User'
+    User:
+      type: object
+      required: [id, uuid, first_name, last_name, full_name, email, role, email_verified]
+      properties:
+        id: { type: integer }
+        uuid: { type: [string, 'null'], format: uuid }
+        first_name: { type: [string, 'null'] }
+        last_name: { type: [string, 'null'] }
+        full_name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: [string, 'null'] }
+        avatar_url: { type: [string, 'null'], format: uri }
+        role:
+          type: string
+          enum: [visitor, provider, editor, admin]
+          description: Les administrateurs ne peuvent pas se connecter à l'application.
+        locale: { type: [string, 'null'] }
+        email_verified: { type: boolean }
+        created_at: { type: [string, 'null'], format: date-time }
+
+    # ── Événements ────────────────────────────────────────────────────────────
+    EventCategory:
+      type: object
+      required: [id, slug, name]
+      properties:
+        id: { type: integer }
+        slug: { type: string, examples: [festivals] }
+        name: { type: [string, 'null'], examples: [Festivals] }
+        icon:
+          type: [string, 'null']
+          description: Nom d'icône Font Awesome du site (ex. `fa-drum`).
+        color:
+          type: [string, 'null']
+          description: Couleur hexadécimale (`#D35400`).
+          pattern: '^#[0-9A-Fa-f]{3,8}$'
+    EventSummary:
+      type: object
+      description: Événement, version courte des listes.
+      required: [id, uuid, slug, title, cover, starts_at, ends_at, is_ongoing, is_free, price, currency, web_url]
+      properties:
+        id: { type: integer }
+        uuid: { type: [string, 'null'], format: uuid }
+        slug: { type: string }
+        title: { type: [string, 'null'] }
+        subtitle: { type: [string, 'null'] }
+        cover:
+          type: object
+          required: [url, alt]
+          properties:
+            url: { type: [string, 'null'], format: uri }
+            alt: { type: [string, 'null'] }
+        starts_at: { type: [string, 'null'], format: date-time }
+        ends_at: { type: [string, 'null'], format: date-time }
+        is_ongoing:
+          type: boolean
+          description: En cours au moment de la requête.
+        city: { type: [string, 'null'] }
+        location_name: { type: [string, 'null'] }
+        is_free: { type: boolean }
+        price:
+          type: [number, 'null']
+          minimum: 0
+          description: Prix en FCFA ; 0 si gratuit, null si non renseigné.
+        currency:
+          const: XOF
+        category:
+          description: Catégorie (absente si l'événement n'en a pas).
+          oneOf:
+            - $ref: '#/components/schemas/EventCategory'
+            - type: 'null'
+        web_url:
+          type: string
+          format: uri
+          description: Fiche sur le site — partage, « Ouvrir sur le site ».
+    EventDetail:
+      description: Fiche complète d'un événement.
+      allOf:
+        - $ref: '#/components/schemas/EventSummary'
+        - type: object
+          required: [description_html, latitude, longitude, is_recurring, program, organizer, photos, videos]
+          properties:
+            description_html:
+              type: [string, 'null']
+              description: Description en HTML simple.
+            address: { type: [string, 'null'] }
+            latitude: { type: [number, 'null'], minimum: -90, maximum: 90 }
+            longitude: { type: [number, 'null'], minimum: -180, maximum: 180 }
+            audience:
+              type: [string, 'null']
+              description: Public visé (texte libre, ex. « Tout public »).
+            ticket_url:
+              type: [string, 'null']
+              description: Billetterie externe.
+            capacity: { type: [integer, 'null'], minimum: 0 }
+            registration_deadline: { type: [string, 'null'], format: date-time }
+            is_recurring: { type: boolean }
+            program:
+              type: array
+              items:
+                $ref: '#/components/schemas/ProgramStep'
+            organizer:
+              type: object
+              required: [name, phone, email]
+              properties:
+                name: { type: [string, 'null'] }
+                phone: { type: [string, 'null'] }
+                email: { type: [string, 'null'] }
+            provider:
+              description: Prestataire de la plateforme qui organise l'événement, s'il y en a un.
+              oneOf:
+                - type: object
+                  required: [id, name, slug]
+                  properties:
+                    id: { type: integer }
+                    name: { type: [string, 'null'] }
+                    slug: { type: [string, 'null'] }
+                - type: 'null'
+            photos:
+              type: array
+              items:
+                $ref: '#/components/schemas/Media'
+            videos:
+              type: array
+              items:
+                $ref: '#/components/schemas/Media'
+    ProgramStep:
+      type: object
+      description: Étape du programme.
+      properties:
+        time: { type: [string, 'null'], examples: ['09:00'] }
+        title: { type: [string, 'null'] }
+        description: { type: [string, 'null'] }
+        speaker: { type: [string, 'null'] }
+        location: { type: [string, 'null'] }
+    Media:
+      type: object
+      description: Photo ou vidéo d'une fiche.
+      required: [id, type, url]
+      properties:
+        id: { type: integer }
+        type:
+          type: string
+          enum: [image, video, document]
+        url: { type: [string, 'null'], format: uri }
+        thumb_url: { type: [string, 'null'], format: uri }
+        alt: { type: [string, 'null'] }
+        caption: { type: [string, 'null'] }
+        width: { type: [integer, 'null'] }
+        height: { type: [integer, 'null'] }
+        duration_sec: { type: [integer, 'null'], description: Durée d'une vidéo. }

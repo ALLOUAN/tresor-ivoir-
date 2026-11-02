@@ -1,0 +1,18 @@
+{
+  "name": "tresors-ivoire-api-contract",
+  "private": true,
+  "type": "module",
+  "description": "Vérifie que l'API réelle respecte docs/api/openapi.yaml",
+  "scripts": {
+    "lint": "redocly lint ../openapi.yaml --config ../redocly.yaml",
+    "docs": "redocly build-docs ../openapi.yaml --config ../redocly.yaml -o ../openapi.html",
+    "check": "node check.mjs",
+    "check:auth": "node check.mjs --auth"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^2.0.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "yaml": "^2.8.1"
+  }
+}

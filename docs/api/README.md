@@ -3,6 +3,42 @@
 Adresse de base : `https://<domaine>/api/v1` (en local : `https://tresorsivoire.test/api/v1` ;
 depuis l'émulateur Android : `http://10.0.2.2/api/v1`).
 
+> **Référence complète : [`openapi.yaml`](openapi.yaml)** (OpenAPI 3.1) — chaque point d'accès, paramètre,
+> champ de réponse et code d'erreur. Ce fichier-ci en est le résumé. Les deux se mettent à jour ensemble.
+
+## Documentation OpenAPI
+
+Outils dans [`contract/`](contract/) (Node 20+, une fois : `cd docs/api/contract && npm install`).
+
+| Commande (dans `docs/api/contract/`) | Rôle |
+|---|---|
+| `npm run lint` | Vérifie que `openapi.yaml` est une description OpenAPI valide (Redocly) |
+| `npm run docs` | Génère `openapi.html`, la documentation lisible (non versionnée) ; l'ouvrir via un serveur local, ex. `php -S 127.0.0.1:8003` dans `docs/api/` |
+| `npm run check` | **Contrôle de conformité** sur l'API réelle (`http://127.0.0.1:8001/api/v1` par défaut, `--base=…` pour une autre adresse) |
+| `npm run check:auth` | Idem + parcours de compte complet (inscription, connexion, code, déconnexion) — **base jetable uniquement** |
+
+Le contrôle de conformité échoue si :
+- un statut ou un corps de réponse ne correspond pas au schéma documenté ;
+- l'API renvoie un champ **non documenté** ;
+- une route Laravel `/api/v1` n'est pas documentée, ou une route documentée n'existe plus (`php artisan route:list`).
+
+Il liste aussi les réponses documentées qu'il ne provoque pas (429, 503…), couvertes par les tests PHPUnit.
+
+### Lancer `check:auth` sur une base jetable
+
+Le parcours de compte crée un utilisateur : jamais sur la base de développement. Avec la base de test
+(`tresors_ivoire_testing`, déjà vidée par `RefreshDatabase` à chaque `php artisan test`), dans Git Bash :
+
+```bash
+export APP_ENV=testing DB_DATABASE=tresors_ivoire_testing CACHE_STORE=array MAIL_MAILER=array SESSION_DRIVER=array QUEUE_CONNECTION=sync
+php artisan migrate:fresh --force
+cd public && APP_URL=http://127.0.0.1:8002 php -S 127.0.0.1:8002 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+# autre terminal :
+cd docs/api/contract && node check.mjs --base=http://127.0.0.1:8002/api/v1 --auth
+```
+
+(`php artisan serve` ne transmet pas les variables `DB_*` au serveur : d'où `php -S`.)
+
 ## Règles communes
 
 | Sujet | Règle |
@@ -66,7 +102,8 @@ Les administrateurs ne se connectent pas à l'application (double authentificati
 4. Validation : `app/Http/Requests/Api/V1/<Module>/`.
 5. Logique : réutiliser les modèles, scopes et services du site — jamais de règle métier recopiée.
 6. Tests : `tests/Feature/Api/V1/<Module>ApiTest.php`.
-7. Documenter ici.
+7. Documenter dans `openapi.yaml` (chemins + schémas) et résumer ici ; puis `npm run lint` et `npm run check`
+   dans `docs/api/contract/` — le contrôle échoue tant qu'une route ou un champ n'est pas documenté.
 
 Une modification incompatible (champ supprimé ou renommé, sens changé) va dans une **v2** ;
 ajouter un champ reste possible en v1.

@@ -18,8 +18,11 @@ return new class extends Migration
             $table->char('visitor_hash', 64);
             $table->unsignedBigInteger('user_id')->nullable();
             $table->unsignedInteger('hits')->default(1);
-            $table->timestamp('first_seen_at');
-            $table->timestamp('last_seen_at')->index();
+            // Valeur par défaut explicite : sans elle, MySQL (explicit_defaults_for_timestamp=OFF, mode strict)
+            // refuse la 2e colonne (« Invalid default value ») et ajoute en silence ON UPDATE CURRENT_TIMESTAMP
+            // à la 1re, ce qui écraserait first_seen_at à chaque visite. SiteAudience renseigne toujours les deux.
+            $table->timestamp('first_seen_at')->useCurrent();
+            $table->timestamp('last_seen_at')->useCurrent()->index();
 
             $table->unique(['date', 'visitor_hash']);
             $table->index('date');

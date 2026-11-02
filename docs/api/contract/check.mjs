@@ -1,0 +1,237 @@
+// Contrôle de conformité : l'API réelle respecte-t-elle docs/api/openapi.yaml ?
+//
+//   node check.mjs [--base=http://127.0.0.1:8001/api/v1] [--auth]
+//
+// Pour chaque appel : statut attendu, statut documenté, corps conforme au schéma,
+// aucun champ renvoyé sans être documenté. Vérifie aussi que chaque route Laravel /api/v1 est documentée.
+// --auth ajoute les parcours de compte (inscription, connexion…) : ils créent un compte,
+// à lancer UNIQUEMENT sur une base jetable (voir docs/api/README.md).
+
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import Ajv2020 from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
+import YAML from 'yaml';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const laravelRoot = resolve(here, '../../..');
+const spec = YAML.parse(readFileSync(resolve(here, '../openapi.yaml'), 'utf8'));
+
+const args = process.argv.slice(2);
+const withAuth = args.includes('--auth');
+const base = (args.find((a) => a.startsWith('--base='))?.slice(7) ?? process.env.API_BASE_URL ?? 'http://127.0.0.1:8001/api/v1').replace(/\/$/, '');
+
+const ajv = new Ajv2020({ allErrors: true, strict: false, validateSchema: false });
+addFormats(ajv);
+ajv.addFormat('password', true);
+ajv.addSchema(spec, 'spec');
+
+// ── Lecture de la spécification ─────────────────────────────────────────────
+const esc = (s) => s.replace(/~/g, '~0').replace(/\//g, '~1');
+const at = (pointer) => pointer.slice(2).split('/').map((p) => p.replace(/~1/g, '/').replace(/~0/g, '~')).reduce((o, k) => o?.[k], spec);
+const deref = (s) => {
+  while (s?.$ref) s = at(s.$ref);
+  return s;
+};
+
+/** Pointeur JSON du schéma de réponse (statut donné) d'une opération, ou null. */
+function responseSchemaPointer(path, method, status) {
+  let ptr = `#/paths/${esc(path)}/${method}/responses/${status}`;
+  let resp = at(ptr);
+  if (resp?.$ref) {
+    ptr = resp.$ref;
+    resp = deref(resp);
+  }
+  return resp?.content?.['application/json']?.schema ? `${ptr}/content/application~1json/schema` : null;
+}
+
+const validators = new Map();
+function validatorFor(pointer) {
+  if (!validators.has(pointer)) validators.set(pointer, ajv.compile({ $ref: `spec${pointer}` }));
+  return validators.get(pointer);
+}
+
+/** Toutes les parties d'un schéma (allOf aplati ; pour oneOf/anyOf, la branche qui correspond au type). */
+function parts(schema, data) {
+  schema = deref(schema);
+  if (!schema) return [];
+  const out = [schema, ...(schema.allOf ?? []).flatMap((s) => parts(s, data))];
+  for (const key of ['oneOf', 'anyOf']) {
+    const branch = (schema[key] ?? []).map(deref).find((b) => b.type !== 'null' || data === null);
+    if (branch) out.push(...parts(branch, data));
+  }
+  return out;
+}
+
+/** Champs présents dans la réponse mais absents de la documentation. */
+function undocumented(data, schema, where, out) {
+  if (data === null || typeof data !== 'object') return out;
+  const ps = parts(schema, data);
+  if (Array.isArray(data)) {
+    const items = ps.map((p) => p.items).filter(Boolean);
+    if (items.length) data.forEach((d, i) => undocumented(d, { allOf: items }, `${where}[${i}]`, out));
+    return out;
+  }
+  const props = {};
+  for (const p of ps) {
+    for (const [k, v] of Object.entries(p.properties ?? {})) props[k] = props[k] ? { allOf: [props[k], v] } : v;
+  }
+  const extra = ps.map((p) => p.additionalProperties).find((a) => a !== undefined);
+  for (const [k, v] of Object.entries(data)) {
+    if (props[k]) undocumented(v, props[k], `${where}.${k}`, out);
+    else if (extra && typeof extra === 'object') undocumented(v, extra, `${where}.${k}`, out);
+    else if (extra !== true) out.push(`${where}.${k}`);
+  }
+  return out;
+}
+
+// ── Appels ──────────────────────────────────────────────────────────────────
+const exercised = new Set();
+let failures = 0;
+let passes = 0;
+
+async function call(label, method, path, { url = path, body, token, lang, expect }) {
+  const headers = { Accept: 'application/json', 'Accept-Language': lang ?? 'fr' };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const problems = [];
+  let res;
+  let json;
+  try {
+    res = await fetch(base + url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    const text = await res.text();
+    try {
+      json = JSON.parse(text);
+    } catch {
+      problems.push(`réponse non JSON : ${text.slice(0, 120)}`);
+    }
+  } catch (e) {
+    problems.push(`serveur injoignable (${e.cause?.code ?? e.message})`);
+  }
+
+  if (res) {
+    const m = method.toLowerCase();
+    exercised.add(`${method} ${path} ${res.status}`);
+    if (res.status !== expect) problems.push(`statut ${res.status}, attendu ${expect}`);
+    if (!spec.paths[path]?.[m]) {
+      problems.push('opération non documentée');
+    } else if (!spec.paths[path][m].responses[res.status]) {
+      problems.push(`statut ${res.status} non documenté pour cette opération`);
+    } else if (json !== undefined) {
+      if (!res.headers.get('content-type')?.includes('application/json')) problems.push('Content-Type ≠ application/json');
+      const ptr = responseSchemaPointer(path, m, res.status);
+      if (ptr) {
+        const validate = validatorFor(ptr);
+        if (!validate(json)) {
+          for (const err of validate.errors.slice(0, 5)) problems.push(`schéma : ${err.instancePath || '/'} ${err.message}`);
+        }
+        const extra = undocumented(json, { $ref: ptr }, '', []);
+        for (const f of [...new Set(extra.map((e) => e.replace(/\[\d+\]/g, '[]')))]) problems.push(`champ non documenté : ${f}`);
+      }
+    }
+  }
+
+  if (problems.length) {
+    failures++;
+    console.log(`  ✘ ${label}`);
+    for (const p of problems) console.log(`      → ${p}`);
+  } else {
+    passes++;
+    console.log(`  ✔ ${label}`);
+  }
+  return { status: res?.status, json, headers: res?.headers };
+}
+
+// ── Scénarios ───────────────────────────────────────────────────────────────
+console.log(`\nContrôle de conformité — ${base}\n`);
+
+console.log('Démarrage');
+const metaFr = await call('GET /meta', 'GET', '/meta', { expect: 200 });
+if (metaFr.headers?.get('content-language') !== 'fr') console.log('  ✘ Content-Language: fr attendu'), failures++;
+const metaEn = await call('GET /meta (anglais)', 'GET', '/meta', { lang: 'en', expect: 200 });
+if (metaEn.headers?.get('content-language') !== 'en') console.log('  ✘ Content-Language: en attendu'), failures++;
+
+console.log('\nÉvénements');
+await call('GET /events (à venir, défaut)', 'GET', '/events', { expect: 200 });
+await call('GET /events?periode=past', 'GET', '/events', { url: '/events?periode=past', expect: 200 });
+await call('GET /events?q=… (page vide)', 'GET', '/events', { url: '/events?q=zzqqxxaucunresultat', expect: 200 });
+await call('GET /events?periode=demain → 422', 'GET', '/events', { url: '/events?periode=demain', expect: 422 });
+await call('GET /events?per_page=99 → 422', 'GET', '/events', { url: '/events?per_page=99', expect: 422 });
+
+const slugs = [];
+for (let page = 1; page <= 10; page++) {
+  const r = await call(`GET /events?periode=all page ${page}`, 'GET', '/events', { url: `/events?periode=all&per_page=50&page=${page}`, expect: 200 });
+  slugs.push(...(r.json?.data ?? []).map((e) => e.slug));
+  if (!r.json?.links?.next) break;
+}
+for (const slug of slugs) await call(`GET /events/${slug}`, 'GET', '/events/{slug}', { url: `/events/${encodeURIComponent(slug)}`, expect: 200 });
+await call('GET /events/inexistant → 404', 'GET', '/events/{slug}', { url: '/events/ce-slug-n-existe-pas', expect: 404 });
+
+const cats = await call('GET /event-categories', 'GET', '/event-categories', { expect: 200 });
+const cat = cats.json?.data?.[0]?.slug;
+if (cat) await call(`GET /events?categorie=${cat}`, 'GET', '/events', { url: `/events?periode=all&categorie=${cat}`, expect: 200 });
+
+console.log('\nCompte — accès refusés et validation');
+await call('GET /auth/me sans jeton → 401', 'GET', '/auth/me', { expect: 401 });
+await call('GET /auth/me jeton faux → 401', 'GET', '/auth/me', { token: '1|faux', expect: 401 });
+await call('POST /auth/logout sans jeton → 401', 'POST', '/auth/logout', { expect: 401 });
+await call('POST /auth/email/resend sans jeton → 401', 'POST', '/auth/email/resend', { expect: 401 });
+await call('POST /auth/email/verify sans jeton → 401', 'POST', '/auth/email/verify', { body: { code: '123456' }, expect: 401 });
+await call('POST /auth/login vide → 422', 'POST', '/auth/login', { body: {}, expect: 422 });
+await call('POST /auth/register vide → 422', 'POST', '/auth/register', { body: {}, expect: 422 });
+await call('POST /auth/password/forgot vide → 422', 'POST', '/auth/password/forgot', { body: {}, expect: 422 });
+
+if (withAuth) {
+  console.log('\nCompte — parcours complet (base jetable)');
+  const email = `contrat.${Date.now()}@exemple.ci`;
+  const password = 'Akwaba-Contrat-2026!';
+  const reg = await call('POST /auth/register → 201', 'POST', '/auth/register', {
+    body: { first_name: 'Awa', last_name: 'Koné', email, password, password_confirmation: password, terms: true, device_name: 'Contrôle API' },
+    expect: 201,
+  });
+  const t1 = reg.json?.token;
+  await call('POST /auth/register même e-mail → 422', 'POST', '/auth/register', {
+    body: { first_name: 'Awa', last_name: 'Koné', email, password, password_confirmation: password, terms: true, device_name: 'Contrôle API' },
+    expect: 422,
+  });
+  await call('GET /auth/me', 'GET', '/auth/me', { token: t1, expect: 200 });
+  await call('POST /auth/email/resend', 'POST', '/auth/email/resend', { token: t1, expect: 200 });
+  await call('POST /auth/email/verify code mal formé → 422', 'POST', '/auth/email/verify', { token: t1, body: { code: 'abc' }, expect: 422 });
+  await call('POST /auth/email/verify code faux → 422', 'POST', '/auth/email/verify', { token: t1, body: { code: '000000' }, expect: 422 });
+  await call('POST /auth/login mauvais mot de passe → 422', 'POST', '/auth/login', { body: { email, password: 'faux-faux-faux', device_name: 'Contrôle API 2' }, expect: 422 });
+  const login = await call('POST /auth/login', 'POST', '/auth/login', { body: { email, password, device_name: 'Contrôle API 2' }, expect: 200 });
+  const t2 = login.json?.token;
+  await call('POST /auth/password/forgot', 'POST', '/auth/password/forgot', { body: { email }, expect: 200 });
+  await call('POST /auth/logout (appareil 2)', 'POST', '/auth/logout', { token: t2, expect: 200 });
+  await call('GET /auth/me jeton déconnecté → 401', 'GET', '/auth/me', { token: t2, expect: 401 });
+  await call('GET /auth/me appareil 1 toujours connecté', 'GET', '/auth/me', { token: t1, expect: 200 });
+}
+
+// ── Routes Laravel ↔ documentation ──────────────────────────────────────────
+console.log('\nRoutes Laravel ↔ documentation');
+const documented = new Set(Object.entries(spec.paths).flatMap(([p, ops]) => Object.keys(ops).map((m) => `${m.toUpperCase()} ${p}`)));
+try {
+  const routes = JSON.parse(execFileSync('php', ['artisan', 'route:list', '--path=api/v1', '--json'], { cwd: laravelRoot, encoding: 'utf8' }));
+  const actual = new Set(routes.map((r) => `${r.method.split('|')[0]} ${r.uri.replace(/^api\/v1/, '')}`));
+  const missing = [...actual].filter((r) => !documented.has(r));
+  const stale = [...documented].filter((r) => !actual.has(r));
+  for (const r of missing) console.log(`  ✘ route non documentée : ${r}`), failures++;
+  for (const r of stale) console.log(`  ✘ documentée mais absente de Laravel : ${r}`), failures++;
+  if (!missing.length && !stale.length) console.log(`  ✔ ${actual.size} routes, toutes documentées`), passes++;
+} catch (e) {
+  console.log(`  ✘ lecture des routes impossible : ${e.message.split('\n')[0]}`);
+  failures++;
+}
+
+// ── Couverture ──────────────────────────────────────────────────────────────
+const notExercised = Object.entries(spec.paths).flatMap(([p, ops]) =>
+  Object.entries(ops).flatMap(([m, op]) => Object.keys(op.responses).map((s) => `${m.toUpperCase()} ${p} ${s}`)),
+).filter((k) => !exercised.has(k));
+console.log(`\nRéponses documentées non provoquées par ce contrôle (${notExercised.length}) :`);
+for (const k of notExercised) console.log(`  · ${k}`);
+
+console.log(`\n${failures ? '✘' : '✔'} ${passes} vérifications réussies, ${failures} en échec\n`);
+process.exit(failures ? 1 : 0);
