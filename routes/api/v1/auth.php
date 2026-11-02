@@ -16,6 +16,7 @@ Route::prefix('auth')->name('auth.')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me', [AuthController::class, 'me'])->name('me');
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+        Route::post('token/refresh', [AuthController::class, 'refresh'])->name('token.refresh')->middleware('throttle:api-auth');
         Route::post('email/resend', [EmailVerificationController::class, 'resend'])->name('email.resend')->middleware('throttle:api-auth');
         Route::post('email/verify', [EmailVerificationController::class, 'verify'])->name('email.verify')->middleware('throttle:api-auth');
     });

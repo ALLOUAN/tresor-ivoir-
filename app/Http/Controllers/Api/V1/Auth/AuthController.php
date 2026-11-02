@@ -81,6 +81,28 @@ class AuthController extends Controller
         return response()->json(['message' => __('Vous êtes déconnecté.')]);
     }
 
+    /**
+     * POST /api/v1/auth/token/refresh → { token, token_type, expires_at, user }
+     * Renouvelle le jeton de cet appareil avant son expiration : un nouveau jeton (même nom d'appareil,
+     * durée pleine) remplace l'actuel, qui est révoqué. Mêmes règles qu'à la connexion (compte actif).
+     */
+    public function refresh(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        if (! $user->is_active) {
+            $user->currentAccessToken()?->delete();
+
+            return response()->json(['message' => __('Ce compte est désactivé. Contactez-nous si vous pensez qu\'il s\'agit d\'une erreur.')], 403);
+        }
+
+        $current = $user->currentAccessToken();
+        $payload = $this->tokenPayload($user, (string) ($current?->name ?: 'Application mobile'));
+        $current?->delete();
+
+        return response()->json($payload);
+    }
+
     private function tokenPayload(User $user, string $deviceName): array
     {
         $ttlDays = config('mobile.token_ttl_days');

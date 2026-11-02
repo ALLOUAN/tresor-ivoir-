@@ -236,6 +236,37 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /auth/token/refresh:
+    post:
+      tags: [Compte]
+      operationId: refreshToken
+      summary: Renouveler le jeton
+      description: |
+        Délivre un nouveau jeton à durée pleine pour cet appareil (même nom d'appareil) et révoque le jeton
+        utilisé pour l'appel. À appeler avant l'expiration (`expires_at`) : l'application le fait au démarrage
+        quand il reste moins de 30 jours. Un jeton déjà expiré reçoit 401 : il faut se reconnecter.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Nouveau jeton ; l'ancien ne fonctionne plus.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Compte désactivé — le jeton est révoqué.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /auth/email/resend:
     post:
       tags: [Compte]

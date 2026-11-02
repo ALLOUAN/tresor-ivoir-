@@ -82,7 +82,7 @@ class EventsApiTest extends TestCase
             ->assertJsonPath('data.latitude', 7.41)
             ->assertJsonStructure(['data' => ['description_html', 'photos', 'videos', 'program']]);
 
-        $this->getJson('/api/v1/events/brouillon')->assertStatus(404)->assertJsonPath('message', 'Ressource introuvable.');
+        $this->withHeader('Accept-Language', 'fr')->getJson('/api/v1/events/brouillon')->assertStatus(404)->assertJsonPath('message', 'Ressource introuvable.');
         $this->getJson('/api/v1/events/inconnu')->assertStatus(404);
     }
 }

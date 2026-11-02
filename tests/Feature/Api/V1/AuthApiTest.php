@@ -54,7 +54,7 @@ class AuthApiTest extends TestCase
 
     public function test_protected_route_without_token_returns_json_401(): void
     {
-        $this->get('/api/v1/auth/me')->assertStatus(401)->assertJsonPath('message', 'Connexion requise.');
+        $this->withHeader('Accept-Language', 'fr')->get('/api/v1/auth/me')->assertStatus(401)->assertJsonPath('message', 'Connexion requise.');
     }
 
     public function test_register_creates_visitor_sends_code_and_code_verifies_email(): void
@@ -96,10 +96,59 @@ class AuthApiTest extends TestCase
         $this->withToken($tablet)->getJson('/api/v1/auth/me')->assertOk();
     }
 
+    public function test_refresh_replaces_the_current_token_and_keeps_the_device_name(): void
+    {
+        $user = $this->user();
+        $old = $user->createToken('Pixel 8', ['*'], now()->addDays(5));
+
+        $res = $this->withToken($old->plainTextToken)->postJson('/api/v1/auth/token/refresh')
+            ->assertOk()
+            ->assertJsonStructure(['token', 'token_type', 'expires_at', 'user' => ['id', 'email']])
+            ->assertJsonPath('user.email', 'awa@exemple.ci');
+
+        // Un seul jeton : le nouveau, même appareil, durée pleine.
+        $this->assertSame(1, $user->tokens()->count());
+        $new = $user->tokens()->first();
+        $this->assertSame('Pixel 8', $new->name);
+        $this->assertNotSame($old->accessToken->id, $new->id);
+        $this->assertTrue($new->expires_at->greaterThan(now()->addDays(80)));
+
+        // L'ancien jeton ne marche plus, le nouveau oui.
+        app('auth')->forgetGuards();
+        $this->withToken($old->plainTextToken)->getJson('/api/v1/auth/me')->assertStatus(401);
+        app('auth')->forgetGuards();
+        $this->withToken($res->json('token'))->getJson('/api/v1/auth/me')->assertOk();
+    }
+
+    public function test_refresh_is_refused_for_a_deactivated_account_or_without_token(): void
+    {
+        $this->postJson('/api/v1/auth/token/refresh')->assertStatus(401);
+
+        $user = $this->user(['is_active' => false]);
+        $token = $user->createToken('Pixel 8')->plainTextToken;
+        $this->withToken($token)->postJson('/api/v1/auth/token/refresh')->assertStatus(403);
+        $this->assertSame(0, $user->tokens()->count());
+    }
+
     public function test_responses_follow_the_phone_language(): void
     {
         $this->withHeader('Accept-Language', 'en-US,en;q=0.9')->getJson('/api/v1/meta')
             ->assertOk()->assertHeader('Content-Language', 'en')
             ->assertJsonStructure(['data' => ['api_version', 'app' => ['android' => ['min_version', 'store_url']], 'site', 'pages']]);
+    }
+
+    public function test_account_messages_are_translated_for_an_english_phone(): void
+    {
+        $this->user();
+        $en = ['Accept-Language' => 'en'];
+
+        $this->withHeaders($en)->postJson('/api/v1/auth/login', ['email' => 'awa@exemple.ci', 'password' => 'mauvais', 'device_name' => 'x'])
+            ->assertStatus(422)->assertJsonPath('errors.email.0', 'Incorrect email or password.');
+        $this->withHeaders($en)->getJson('/api/v1/auth/me')
+            ->assertStatus(401)->assertJsonPath('message', 'Sign-in required.');
+        $this->withHeaders($en)->postJson('/api/v1/auth/register', ['email' => 'awa@exemple.ci'])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.email.0', 'This email address is already in use.')
+            ->assertJsonPath('errors.first_name.0', 'The first name is required.');
     }
 }

@@ -81,6 +81,7 @@ Toujours `{ "message": "…" }`, message traduit, affichable tel quel.
 | POST | `/auth/password/forgot` | — | `email` → lien de réinitialisation (page du site) |
 | GET | `/auth/me` | oui | Profil |
 | POST | `/auth/logout` | oui | Supprime le jeton de cet appareil |
+| POST | `/auth/token/refresh` | oui | Nouveau jeton à durée pleine pour cet appareil ; l'ancien est révoqué (à appeler avant `expires_at`) |
 | POST | `/auth/email/resend` | oui | Renvoie le code à 6 chiffres |
 | POST | `/auth/email/verify` | oui | `code` → `user` avec `email_verified: true` |
 
