@@ -69,6 +69,21 @@ class RecommendationController extends Controller
         return $out;
     }
 
+    /**
+     * Libellé du type dans la langue demandée : types fixes du catalogue (lang/en.json), ou catégorie de l'annuaire
+     * (nom anglais de provider_categories).
+     */
+    private static function typeLabel(string $label): string
+    {
+        if (app()->getLocale() !== 'en') {
+            return $label;
+        }
+        static $categories = null;
+        $categories ??= \Illuminate\Support\Facades\DB::table('provider_categories')->whereNotNull('name_en')->pluck('name_en', 'name_fr')->all();
+
+        return $categories[$label] ?? __($label);
+    }
+
     /** @param array{item: \App\Services\Ai\CatalogItem, score: float, reasons: string[]} $r */
     private static function item(array $r): array
     {
@@ -78,7 +93,7 @@ class RecommendationController extends Controller
         return [
             'key' => $i->key,
             'type' => $i->type,
-            'type_label' => $i->typeLabel,
+            'type_label' => self::typeLabel($i->typeLabel),
             'title' => $i->title,
             'city' => $i->city,
             'image' => $image,

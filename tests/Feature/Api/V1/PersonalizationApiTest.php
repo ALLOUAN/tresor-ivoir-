@@ -142,6 +142,10 @@ class PersonalizationApiTest extends TestCase
 
         $this->assertContains('Correspond à votre goût : Culture & traditions', $reasons('fr'), 'texte français identique à celui du site');
         $this->assertContains('Matches your taste: Culture & traditions', $reasons('en'));
+
+        $label = fn (string $lang) => collect($this->getJson('/api/v1/recommendations?interests=culture', ['Accept-Language' => $lang])->json('data.items'))
+            ->firstWhere('title', 'Musée des Civilisations')['type_label'] ?? null;
+        $this->assertSame(['Site touristique', 'Tourist site'], [$label('fr'), $label('en')], 'type traduit aussi');
     }
 
     public function test_account_preferences_are_shared_with_the_website_and_validated(): void
