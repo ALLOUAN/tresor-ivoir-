@@ -71,9 +71,9 @@ class RecommendationController extends Controller
 
     /**
      * Libellé du type dans la langue demandée : types fixes du catalogue (lang/en.json), ou catégorie de l'annuaire
-     * (nom anglais de provider_categories).
+     * (nom anglais de provider_categories). Repris par « Mon séjour » (TripController).
      */
-    private static function typeLabel(string $label): string
+    public static function typeLabel(string $label): string
     {
         if (app()->getLocale() !== 'en') {
             return $label;

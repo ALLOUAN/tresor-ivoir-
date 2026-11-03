@@ -130,6 +130,10 @@ class TripsApiTest extends TestCase
         $this->assertContains('No accommodation listed in Abidjan: arrange your stay separately.', $en->json('data.plan.warnings'));
         $meal = collect($en->json('data.plan.days.0.stops'))->firstWhere('kind', 'free_meal');
         $this->assertSame('Free meal', $meal['title']);
+        $site = collect($en->json('data.plan.days.0.stops'))->firstWhere('kind', 'activity');
+        $this->assertSame('Tourist site', $site['item']['type_label'], 'type traduit à la lecture');
+        $this->getJson('/api/v1/trips/'.$en->json('data.uuid'), ['Accept-Language' => 'fr'])
+            ->assertJsonPath('data.plan.days.0.stops.0.item.type_label', 'Site touristique');
         $this->assertSame('Déjeuner', $meal['slot'], 'créneau : identifiant stable, traduit par l\'application');
         // Même programme dans les deux langues : seule la rédaction change.
         $this->assertSame(

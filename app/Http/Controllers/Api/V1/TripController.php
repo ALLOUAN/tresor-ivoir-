@@ -80,6 +80,26 @@ class TripController extends Controller
         return response()->json(['data' => self::resource(TripPlan::where('uuid', $uuid)->firstOrFail())]);
     }
 
+    /**
+     * Types des fiches (étapes, repas, hébergements) dans la langue de la lecture, comme pour les suggestions :
+     * le plan enregistré garde le libellé du catalogue, traduit à l'envoi.
+     */
+    private static function localized(array $plan): array
+    {
+        foreach ($plan['days'] ?? [] as $d => $day) {
+            foreach ($day['stops'] ?? [] as $s => $stop) {
+                if (isset($stop['item']['type_label'])) {
+                    $plan['days'][$d]['stops'][$s]['item']['type_label'] = RecommendationController::typeLabel($stop['item']['type_label']);
+                }
+            }
+            if (isset($day['lodging']['item']['type_label'])) {
+                $plan['days'][$d]['lodging']['item']['type_label'] = RecommendationController::typeLabel($day['lodging']['item']['type_label']);
+            }
+        }
+
+        return $plan;
+    }
+
     /** Plan tel que calculé par le planificateur, récit rédigé et lien de la page du site (partage). */
     public static function resource(TripPlan $trip): array
     {
@@ -88,7 +108,7 @@ class TripController extends Controller
             'url' => route('trip.show', $trip->uuid),
             'created_at' => $trip->created_at?->toIso8601String(),
             'engine' => $trip->engine,
-            'plan' => $trip->plan,
+            'plan' => self::localized($trip->plan),
             'story' => TripPlans::story($trip),
         ];
     }
