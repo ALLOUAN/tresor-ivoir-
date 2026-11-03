@@ -180,6 +180,10 @@ await call('GET /preferences sans jeton → 401', 'GET', '/preferences', { expec
 console.log('\nMon séjour');
 await call('GET /trips/options', 'GET', '/trips/options', { expect: 200 });
 await call('GET /trips/options profil visiteur', 'GET', '/trips/options', { url: '/trips/options?budget=eco', expect: 200 });
+// Le calcul réussi enregistre un séjour : il n'est lancé qu'avec --auth (base jetable).
+await call('POST /trips vide → 422', 'POST', '/trips', { body: {}, expect: 422 });
+await call('POST /trips ville inconnue → 422', 'POST', '/trips', { body: { city_ids: [999999999], days: 2, budget_xof: 200000, travelers: 2, pace: 'modere' }, expect: 422 });
+await call('GET /trips/{uuid} inconnu → 404', 'GET', '/trips/{uuid}', { url: '/trips/00000000-0000-4000-8000-000000000000', expect: 404 });
 
 console.log('\nAutour de moi');
 await call('GET /nearby (Plateau, 10 km)', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02&radius=10', expect: 200 });
@@ -254,6 +258,17 @@ if (withAuth) {
   await call('PUT /preferences', 'PUT', '/preferences', { token: t1, body: { interests: ['culture'], budget: 'moyen', travel_type: 'solo' }, expect: 200 });
   await call('PUT /preferences clé inconnue → 422', 'PUT', '/preferences', { token: t1, body: { interests: ['inconnu'] }, expect: 422 });
   await call('DELETE /preferences (compte)', 'DELETE', '/preferences', { token: t1, expect: 204 });
+
+  console.log('\nMon séjour (calcul enregistré)');
+  const city = (await call('GET /trips/options (ville pour le calcul)', 'GET', '/trips/options', { expect: 200 })).json?.data?.cities?.[0];
+  if (!city) {
+    console.log('  · aucune ville dans cette base : calcul non contrôlé');
+  } else {
+    const trip = { city_ids: [city.id], days: 2, budget_xof: 300000, travelers: 2, interests: ['culture'], pace: 'modere' };
+    const made = await call('POST /trips (visiteur) → 201', 'POST', '/trips', { body: trip, expect: 201 });
+    if (made.json?.data?.uuid) await call('GET /trips/{uuid}', 'GET', '/trips/{uuid}', { url: `/trips/${made.json.data.uuid}`, expect: 200 });
+    await call('POST /trips (compte) → 201', 'POST', '/trips', { token: t1, body: trip, lang: 'en', expect: 201 });
+  }
 }
 
 // ── Routes Laravel ↔ documentation ──────────────────────────────────────────

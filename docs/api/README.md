@@ -126,6 +126,19 @@ Le site et l'application enregistrent une consultation de la même façon (`App\
 Même calcul que la page /autour-de-moi du site (`App\Services\Maps\NearbyFinder`) : seuls les lieux à position
 exacte sont proposés (jamais de distance calculée depuis le centre-ville), sans appel à un service payant.
 
+### Mon séjour
+| Méthode | Adresse | Description |
+|---|---|---|
+| GET | `/trips/options` | Choix du formulaire en 5 étapes : villes, limites (`max_cities`, `max_days`, `max_travelers`), budget proposé selon le profil, rythmes |
+| POST | `/trips` | Calcule, rédige et enregistre le séjour (201) ; rattaché au compte si un jeton est fourni ; 10 par minute |
+| GET | `/trips/{uuid}` | Séjour déjà calculé : `plan` (jours, étapes, hébergements, coûts, avertissements), `story` (récit), `url` (page du site) |
+
+Même traitement que la page /mon-sejour du site (`App\Services\Ai\TripPlans` → `ItineraryPlanner` puis
+`ItineraryNarrator`). Le récit par modèle de langage peut prendre jusqu'à 25 s (`ai.llm.timeout`) ; en cas
+d'échec ou de réponse non conforme, texte déterministe (`engine: template`). Un plan impossible (aucune ville
+valide) renvoie 422 sur `city_ids`. Le contrôle de conformité ne lance un calcul réussi qu'avec `--auth`
+(base jetable), puisqu'il enregistre un séjour.
+
 ## Ajouter un module
 
 1. Routes : `routes/api/v1/<module>.php` (chargé automatiquement).

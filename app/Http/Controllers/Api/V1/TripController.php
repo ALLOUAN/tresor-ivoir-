@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Api\V1\Concerns\ResolvesOptionalUser;
 use App\Http\Controllers\Controller;
+use App\Models\TripPlan;
 use App\Services\Ai\Catalog;
 use App\Services\Ai\ProfileStore;
+use App\Services\Ai\Recommendations;
+use App\Services\Ai\TripPlans;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * « Mon séjour » dans l'application : même planificateur que la page /mon-sejour du site (ItineraryPlanner),
@@ -26,7 +30,7 @@ class TripController extends Controller
 
     public const MAX_TRAVELERS = 12;
 
-    public function __construct(private readonly Catalog $catalog, private readonly ProfileStore $profiles) {}
+    public function __construct(private readonly Catalog $catalog, private readonly ProfileStore $profiles, private readonly TripPlans $trips) {}
 
     /** GET /api/v1/trips/options — villes, limites, rythmes et budget proposé du formulaire en 5 étapes. */
     public function options(Request $request): JsonResponse
@@ -49,5 +53,43 @@ class TripController extends Controller
                 array_keys(config('ai.planner.pace')), config('ai.planner.pace'),
             ),
         ]]);
+    }
+
+    /**
+     * POST /api/v1/trips — calcule, rédige et enregistre le séjour (rattaché au compte si un jeton est fourni).
+     * La rédaction par le modèle de langage peut prendre jusqu'à ai.llm.timeout secondes ; au-delà, texte déterministe.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        abort_unless(Recommendations::enabled(), 404);
+        $data = $request->validate(TripPlans::rules(), TripPlans::messages());
+
+        $result = $this->trips->create($data, $this->withOptionalUser($request)->user()?->id);
+        if (! $result['trip']) {
+            throw ValidationException::withMessages(['city_ids' => $result['warnings'][0] ?? __('Choisissez au moins une destination.')]);
+        }
+
+        return response()->json(['data' => self::resource($result['trip'])], 201);
+    }
+
+    /** GET /api/v1/trips/{uuid} — séjour déjà calculé (lien non devinable, comme la page /mon-sejour/{uuid} du site). */
+    public function show(string $uuid): JsonResponse
+    {
+        abort_unless(Recommendations::enabled(), 404);
+
+        return response()->json(['data' => self::resource(TripPlan::where('uuid', $uuid)->firstOrFail())]);
+    }
+
+    /** Plan tel que calculé par le planificateur, récit rédigé et lien de la page du site (partage). */
+    public static function resource(TripPlan $trip): array
+    {
+        return [
+            'uuid' => $trip->uuid,
+            'url' => route('trip.show', $trip->uuid),
+            'created_at' => $trip->created_at?->toIso8601String(),
+            'engine' => $trip->engine,
+            'plan' => $trip->plan,
+            'story' => TripPlans::story($trip),
+        ];
     }
 }
