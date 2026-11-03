@@ -188,6 +188,12 @@ await call('GET /trips sans jeton → 401', 'GET', '/trips', { expect: 401 });
 await call('POST /trips/{uuid}/save sans jeton → 401', 'POST', '/trips/{uuid}/save', { url: '/trips/00000000-0000-4000-8000-000000000000/save', expect: 401 });
 await call('DELETE /trips/{uuid}/save sans jeton → 401', 'DELETE', '/trips/{uuid}/save', { url: '/trips/00000000-0000-4000-8000-000000000000/save', expect: 401 });
 
+console.log('\nAssistant');
+// Une question réussie est journalisée (ai_chat_logs) : elle n'est posée qu'avec --auth (base jetable).
+await call('POST /assistant/messages vide → 422', 'POST', '/assistant/messages', { body: {}, expect: 422 });
+await call('POST /assistant/messages historique invalide → 422', 'POST', '/assistant/messages', { body: { message: 'ok', history: [{ role: 'robot', text: 'x' }] }, expect: 422 });
+await call('POST /assistant/messages/{id}/feedback note invalide → 422', 'POST', '/assistant/messages/{id}/feedback', { url: '/assistant/messages/1/feedback', body: { rating: 5 }, expect: 422 });
+
 console.log('\nAutour de moi');
 await call('GET /nearby (Plateau, 10 km)', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02&radius=10', expect: 200 });
 await call('GET /nearby?category=eat&open_now=1', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02&radius=50&category=eat&open_now=1', expect: 200 });
@@ -261,6 +267,14 @@ if (withAuth) {
   await call('PUT /preferences', 'PUT', '/preferences', { token: t1, body: { interests: ['culture'], budget: 'moyen', travel_type: 'solo' }, expect: 200 });
   await call('PUT /preferences clé inconnue → 422', 'PUT', '/preferences', { token: t1, body: { interests: ['inconnu'] }, expect: 422 });
   await call('DELETE /preferences (compte)', 'DELETE', '/preferences', { token: t1, expect: 204 });
+
+  console.log('\nAssistant (questions journalisées)');
+  const asked = await call('POST /assistant/messages', 'POST', '/assistant/messages', { body: { message: 'Que voir à Grand-Bassam ?' }, expect: 200 });
+  await call('POST /assistant/messages (anglais, avec historique)', 'POST', '/assistant/messages', {
+    lang: 'en', body: { message: 'And opening hours?', history: [{ role: 'user', text: 'What to see in Grand-Bassam?' }, { role: 'assistant', text: 'Museums [1].' }] }, expect: 200,
+  });
+  await call('POST /assistant/messages bonjour', 'POST', '/assistant/messages', { body: { message: 'bonjour' }, expect: 200 });
+  if (asked.json?.data?.id) await call('POST /assistant/messages/{id}/feedback', 'POST', '/assistant/messages/{id}/feedback', { url: `/assistant/messages/${asked.json.data.id}/feedback`, body: { rating: 1 }, expect: 204 });
 
   console.log('\nMon séjour (calcul enregistré)');
   const city = (await call('GET /trips/options (ville pour le calcul)', 'GET', '/trips/options', { expect: 200 })).json?.data?.cities?.[0];

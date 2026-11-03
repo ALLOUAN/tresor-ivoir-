@@ -59,6 +59,8 @@ tags:
     description: Lieux proches et ouverts, triés par temps d'accès — même calcul que la page /autour-de-moi du site.
   - name: Mon séjour
     description: Planificateur d'itinéraire — même moteur que la page /mon-sejour du site.
+  - name: Assistant
+    description: Assistant conversationnel — même service que le widget du site (réponses tirées des contenus publiés, sources citées).
 
 security: []
 
@@ -919,6 +921,89 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /assistant/messages:
+    post:
+      tags: [Assistant]
+      operationId: askAssistant
+      summary: Poser une question à l'assistant
+      description: |
+        Réponse tirée des contenus publiés sur Trésors d'Ivoire, chaque information citée par le numéro de sa source
+        ([1], [2]…). Sans source suffisante : `no_source` (rien n'est inventé) et proposition de contacter l'équipe.
+        Le serveur ne garde pas les conversations : l'application envoie ses derniers échanges (`history`) et conserve
+        elle-même son historique. Langue de la réponse : celle de la question. Limité à 20 questions par minute.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string, maxLength: 300 }
+                history:
+                  type: array
+                  maxItems: 6
+                  description: Derniers échanges, du plus ancien au plus récent (les 4 derniers sont utilisés).
+                  items:
+                    type: object
+                    required: [role, text]
+                    properties:
+                      role: { type: string, enum: [user, assistant] }
+                      text: { type: string, maxLength: 600 }
+                lat: { type: number, minimum: -90, maximum: 90 }
+                lng: { type: number, minimum: -180, maximum: 180 }
+      responses:
+        '200':
+          description: Réponse de l'assistant.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AssistantReply'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /assistant/messages/{id}/feedback:
+    post:
+      tags: [Assistant]
+      operationId: rateAssistantAnswer
+      summary: Donner son avis sur une réponse
+      description: Pouce levé (1) ou baissé (-1), pour mesurer la qualité des réponses. Limité à 30 avis par minute.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+          description: Champ `id` de la réponse.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: integer, enum: [1, -1] }
+      responses:
+        '204':
+          description: Avis enregistré.
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /nearby:
     get:
       tags: [Autour de moi]
@@ -1637,6 +1722,36 @@ components:
           properties:
             intro: { type: string }
             days: { type: array, items: { type: string }, description: Un texte par jour, dans l'ordre de plan.days. }
+
+    AssistantReply:
+      type: object
+      additionalProperties: false
+      required: [id, status, answer, sources, handoff, suggestions, lang, engine, maps_widget]
+      properties:
+        id: { type: [integer, 'null'], description: Identifiant de la réponse (avis). }
+        status:
+          type: string
+          enum: [answered, no_source, handoff, smalltalk]
+          description: "answered : réponse sourcée ; no_source : rien de fiable sur le site ; handoff : demande pour l'équipe ; smalltalk : salutations, présentation."
+        answer: { type: string, description: "Texte brut ; les numéros [n] renvoient aux sources." }
+        sources:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [n, title, url, type, image]
+            properties:
+              n: { type: integer }
+              title: { type: string }
+              url: { type: string, format: uri, description: Fiche ou page du site (ou lieu Google Maps). }
+              type: { type: string, description: Type de contenu, ou « Google Maps ». }
+              image: { type: [string, 'null'] }
+              maps: { type: boolean, description: Lieu Google Maps (hors catalogue). }
+        handoff: { type: boolean, description: Proposer de contacter l'équipe. }
+        suggestions: { type: array, items: { type: string }, description: Questions proposées (sans réponse). }
+        lang: { type: string, enum: [fr, en] }
+        engine: { type: string, description: "fixed, extractive, anthropic ou gemini_maps." }
+        maps_widget: { type: [string, 'null'], description: Jeton du widget Google Maps (réponses ancrées sur Google Maps). }
 
     TripSummaryRow:
       type: object

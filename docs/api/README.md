@@ -117,6 +117,16 @@ Visiteur non connecté : ses réponses restent sur son téléphone et accompagne
 `X-Device-Id` (identifiant aléatoire de l'installation, conservé seulement sous forme d'empreinte HMAC).
 Le site et l'application enregistrent une consultation de la même façon (`App\Services\Ai\ViewTracker`).
 
+### Assistant
+| Méthode | Adresse | Description |
+|---|---|---|
+| POST | `/assistant/messages` | `message` (300 caractères), `history` (derniers échanges, gardés par l'appareil), `lat`/`lng` facultatifs → réponse sourcée (`sources` numérotées), `status`, `handoff`, `suggestions` ; 20 par minute |
+| POST | `/assistant/messages/{id}/feedback` | `rating` 1 ou -1 (204) ; 30 par minute |
+
+Même service que le widget du site (`App\Services\Ai\ChatAssistant`, règles partagées dans `ChatAssistantController`).
+Le serveur ne conserve aucune conversation : seule la question, anonymisée (e-mails et numéros masqués), est journalisée
+pour mesurer les questions sans réponse. Le contrôle de conformité ne pose une vraie question qu'avec `--auth`.
+
 ### Autour de moi
 | Méthode | Adresse | Description |
 |---|---|---|
