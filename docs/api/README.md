@@ -104,6 +104,11 @@ Un même lieu présent deux fois au catalogue (prestataire + hébergement) n'app
 | GET | `/events/{slug}` | Fiche : description HTML, lieu et coordonnées GPS, organisateur, programme, photos, vidéos, `web_url` (partage) |
 | GET | `/event-categories` | Catégories avec `events_count` (à venir ou en cours) |
 
+### Pour vous
+| Méthode | Adresse | Description |
+|---|---|---|
+| GET | `/preferences/options` | Choix du questionnaire (3 questions du site) : `interests`, `budgets`, `travel_types` — clés de la taxonomie du moteur, libellés traduits |
+
 ### Autour de moi
 | Méthode | Adresse | Description |
 |---|---|---|

@@ -161,6 +161,10 @@ await call('GET /home jeton invalide → ignoré', 'GET', '/home', { token: '1|f
 await call('GET /recommendations?k=3', 'GET', '/recommendations', { url: '/recommendations?k=3', expect: 200 });
 await call('GET /recommendations?k=500 → borné', 'GET', '/recommendations', { url: '/recommendations?k=500', expect: 200 });
 
+console.log('\nPour vous');
+await call('GET /preferences/options', 'GET', '/preferences/options', { expect: 200 });
+await call('GET /preferences/options (anglais)', 'GET', '/preferences/options', { lang: 'en', expect: 200 });
+
 console.log('\nAutour de moi');
 await call('GET /nearby (Plateau, 10 km)', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02&radius=10', expect: 200 });
 await call('GET /nearby?category=eat&open_now=1', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02&radius=50&category=eat&open_now=1', expect: 200 });

@@ -53,6 +53,8 @@ tags:
     description: Écran d'accueil et sélection « Pour vous » (moteur de recommandation).
   - name: Événements
     description: Agenda culturel — mêmes règles que la page /evenements du site.
+  - name: Pour vous
+    description: Questionnaire de préférences et données de personnalisation du moteur de recommandation.
   - name: Autour de moi
     description: Lieux proches et ouverts, triés par temps d'accès — même calcul que la page /autour-de-moi du site.
 
@@ -530,6 +532,42 @@ paths:
                               type: integer
                               minimum: 0
                               description: Événements publiés à venir ou en cours.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /preferences/options:
+    get:
+      tags: [Pour vous]
+      operationId: getPreferenceOptions
+      summary: Choix du questionnaire « Pour vous »
+      description: |
+        Les 3 questions de la page /pour-vous du site : centres d'intérêt (plusieurs choix), budget, type de voyage.
+        Clés et libellés viennent de la taxonomie du moteur de recommandation ; libellés dans la langue demandée.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Choix proposés, dans l'ordre d'affichage.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [interests, budgets, travel_types]
+                    properties:
+                      interests:
+                        type: array
+                        items: { $ref: '#/components/schemas/Choice' }
+                      budgets:
+                        type: array
+                        items: { $ref: '#/components/schemas/Choice' }
+                      travel_types:
+                        type: array
+                        items: { $ref: '#/components/schemas/Choice' }
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
@@ -1166,3 +1204,11 @@ components:
         slug: { type: string }
         lat: { type: number }
         lng: { type: number }
+
+    Choice:
+      type: object
+      additionalProperties: false
+      required: [key, label]
+      properties:
+        key: { type: string, description: Valeur à renvoyer au serveur. }
+        label: { type: string, description: Libellé traduit. }

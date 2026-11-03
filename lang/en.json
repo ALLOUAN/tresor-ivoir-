@@ -2779,5 +2779,17 @@
     "Connexion requise.": "Sign-in required.",
     "Accès non autorisé.": "Access denied.",
     "Ressource introuvable.": "Resource not found.",
-    "Trop de tentatives. Réessayez dans quelques instants.": "Too many attempts. Please try again in a moment."
+    "Trop de tentatives. Réessayez dans quelques instants.": "Too many attempts. Please try again in a moment.",
+    "Nature & parcs": "Nature & parks",
+    "Plages & détente": "Beaches & relaxation",
+    "Aventure & sport": "Adventure & sport",
+    "Sorties & loisirs": "Nightlife & leisure",
+    "Art & artisanat": "Art & crafts",
+    "Petit budget": "Small budget",
+    "Budget moyen": "Mid-range budget",
+    "Seul(e)": "Solo",
+    "En couple": "As a couple",
+    "En famille": "With family",
+    "Entre amis": "With friends",
+    "Voyage d'affaires": "Business trip"
 }
