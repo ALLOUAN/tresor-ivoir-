@@ -57,6 +57,8 @@ tags:
     description: Questionnaire de préférences et données de personnalisation du moteur de recommandation.
   - name: Autour de moi
     description: Lieux proches et ouverts, triés par temps d'accès — même calcul que la page /autour-de-moi du site.
+  - name: Mon séjour
+    description: Planificateur d'itinéraire — même moteur que la page /mon-sejour du site.
 
 security: []
 
@@ -696,6 +698,70 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /trips/options:
+    get:
+      tags: [Mon séjour]
+      operationId: getTripOptions
+      summary: Choix du formulaire « Mon séjour »
+      description: |
+        Villes du catalogue du planificateur, limites configurées (`config/ai.php`), rythmes et budget proposé
+        (selon le profil déclaré : compte, ou paramètres du visiteur comme pour /recommendations). Les centres
+        d'intérêt sont ceux de /preferences/options.
+      security:
+        - {}
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/GuestBudget'
+      responses:
+        '200':
+          description: Choix et limites.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [cities, max_cities, max_days, max_travelers, budget, paces]
+                    properties:
+                      cities:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [id, name, slug]
+                          properties:
+                            id: { type: integer }
+                            name: { type: string }
+                            slug: { type: string }
+                      max_cities: { type: integer, minimum: 1 }
+                      max_days: { type: integer, minimum: 1 }
+                      max_travelers: { type: integer, minimum: 1 }
+                      budget:
+                        type: object
+                        additionalProperties: false
+                        required: [min, max, default, currency]
+                        properties:
+                          min: { type: integer }
+                          max: { type: integer }
+                          default: { type: integer }
+                          currency: { type: string, const: XOF }
+                      paces:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [key, activities_per_day, max_km]
+                          properties:
+                            key: { type: string, enum: [calme, modere, soutenu] }
+                            activities_per_day: { type: integer }
+                            max_km: { type: integer, description: Distance maximale d'une journée. }
         '429':
           $ref: '#/components/responses/TooManyRequests'
 

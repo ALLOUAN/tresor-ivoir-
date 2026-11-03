@@ -177,6 +177,10 @@ await call('POST /interactions fiche inexistante → 404', 'POST', '/interaction
 await call('DELETE /preferences (visiteur)', 'DELETE', '/preferences', { headers: device, expect: 204 });
 await call('GET /preferences sans jeton → 401', 'GET', '/preferences', { expect: 401 });
 
+console.log('\nMon séjour');
+await call('GET /trips/options', 'GET', '/trips/options', { expect: 200 });
+await call('GET /trips/options profil visiteur', 'GET', '/trips/options', { url: '/trips/options?budget=eco', expect: 200 });
+
 console.log('\nAutour de moi');
 await call('GET /nearby (Plateau, 10 km)', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02&radius=10', expect: 200 });
 await call('GET /nearby?category=eat&open_now=1', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02&radius=50&category=eat&open_now=1', expect: 200 });
