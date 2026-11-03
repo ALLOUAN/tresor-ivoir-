@@ -766,6 +766,33 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
 
   /trips:
+    get:
+      tags: [Mon séjour]
+      operationId: listAccountTrips
+      summary: Séjours du compte
+      description: |
+        Séjours rattachés au compte, les plus récents d'abord (au plus 50) — « Mes derniers séjours » du site.
+        Lignes courtes : le programme complet se lit avec /trips/{uuid}.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Séjours du compte.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/TripSummaryRow' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
     post:
       tags: [Mon séjour]
       operationId: createTrip
@@ -826,6 +853,67 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/Trip'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /trips/{uuid}/save:
+    post:
+      tags: [Mon séjour]
+      operationId: saveTrip
+      summary: Enregistrer un séjour dans le compte
+      description: |
+        Rattache au compte un séjour composé sans être connecté (sans effet s'il l'est déjà).
+        403 s'il appartient à un autre compte.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: "Séjour enregistré (saved: true)."
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Trip'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Séjour enregistré dans un autre compte.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags: [Mon séjour]
+      operationId: unsaveTrip
+      summary: Retirer un séjour du compte
+      description: Le séjour quitte « Mes séjours » ; son lien reste valable (partages déjà faits).
+      security:
+        - sanctum: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Retiré.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
         '404':
           $ref: '#/components/responses/NotFound'
         '429':
@@ -1534,9 +1622,10 @@ components:
     Trip:
       type: object
       additionalProperties: false
-      required: [uuid, url, created_at, engine, plan, story]
+      required: [uuid, saved, url, created_at, engine, plan, story]
       properties:
         uuid: { type: string, format: uuid }
+        saved: { type: boolean, description: Rattaché au compte qui fait la demande (toujours faux sans jeton). }
         url: { type: string, format: uri, description: Page du séjour sur le site (partage). }
         created_at: { type: [string, 'null'], format: date-time }
         engine: { type: string, enum: [template, anthropic], description: Rédacteur du récit. }
@@ -1548,6 +1637,20 @@ components:
           properties:
             intro: { type: string }
             days: { type: array, items: { type: string }, description: Un texte par jour, dans l'ordre de plan.days. }
+
+    TripSummaryRow:
+      type: object
+      additionalProperties: false
+      required: [uuid, created_at, start_date, days, travelers, cities, total_cost, budget]
+      properties:
+        uuid: { type: string, format: uuid }
+        created_at: { type: [string, 'null'], format: date-time }
+        start_date: { type: [string, 'null'], format: date }
+        days: { type: integer }
+        travelers: { type: integer }
+        cities: { type: array, items: { type: string } }
+        total_cost: { type: integer }
+        budget: { type: integer }
 
     TripPlan:
       type: object

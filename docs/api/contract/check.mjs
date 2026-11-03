@@ -184,6 +184,9 @@ await call('GET /trips/options profil visiteur', 'GET', '/trips/options', { url:
 await call('POST /trips vide → 422', 'POST', '/trips', { body: {}, expect: 422 });
 await call('POST /trips ville inconnue → 422', 'POST', '/trips', { body: { city_ids: [999999999], days: 2, budget_xof: 200000, travelers: 2, pace: 'modere' }, expect: 422 });
 await call('GET /trips/{uuid} inconnu → 404', 'GET', '/trips/{uuid}', { url: '/trips/00000000-0000-4000-8000-000000000000', expect: 404 });
+await call('GET /trips sans jeton → 401', 'GET', '/trips', { expect: 401 });
+await call('POST /trips/{uuid}/save sans jeton → 401', 'POST', '/trips/{uuid}/save', { url: '/trips/00000000-0000-4000-8000-000000000000/save', expect: 401 });
+await call('DELETE /trips/{uuid}/save sans jeton → 401', 'DELETE', '/trips/{uuid}/save', { url: '/trips/00000000-0000-4000-8000-000000000000/save', expect: 401 });
 
 console.log('\nAutour de moi');
 await call('GET /nearby (Plateau, 10 km)', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02&radius=10', expect: 200 });
@@ -268,6 +271,13 @@ if (withAuth) {
     const made = await call('POST /trips (visiteur) → 201', 'POST', '/trips', { body: trip, expect: 201 });
     if (made.json?.data?.uuid) await call('GET /trips/{uuid}', 'GET', '/trips/{uuid}', { url: `/trips/${made.json.data.uuid}`, expect: 200 });
     await call('POST /trips (compte) → 201', 'POST', '/trips', { token: t1, body: trip, lang: 'en', expect: 201 });
+    const guestUuid = made.json?.data?.uuid;
+    if (guestUuid) {
+      await call('POST /trips/{uuid}/save (séjour visiteur)', 'POST', '/trips/{uuid}/save', { url: `/trips/${guestUuid}/save`, token: t1, expect: 200 });
+      await call('GET /trips (compte)', 'GET', '/trips', { token: t1, expect: 200 });
+      await call('DELETE /trips/{uuid}/save', 'DELETE', '/trips/{uuid}/save', { url: `/trips/${guestUuid}/save`, token: t1, expect: 204 });
+      await call('DELETE /trips/{uuid}/save déjà retiré → 404', 'DELETE', '/trips/{uuid}/save', { url: `/trips/${guestUuid}/save`, token: t1, expect: 404 });
+    }
   }
 }
 

@@ -131,7 +131,9 @@ exacte sont proposés (jamais de distance calculée depuis le centre-ville), san
 |---|---|---|
 | GET | `/trips/options` | Choix du formulaire en 5 étapes : villes, limites (`max_cities`, `max_days`, `max_travelers`), budget proposé selon le profil, rythmes |
 | POST | `/trips` | Calcule, rédige et enregistre le séjour (201) ; rattaché au compte si un jeton est fourni ; 10 par minute |
-| GET | `/trips/{uuid}` | Séjour déjà calculé : `plan` (jours, étapes, hébergements, coûts, avertissements), `story` (récit), `url` (page du site) |
+| GET | `/trips/{uuid}` | Séjour déjà calculé : `plan` (jours, étapes, hébergements, coûts, avertissements), `story` (récit), `url` (page du site), `saved` (dans le compte qui demande) |
+| GET | `/trips` | Jeton obligatoire : séjours du compte, les plus récents d'abord (« Mes derniers séjours » du site) |
+| POST / DELETE | `/trips/{uuid}/save` | Jeton obligatoire : rattache au compte un séjour composé sans être connecté / le retire du compte (le lien reste valable) |
 
 Même traitement que la page /mon-sejour du site (`App\Services\Ai\TripPlans` → `ItineraryPlanner` puis
 `ItineraryNarrator`). Le récit par modèle de langage peut prendre jusqu'à 25 s (`ai.llm.timeout`) ; en cas

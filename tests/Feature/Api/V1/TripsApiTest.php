@@ -142,6 +142,55 @@ class TripsApiTest extends TestCase
         );
     }
 
+    public function test_account_lists_saves_and_removes_trips(): void
+    {
+        $this->seedPlaces();
+        $user = User::factory()->create();
+        $auth = ['Authorization' => 'Bearer '.$user->createToken('t')->plainTextToken, 'Accept-Language' => 'fr'];
+
+        // Composé connecté : déjà dans le compte.
+        $mine = $this->postJson('/api/v1/trips', $this->request(), $auth)->assertCreated()->assertJsonPath('data.saved', true)->json('data.uuid');
+        // Composé sans compte, puis enregistré après connexion.
+        $this->app['auth']->forgetGuards();
+        $guest = $this->postJson('/api/v1/trips', $this->request(['days' => 1]))->assertCreated()->assertJsonPath('data.saved', false)->json('data.uuid');
+        $this->getJson('/api/v1/trips/'.$guest, $auth)->assertJsonPath('data.saved', false);
+        $this->postJson('/api/v1/trips/'.$guest.'/save', [], $auth)->assertOk()->assertJsonPath('data.saved', true);
+        $this->postJson('/api/v1/trips/'.$guest.'/save', [], $auth)->assertOk(); // sans effet la seconde fois
+        $this->assertSame($user->id, TripPlan::where('uuid', $guest)->value('user_id'));
+
+        $list = $this->getJson('/api/v1/trips', $auth)->assertOk()
+            ->assertJsonStructure(['data' => [['uuid', 'created_at', 'start_date', 'days', 'travelers', 'cities', 'total_cost', 'budget']]])
+            ->json('data');
+        $this->assertSame([$guest, $mine], array_column($list, 'uuid'), 'les plus récents d\'abord');
+        $this->assertSame([1, 2], array_column($list, 'days'));
+        $this->assertSame(['Abidjan'], $list[0]['cities']);
+
+        // Retiré du compte : n'apparaît plus, mais le lien reste valable.
+        $this->deleteJson('/api/v1/trips/'.$mine.'/save', [], $auth)->assertNoContent();
+        $this->assertSame([$guest], array_column($this->getJson('/api/v1/trips', $auth)->json('data'), 'uuid'));
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/v1/trips/'.$mine)->assertOk()->assertJsonPath('data.saved', false);
+    }
+
+    public function test_account_trips_are_private_to_their_owner(): void
+    {
+        $this->seedPlaces();
+        $owner = ['Authorization' => 'Bearer '.User::factory()->create()->createToken('t')->plainTextToken];
+        $uuid = $this->postJson('/api/v1/trips', $this->request(), $owner)->json('data.uuid');
+        $this->app['auth']->forgetGuards();
+
+        $other = ['Authorization' => 'Bearer '.User::factory()->create()->createToken('t')->plainTextToken, 'Accept-Language' => 'fr'];
+        $this->getJson('/api/v1/trips', $other)->assertOk()->assertExactJson(['data' => []]);
+        $this->postJson('/api/v1/trips/'.$uuid.'/save', [], $other)->assertForbidden()->assertJsonPath('message', 'Ce séjour est enregistré dans un autre compte.');
+        $this->deleteJson('/api/v1/trips/'.$uuid.'/save', [], $other)->assertNotFound();
+        $this->getJson('/api/v1/trips/'.$uuid, $other)->assertOk()->assertJsonPath('data.saved', false);
+        $this->app['auth']->forgetGuards();
+
+        $this->getJson('/api/v1/trips')->assertUnauthorized();
+        $this->postJson('/api/v1/trips/'.$uuid.'/save')->assertUnauthorized();
+        $this->deleteJson('/api/v1/trips/'.$uuid.'/save')->assertUnauthorized();
+    }
+
     public function test_unknown_trip_is_not_found(): void
     {
         $this->getJson('/api/v1/trips/'.Str::uuid())->assertNotFound();
