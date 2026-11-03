@@ -29,7 +29,27 @@ class ProfileStore
             }
         }
 
-        return array_merge($empty, $request->hasSession() ? (array) $request->session()->get(self::SESSION_KEY, []) : []);
+        if (! $request->hasSession()) {
+            // Application mobile, visiteur non connecté : profil gardé sur le téléphone et joint à la requête.
+            return array_merge($empty, self::fromQuery($request));
+        }
+
+        return array_merge($empty, (array) $request->session()->get(self::SESSION_KEY, []));
+    }
+
+    /** ?interests=culture,nature&budget=eco&travel_type=couple&home_city_id=2 — valeurs inconnues ignorées. */
+    public static function fromQuery(Request $request): array
+    {
+        $budget = $request->query('budget');
+        $travel = $request->query('travel_type');
+        $city = $request->query('home_city_id');
+
+        return [
+            'interests' => Taxonomy::cleanInterests(array_filter(explode(',', (string) $request->query('interests', '')))),
+            'budget' => is_string($budget) && isset(Taxonomy::BUDGETS[$budget]) ? $budget : null,
+            'travel_type' => is_string($travel) && isset(Taxonomy::TRAVEL_TYPES[$travel]) ? $travel : null,
+            'home_city_id' => is_numeric($city) && (int) $city > 0 ? (int) $city : null,
+        ];
     }
 
     public function isEmpty(array $profile): bool

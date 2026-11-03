@@ -356,6 +356,11 @@ paths:
         - sanctum: []
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/DeviceId'
+        - $ref: '#/components/parameters/GuestInterests'
+        - $ref: '#/components/parameters/GuestBudget'
+        - $ref: '#/components/parameters/GuestTravelType'
+        - $ref: '#/components/parameters/GuestHomeCity'
       responses:
         '200':
           description: Contenu de l'accueil.
@@ -397,6 +402,11 @@ paths:
         - sanctum: []
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/DeviceId'
+        - $ref: '#/components/parameters/GuestInterests'
+        - $ref: '#/components/parameters/GuestBudget'
+        - $ref: '#/components/parameters/GuestTravelType'
+        - $ref: '#/components/parameters/GuestHomeCity'
         - name: k
           in: query
           description: Nombre de suggestions (1 à 24 ; hors bornes, ramené dans l'intervalle).
@@ -571,6 +581,124 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /preferences:
+    get:
+      tags: [Pour vous]
+      operationId: getPreferences
+      summary: Préférences du compte
+      description: Les mêmes que sur la page /pour-vous du site (table ai_profiles).
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Préférences (vides tant que le questionnaire n'a pas été rempli).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/TravelPreferences' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    put:
+      tags: [Pour vous]
+      operationId: updatePreferences
+      summary: Enregistrer les préférences du compte
+      description: Remplace les réponses du questionnaire ; clés inconnues de la taxonomie refusées.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TravelPreferences' }
+      responses:
+        '200':
+          description: Préférences enregistrées.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/TravelPreferences' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags: [Pour vous]
+      operationId: deletePersonalizationData
+      summary: Effacer ses données de personnalisation
+      description: |
+        Connecté : préférences et consultations du compte. Visiteur : consultations de l'installation (`X-Device-Id`) ;
+        ses préférences ne sont gardées que sur son téléphone. Comme le bouton « Effacer mes données » du site.
+      security:
+        - {}
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      responses:
+        '204':
+          description: Données effacées.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /interactions:
+    post:
+      tags: [Pour vous]
+      operationId: recordView
+      summary: Consultation d'une fiche
+      description: |
+        Signal du filtrage collaboratif et des statistiques du prestataire, comme une visite de la fiche sur le site :
+        comptée une fois par demi-heure ; rien n'est enregistré sans identité (ni jeton ni `X-Device-Id`) ou avec `DNT: 1`.
+      security:
+        - {}
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [item_key]
+              properties:
+                item_key:
+                  type: string
+                  pattern: '^(provider|accommodation|restaurant|site|event|leisure|experience|agency|transport):[1-9][0-9]*$'
+                  description: Clé « type:id » d'une suggestion, d'un lieu proche ou d'un événement.
+      responses:
+        '202':
+          description: Reçu.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [recorded]
+                    properties:
+                      recorded: { type: boolean, description: Faux sans identité ou avec « Do Not Track ». }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /nearby:
     get:
       tags: [Autour de moi]
@@ -677,6 +805,33 @@ components:
         type: string
         enum: [fr, en]
         default: fr
+    DeviceId:
+      name: X-Device-Id
+      in: header
+      description: |
+        Identifiant aléatoire de l'installation (16 à 64 caractères, lettres, chiffres, tirets), sans lien avec l'appareil.
+        Rattache les consultations d'un visiteur non connecté ; jamais stocké en clair (empreinte HMAC).
+      schema: { type: string, pattern: '^[A-Za-z0-9-]{16,64}$' }
+    GuestInterests:
+      name: interests
+      in: query
+      description: Visiteur non connecté — centres d'intérêt séparés par des virgules (clés de /preferences/options).
+      schema: { type: string, example: 'culture,nature' }
+    GuestBudget:
+      name: budget
+      in: query
+      description: Visiteur non connecté — budget (clé de /preferences/options).
+      schema: { type: string }
+    GuestTravelType:
+      name: travel_type
+      in: query
+      description: Visiteur non connecté — type de voyage (clé de /preferences/options).
+      schema: { type: string }
+    GuestHomeCity:
+      name: home_city_id
+      in: query
+      description: Visiteur non connecté — ville de séjour.
+      schema: { type: integer }
     Page:
       name: page
       in: query
@@ -1212,3 +1367,16 @@ components:
       properties:
         key: { type: string, description: Valeur à renvoyer au serveur. }
         label: { type: string, description: Libellé traduit. }
+
+    TravelPreferences:
+      type: object
+      additionalProperties: false
+      required: [interests]
+      properties:
+        interests:
+          type: array
+          items: { type: string }
+          description: Clés de /preferences/options (plusieurs choix).
+        budget: { type: [string, 'null'] }
+        travel_type: { type: [string, 'null'] }
+        home_city_id: { type: [integer, 'null'] }

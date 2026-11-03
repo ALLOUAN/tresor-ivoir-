@@ -108,6 +108,14 @@ Un même lieu présent deux fois au catalogue (prestataire + hébergement) n'app
 | Méthode | Adresse | Description |
 |---|---|---|
 | GET | `/preferences/options` | Choix du questionnaire (3 questions du site) : `interests`, `budgets`, `travel_types` — clés de la taxonomie du moteur, libellés traduits |
+| GET / PUT | `/preferences` | Jeton obligatoire : préférences du compte, partagées avec la page /pour-vous du site (`ai_profiles`) |
+| DELETE | `/preferences` | Efface les données de personnalisation : compte (préférences + consultations) ou installation (consultations) |
+| POST | `/interactions` | `item_key` « type:id » : consultation d'une fiche, comptée une fois par demi-heure, ignorée avec `DNT: 1` |
+
+Visiteur non connecté : ses réponses restent sur son téléphone et accompagnent `/home` et `/recommendations`
+(`?interests=culture,nature&budget=eco&travel_type=couple`) ; ses consultations sont rattachées à l'en-tête
+`X-Device-Id` (identifiant aléatoire de l'installation, conservé seulement sous forme d'empreinte HMAC).
+Le site et l'application enregistrent une consultation de la même façon (`App\Services\Ai\ViewTracker`).
 
 ### Autour de moi
 | Méthode | Adresse | Description |

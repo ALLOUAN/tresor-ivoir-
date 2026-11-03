@@ -21,7 +21,12 @@ class InteractionStore
             return 'u:'.$request->user()->id;
         }
         if (! $request->hasSession()) {
-            return null;
+            // Application mobile (API sans session) : identifiant aléatoire de l'installation, jamais stocké en clair.
+            $device = $request->header('X-Device-Id');
+
+            return is_string($device) && preg_match('/^[A-Za-z0-9-]{16,64}$/', $device)
+                ? 's:'.substr(hash_hmac('sha256', 'device:'.$device, (string) config('app.key')), 0, 16)
+                : null;
         }
 
         return 's:'.substr(hash_hmac('sha256', $request->session()->getId(), (string) config('app.key')), 0, 16);

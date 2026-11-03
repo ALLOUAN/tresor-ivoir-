@@ -92,8 +92,8 @@ const exercised = new Set();
 let failures = 0;
 let passes = 0;
 
-async function call(label, method, path, { url = path, body, token, lang, expect }) {
-  const headers = { Accept: 'application/json', 'Accept-Language': lang ?? 'fr' };
+async function call(label, method, path, { url = path, body, token, lang, headers: extra = {}, expect }) {
+  const headers = { Accept: 'application/json', 'Accept-Language': lang ?? 'fr', ...extra };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -103,10 +103,13 @@ async function call(label, method, path, { url = path, body, token, lang, expect
   try {
     res = await fetch(base + url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     const text = await res.text();
-    try {
-      json = JSON.parse(text);
-    } catch {
-      problems.push(`réponse non JSON : ${text.slice(0, 120)}`);
+    // 204 : réponse vide attendue.
+    if (res.status !== 204) {
+      try {
+        json = JSON.parse(text);
+      } catch {
+        problems.push(`réponse non JSON : ${text.slice(0, 120)}`);
+      }
     }
   } catch (e) {
     problems.push(`serveur injoignable (${e.cause?.code ?? e.message})`);
@@ -164,6 +167,15 @@ await call('GET /recommendations?k=500 → borné', 'GET', '/recommendations', {
 console.log('\nPour vous');
 await call('GET /preferences/options', 'GET', '/preferences/options', { expect: 200 });
 await call('GET /preferences/options (anglais)', 'GET', '/preferences/options', { lang: 'en', expect: 200 });
+const device = { 'X-Device-Id': 'controle-conformite-0001' };
+await call('GET /recommendations profil visiteur', 'GET', '/recommendations', { url: '/recommendations?interests=culture,nature&budget=eco&travel_type=couple', headers: device, expect: 200 });
+await call('GET /home profil visiteur', 'GET', '/home', { url: '/home?interests=plage', headers: device, expect: 200 });
+const someEvent = (await call('GET /events (clé pour consultation)', 'GET', '/events', { url: '/events?periode=all', expect: 200 })).json?.data?.[0];
+if (someEvent) await call('POST /interactions (visiteur)', 'POST', '/interactions', { body: { item_key: `event:${someEvent.id}` }, headers: device, expect: 202 });
+await call('POST /interactions clé invalide → 422', 'POST', '/interactions', { body: { item_key: 'article:1' }, headers: device, expect: 422 });
+await call('POST /interactions fiche inexistante → 404', 'POST', '/interactions', { body: { item_key: 'event:999999999' }, headers: device, expect: 404 });
+await call('DELETE /preferences (visiteur)', 'DELETE', '/preferences', { headers: device, expect: 204 });
+await call('GET /preferences sans jeton → 401', 'GET', '/preferences', { expect: 401 });
 
 console.log('\nAutour de moi');
 await call('GET /nearby (Plateau, 10 km)', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02&radius=10', expect: 200 });
@@ -232,6 +244,12 @@ if (withAuth) {
   await call('POST /auth/logout (appareil 2)', 'POST', '/auth/logout', { token: t2, expect: 200 });
   await call('GET /auth/me jeton déconnecté → 401', 'GET', '/auth/me', { token: t2, expect: 401 });
   await call('GET /auth/me appareil 1 toujours connecté', 'GET', '/auth/me', { token: t1, expect: 200 });
+
+  console.log('\nPour vous (compte)');
+  await call('GET /preferences', 'GET', '/preferences', { token: t1, expect: 200 });
+  await call('PUT /preferences', 'PUT', '/preferences', { token: t1, body: { interests: ['culture'], budget: 'moyen', travel_type: 'solo' }, expect: 200 });
+  await call('PUT /preferences clé inconnue → 422', 'PUT', '/preferences', { token: t1, body: { interests: ['inconnu'] }, expect: 422 });
+  await call('DELETE /preferences (compte)', 'DELETE', '/preferences', { token: t1, expect: 204 });
 }
 
 // ── Routes Laravel ↔ documentation ──────────────────────────────────────────
