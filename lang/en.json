@@ -2791,5 +2791,16 @@
     "En couple": "As a couple",
     "En famille": "With family",
     "Entre amis": "With friends",
-    "Voyage d'affaires": "Business trip"
+    "Voyage d'affaires": "Business trip",
+    "Correspond à votre goût : :interest": "Matches your taste: :interest",
+    "Proche de « :title » que vous avez consulté": "Similar to “:title”, which you viewed",
+    "Apprécié par des visiteurs aux goûts proches des vôtres": "Liked by visitors with tastes like yours",
+    "À découvrir : une adresse encore peu connue": "Worth discovering: a little-known place",
+    "Dans votre budget": "Within your budget",
+    "À proximité de :city": "Near :city",
+    "Noté :rating/5 par les visiteurs": "Rated :rating/5 by visitors",
+    "Bientôt : :date": "Coming up: :date",
+    "Nouveau sur la plateforme": "New on the platform",
+    "Mis en avant par la rédaction": "Featured by our editors",
+    "Populaire en Côte d'Ivoire": "Popular in Côte d'Ivoire"
 }

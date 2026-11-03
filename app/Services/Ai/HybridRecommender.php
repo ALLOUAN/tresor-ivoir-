@@ -281,15 +281,16 @@ class HybridRecommender
         return $picked;
     }
 
-    /** @return string[] deux raisons au plus, formulées pour le visiteur */
+    /** @return string[] deux raisons au plus, formulées pour le visiteur, dans sa langue (lang/en.json) */
     private function reasons(array $p, RecoContext $ctx, ?array $city, float $alpha): array
     {
         $i = $p['item'];
         $out = [];
+        $en = app()->getLocale() === 'en';
 
         $shared = array_values(array_intersect($ctx->interests, $i->tags));
         if ($shared) {
-            $out[] = 'Correspond à votre goût : '.Taxonomy::INTERESTS[$shared[0]]['label'];
+            $out[] = __('Correspond à votre goût : :interest', ['interest' => __(Taxonomy::INTERESTS[$shared[0]]['label'])]);
         }
         if ($ctx->history) {
             $best = null;
@@ -303,35 +304,36 @@ class HybridRecommender
                 }
             }
             if ($best && isset($this->items[$best])) {
-                $out[] = 'Proche de « '.$this->items[$best]->title.' » que vous avez consulté';
+                $out[] = __('Proche de « :title » que vous avez consulté', ['title' => $this->items[$best]->title]);
             }
         }
         if ($alpha > 0 && $p['collab'] >= 0.5) {
-            $out[] = 'Apprécié par des visiteurs aux goûts proches des vôtres';
+            $out[] = __('Apprécié par des visiteurs aux goûts proches des vôtres');
         }
         if ($p['discovery']) {
-            $out[] = 'À découvrir : une adresse encore peu connue';
+            $out[] = __('À découvrir : une adresse encore peu connue');
         }
         if ($ctx->budget && $i->price !== null && $this->budgetFit($ctx->budget, $i->price) >= 1.0) {
-            $out[] = 'Dans votre budget';
+            $out[] = __('Dans votre budget');
         }
         if ($city && $i->hasGeo() && ($km = Geo::km($city['lat'], $city['lng'], $i->lat, $i->lng)) !== null && $km <= 40) {
-            $out[] = 'À proximité de '.$city['name'];
+            $out[] = __('À proximité de :city', ['city' => $city['name']]);
         }
         if ($i->ratingCount > 0 && $i->rating >= 4.0) {
-            $out[] = 'Noté '.number_format($i->rating, 1, ',', '').'/5 par les visiteurs';
+            $out[] = __('Noté :rating/5 par les visiteurs', ['rating' => number_format($i->rating, 1, $en ? '.' : ',', '')]);
         }
         if ($i->type === 'event' && $i->startsAt && ($i->startsAt - time()) / 86400 <= 30) {
-            $out[] = 'Bientôt : '.\Illuminate\Support\Carbon::createFromTimestamp($i->startsAt)->locale('fr')->translatedFormat('j F');
+            $date = \Illuminate\Support\Carbon::createFromTimestamp($i->startsAt)->locale($en ? 'en' : 'fr')->translatedFormat($en ? 'F j' : 'j F');
+            $out[] = __('Bientôt : :date', ['date' => $date]);
         }
         if ($i->createdAt && (time() - $i->createdAt) / 86400 <= 45) {
-            $out[] = 'Nouveau sur la plateforme';
+            $out[] = __('Nouveau sur la plateforme');
         }
         if ($i->featured) {
-            $out[] = 'Mis en avant par la rédaction';
+            $out[] = __('Mis en avant par la rédaction');
         }
         if (! $out) {
-            $out[] = 'Populaire en Côte d\'Ivoire';
+            $out[] = __('Populaire en Côte d\'Ivoire');
         }
 
         return array_slice(array_values(array_unique($out)), 0, 2);

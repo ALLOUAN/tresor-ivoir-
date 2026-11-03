@@ -129,6 +129,21 @@ class PersonalizationApiTest extends TestCase
         $this->getJson('/api/v1/recommendations', ['X-Device-Id' => self::DEVICE])->assertOk()->assertJsonPath('data.personalized', true);
     }
 
+    public function test_reasons_are_given_in_the_visitor_language_with_unchanged_french_wording(): void
+    {
+        $city = \App\Models\TouristCity::create(['name' => 'Abidjan', 'slug' => 'abidjan', 'is_active' => true, 'latitude' => 5.345, 'longitude' => -4.024]);
+        $cat = \App\Models\TouristCategory::create(['name' => 'Musées', 'slug' => 'musees']);
+        \App\Models\TouristSite::create(['city_id' => $city->id, 'category_id' => $cat->id, 'name' => 'Musée des Civilisations', 'slug' => 'musee-civilisations',
+            'is_active' => true, 'description' => 'Musée du patrimoine et des traditions : masques, histoire et culture ivoirienne.']);
+        \App\Services\Ai\Catalog::forget();
+
+        $reasons = fn (string $lang) => collect($this->getJson('/api/v1/recommendations?interests=culture', ['Accept-Language' => $lang])->assertOk()->json('data.items'))
+            ->firstWhere('title', 'Musée des Civilisations')['reasons'] ?? [];
+
+        $this->assertContains('Correspond à votre goût : Culture & traditions', $reasons('fr'), 'texte français identique à celui du site');
+        $this->assertContains('Matches your taste: Culture & traditions', $reasons('en'));
+    }
+
     public function test_account_preferences_are_shared_with_the_website_and_validated(): void
     {
         $this->getJson('/api/v1/preferences')->assertUnauthorized();
