@@ -83,7 +83,7 @@ class ItineraryPlanner
         $p = $this->normalize($params);
         $warnings = [];
         if (! $p['city_ids']) {
-            return ['params' => $p, 'summary' => [], 'days' => [], 'warnings' => ['Choisissez au moins une destination.'], 'ok' => false];
+            return ['params' => $p, 'summary' => [], 'days' => [], 'warnings' => [__('Choisissez au moins une destination.')], 'ok' => false];
         }
 
         $query = $this->interestQuery($p['interests']);
@@ -112,10 +112,10 @@ class ItineraryPlanner
                 $lodgings[$bi] = $pick;
                 $lodgingTotal += $pick['total'];
                 if ($pick['over_cap']) {
-                    $warnings[] = 'Votre budget est serré pour dormir à '.$this->cities[$b['city_id']]['name'].' : l\'hébergement le moins cher dépasse la part prévue.';
+                    $warnings[] = __('Votre budget est serré pour dormir à :city : l\'hébergement le moins cher dépasse la part prévue.', ['city' => $this->cities[$b['city_id']]['name']]);
                 }
             } else {
-                $warnings[] = 'Aucun hébergement publié à '.$this->cities[$b['city_id']]['name'].' : prévoyez votre logement séparément.';
+                $warnings[] = __('Aucun hébergement publié à :city : prévoyez votre logement séparément.', ['city' => $this->cities[$b['city_id']]['name']]);
             }
         }
 
@@ -142,7 +142,7 @@ class ItineraryPlanner
                 if ($d === 0 && $prevPoint && $prevPoint[0] !== null && $city['lat'] !== null) {
                     $km = Geo::roadKm($prevPoint[0], $prevPoint[1], $city['lat'], $city['lng']);
                     if ($km !== null && $km > 20) {
-                        $transfer = ['from' => $bi === 0 ? 'Départ' : 'Étape précédente', 'to' => $city['name'], 'km' => round($km), 'minutes' => (int) round($km / 60 * 60)];
+                        $transfer = ['from' => $bi === 0 ? __('Départ') : __('Étape précédente'), 'to' => $city['name'], 'km' => round($km), 'minutes' => (int) round($km / 60 * 60)];
                         $totalKm += $km;
                     }
                 }
@@ -251,7 +251,7 @@ class ItineraryPlanner
                     $est = (int) $this->cfg['default_meal_xof'] * $p['travelers'];
                     $spent += $est;
                     $unknown++;
-                    $stops[] = ['slot' => 'Déjeuner', 'kind' => 'free_meal', 'item' => null, 'title' => 'Repas libre', 'cost' => $est, 'estimated' => true, 'km' => 0.0, 'reasons' => ['Aucun restaurant publié dans cette zone : repas à votre convenance (coût estimé).']];
+                    $stops[] = ['slot' => 'Déjeuner', 'kind' => 'free_meal', 'item' => null, 'title' => __('Repas libre'), 'cost' => $est, 'estimated' => true, 'km' => 0.0, 'reasons' => [__('Aucun restaurant publié dans cette zone : repas à votre convenance (coût estimé).')]];
                 }
                 // retour à l'hébergement
                 $dayKm += Geo::roadKm($cursor[0], $cursor[1], $home[0], $home[1]) ?? 0.0;
@@ -273,13 +273,15 @@ class ItineraryPlanner
         $activityCost = array_sum(array_column($days, 'cost'));
         $total = $activityCost + $lodgingTotal;
         if ($budget > 0 && $total > $budget) {
-            $warnings[] = 'Le coût estimé dépasse votre budget de '.number_format($total - $budget, 0, ',', ' ').' FCFA : réduisez la durée, le rythme ou choisissez un hébergement plus économique.';
+            $warnings[] = __('Le coût estimé dépasse votre budget de :amount FCFA : réduisez la durée, le rythme ou choisissez un hébergement plus économique.', ['amount' => self::amount($total - $budget)]);
         }
         if ($unknown > 0) {
-            $warnings[] = $unknown.' prix ne sont pas renseignés par les prestataires : ils sont estimés ou comptés à 0 FCFA.';
+            $warnings[] = $unknown > 1
+                ? __(':count prix ne sont pas renseignés par les prestataires : ils sont estimés ou comptés à 0 FCFA.', ['count' => $unknown])
+                : __('1 prix n\'est pas renseigné par les prestataires : il est estimé ou compté à 0 FCFA.');
         }
         if (! array_filter(array_column($days, 'stops'), fn ($s) => collect($s)->contains(fn ($x) => $x['kind'] === 'activity'))) {
-            $warnings[] = 'Peu d\'activités publiées dans la zone choisie : élargissez la destination.';
+            $warnings[] = __('Peu d\'activités publiées dans la zone choisie : élargissez la destination.');
         }
 
         return [
@@ -359,16 +361,16 @@ class ItineraryPlanner
                 continue;
             }
             $score = $this->affinity($i, $query, $interests) * ($local ? 1.0 : 0.85);
-            $reasons = $local ? [] : ['Excursion depuis '.$this->cities[$cityId]['name'].' (~'.round($km).' km)'];
+            $reasons = $local ? [] : [__('Excursion depuis :city (~:km km)', ['city' => $this->cities[$cityId]['name'], 'km' => round($km)])];
             $shared = array_values(array_intersect($interests, $i->tags));
             if ($shared) {
-                $reasons[] = 'Pour votre goût : '.Taxonomy::INTERESTS[$shared[0]]['label'];
+                $reasons[] = __('Pour votre goût : :interest', ['interest' => __(Taxonomy::INTERESTS[$shared[0]]['label'])]);
             }
             if ($i->views <= $this->medianViews) {
-                $reasons[] = 'Adresse encore peu connue';
+                $reasons[] = __('Adresse encore peu connue');
             }
             if ($i->ratingCount > 0 && $i->rating >= 4.0) {
-                $reasons[] = 'Bien noté ('.number_format($i->rating, 1, ',', '').'/5)';
+                $reasons[] = __('Bien noté (:rating/5)', ['rating' => number_format($i->rating, 1, app()->getLocale() === 'en' ? '.' : ',', '')]);
             }
             $pool[$key] = ['item' => $i, 'score' => $score, 'reasons' => array_slice($reasons, 0, 2)];
         }
@@ -469,7 +471,7 @@ class ItineraryPlanner
             return null;
         }
         $price = $best['item']->price;
-        $reasons = [$price ? 'Repas moyen estimé à '.number_format($price, 0, ',', ' ').' FCFA par personne' : 'Repas estimé (carte non renseignée)'];
+        $reasons = [$price ? __('Repas moyen estimé à :amount FCFA par personne', ['amount' => self::amount($price)]) : __('Repas estimé (carte non renseignée)')];
 
         return [
             'item' => $best['item'], 'cost' => ($price ?: (int) $this->cfg['default_meal_xof']) * $travelers,
@@ -562,6 +564,12 @@ class ItineraryPlanner
         }
 
         return $blocks;
+    }
+
+    /** Montant lisible dans la langue de la demande (« 45 000 » / « 45,000 »). */
+    private static function amount(int|float $n): string
+    {
+        return number_format($n, 0, ',', app()->getLocale() === 'en' ? ',' : ' ');
     }
 
     private function cityPoint(int $id): array

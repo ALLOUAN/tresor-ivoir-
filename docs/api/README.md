@@ -136,7 +136,8 @@ exacte sont proposés (jamais de distance calculée depuis le centre-ville), san
 Même traitement que la page /mon-sejour du site (`App\Services\Ai\TripPlans` → `ItineraryPlanner` puis
 `ItineraryNarrator`). Le récit par modèle de langage peut prendre jusqu'à 25 s (`ai.llm.timeout`) ; en cas
 d'échec ou de réponse non conforme, texte déterministe (`engine: template`). Un plan impossible (aucune ville
-valide) renvoie 422 sur `city_ids`. Le contrôle de conformité ne lance un calcul réussi qu'avec `--auth`
+valide) renvoie 422 sur `city_ids`. Récit et avertissements suivent `Accept-Language` (fr, en) ; `slot`
+reste un identifiant français, traduit par l'application. Le contrôle de conformité ne lance un calcul réussi qu'avec `--auth`
 (base jetable), puisqu'il enregistre un séjour.
 
 ## Ajouter un module

@@ -1553,7 +1553,9 @@ components:
       type: object
       additionalProperties: false
       required: [ok, params, warnings, days, summary]
-      description: Plan tel que calculé par le planificateur (textes en français, comme sur le site).
+      description: |
+        Plan tel que calculé par le planificateur. Avertissements, raisons, titres des repas libres et transferts sont
+        rédigés dans la langue de la demande au moment du calcul (relire le séjour ne les retraduit pas).
       properties:
         ok: { type: boolean, const: true }
         params:
@@ -1633,7 +1635,10 @@ components:
       additionalProperties: false
       required: [slot, kind, item, title, cost, estimated, km, reasons]
       properties:
-        slot: { type: string, description: "Moment de la journée (Matin, Après-midi, Déjeuner, Soirée…)." }
+        slot:
+          type: string
+          enum: [Matin, Après-midi, Fin de journée, Soirée, Déjeuner]
+          description: Moment de la journée — identifiant stable (en français quelle que soit la langue), à traduire à l'affichage.
         kind: { type: string, enum: [activity, meal, free_meal] }
         item:
           oneOf:

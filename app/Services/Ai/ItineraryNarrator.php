@@ -34,39 +34,39 @@ class ItineraryNarrator
     {
         $s = $plan['summary'];
         $cities = implode(', ', $s['cities']);
-        $intro = sprintf(
-            'Votre séjour de %d jour%s à %s pour %d personne%s, avec un coût estimé à %s FCFA%s.',
-            $s['days'], $s['days'] > 1 ? 's' : '', $cities, $s['travelers'], $s['travelers'] > 1 ? 's' : '',
-            number_format($s['total_cost'], 0, ',', ' '),
-            $s['budget'] > 0 ? ' pour un budget de '.number_format($s['budget'], 0, ',', ' ').' FCFA' : ''
-        );
+        $intro = __('Votre séjour de :days à :cities pour :travelers, avec un coût estimé à :cost FCFA', [
+            'days' => $s['days'] > 1 ? __(':count jours', ['count' => $s['days']]) : __('1 jour'),
+            'cities' => $cities,
+            'travelers' => $s['travelers'] > 1 ? __(':count personnes', ['count' => $s['travelers']]) : __('1 personne'),
+            'cost' => self::amount($s['total_cost']),
+        ]).($s['budget'] > 0 ? __(' pour un budget de :budget FCFA', ['budget' => self::amount($s['budget'])]) : '').'.';
 
         $days = [];
         foreach ($plan['days'] as $d) {
             $parts = [];
             if ($d['transfer']) {
-                $parts[] = 'Départ pour '.$d['transfer']['to'].' (environ '.$d['transfer']['km'].' km).';
+                $parts[] = __('Départ pour :city (environ :km km).', ['city' => $d['transfer']['to'], 'km' => $d['transfer']['km']]);
             }
             $act = array_values(array_filter($d['stops'], fn ($x) => $x['kind'] === 'activity'));
             foreach ($act as $i => $a) {
                 $lead = match (true) {
-                    $a['slot'] === 'Soirée' => 'En soirée, ne manquez pas',
-                    $i === 0 => 'Le matin, rendez-vous à',
-                    default => 'Ensuite, découvrez',
+                    $a['slot'] === 'Soirée' => __('En soirée, ne manquez pas :title', ['title' => $a['title']]),
+                    $i === 0 => __('Le matin, rendez-vous à :title', ['title' => $a['title']]),
+                    default => __('Ensuite, découvrez :title', ['title' => $a['title']]),
                 };
-                $parts[] = $lead.' '.$a['title'].($a['cost'] > 0 ? ' ('.number_format($a['cost'], 0, ',', ' ').' FCFA pour le groupe)' : ' (gratuit ou prix non communiqué)').'.';
+                $parts[] = $lead.($a['cost'] > 0 ? __(' (:amount FCFA pour le groupe)', ['amount' => self::amount($a['cost'])]) : __(' (gratuit ou prix non communiqué)')).'.';
             }
             $meal = collect($d['stops'])->firstWhere('kind', 'meal');
             if ($meal) {
-                $parts[] = 'Pour le déjeuner : '.$meal['title'].'.';
+                $parts[] = __('Pour le déjeuner : :title.', ['title' => $meal['title']]);
             } elseif (collect($d['stops'])->contains('kind', 'free_meal')) {
-                $parts[] = 'Déjeuner libre.';
+                $parts[] = __('Déjeuner libre.');
             }
             if (! $act) {
-                $parts[] = 'Journée libre : aucune autre activité publiée à proximité ne correspond à vos critères.';
+                $parts[] = __('Journée libre : aucune autre activité publiée à proximité ne correspond à vos critères.');
             }
             if ($d['lodging']) {
-                $parts[] = 'Nuit à '.$d['lodging']['title'].' (chambre « '.$d['lodging']['room'].' »).';
+                $parts[] = __('Nuit à :title (chambre « :room »).', ['title' => $d['lodging']['title'], 'room' => $d['lodging']['room']]);
             }
             $days[] = implode(' ', $parts);
         }
@@ -74,19 +74,26 @@ class ItineraryNarrator
         return ['engine' => 'template', 'intro' => $intro, 'days' => $days];
     }
 
+    /** Montant lisible dans la langue de la demande (« 45 000 » / « 45,000 »). */
+    private static function amount(int|float $n): string
+    {
+        return number_format($n, 0, ',', app()->getLocale() === 'en' ? ',' : ' ');
+    }
+
     private function viaAnthropic(array $plan): ?array
     {
         $facts = [
             'sejour' => $plan['summary'],
             'jours' => array_map(fn ($d) => [
-                'jour' => $d['index'], 'date' => Carbon::parse($d['date'])->locale('fr')->translatedFormat('l j F'), 'ville' => $d['city'],
+                'jour' => $d['index'], 'date' => Carbon::parse($d['date'])->locale(app()->getLocale())->translatedFormat('l j F'), 'ville' => $d['city'],
                 'transfert' => $d['transfer'],
                 'hebergement' => $d['lodging'] ? ['nom' => $d['lodging']['title'], 'chambre' => $d['lodging']['room']] : null,
                 'etapes' => array_map(fn ($s) => ['moment' => $s['slot'], 'nom' => $s['title'], 'cout_groupe_fcfa' => $s['cost']], $d['stops']),
             ], $plan['days']),
         ];
 
-        $system = "Tu rédiges en français le programme d'un séjour touristique en Côte d'Ivoire à partir de données JSON. "
+        $language = app()->getLocale() === 'en' ? 'anglais' : 'français';
+        $system = "Tu rédiges en {$language} le programme d'un séjour touristique en Côte d'Ivoire à partir de données JSON. "
             ."Règles strictes : n'utilise QUE les lieux, prix et chiffres fournis ; n'invente aucun lieu, horaire ni prix ; "
             ."cite chaque étape par son nom exact ; ton chaleureux et sobre ; pas de liste à puces. "
             .'Réponds uniquement par un objet JSON : {"intro": "...", "days": ["texte du jour 1", "texte du jour 2", ...]} '

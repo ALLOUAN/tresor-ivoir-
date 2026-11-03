@@ -101,7 +101,7 @@ class TripsApiTest extends TestCase
             ->assertJsonValidationErrors(['budget_xof', 'pace', 'days']);
         // Ville inexistante ou inactive : refusée par le planificateur, message en clair sur le champ.
         $inactive = TouristCity::where('slug', 'inactive')->value('id');
-        $this->postJson('/api/v1/trips', $this->request(['city_ids' => [$inactive]]))->assertUnprocessable()
+        $this->postJson('/api/v1/trips', $this->request(['city_ids' => [$inactive]]), ['Accept-Language' => 'fr'])->assertUnprocessable()
             ->assertJsonPath('errors.city_ids.0', 'Choisissez au moins une destination.');
         $this->assertSame(0, TripPlan::count());
     }
@@ -114,6 +114,28 @@ class TripsApiTest extends TestCase
 
         $this->postJson('/api/v1/trips', $this->request())->assertCreated()->assertJsonPath('data.engine', 'template');
         Http::assertSentCount(1);
+    }
+
+    public function test_texts_follow_the_language_of_the_request(): void
+    {
+        $this->seedPlaces();
+        $fr = $this->postJson('/api/v1/trips', $this->request(), ['Accept-Language' => 'fr'])->assertCreated();
+        $this->assertStringStartsWith('Votre séjour de 2 jours à Abidjan pour 2 personnes, avec un coût estimé à', $fr->json('data.story.intro'));
+        $this->assertStringContainsString('Le matin, rendez-vous à', $fr->json('data.story.days.0'));
+        $this->assertContains('Aucun hébergement publié à Abidjan : prévoyez votre logement séparément.', $fr->json('data.plan.warnings'));
+
+        $en = $this->postJson('/api/v1/trips', $this->request(), ['Accept-Language' => 'en'])->assertCreated();
+        $this->assertStringStartsWith('Your trip to Abidjan: 2 days for 2 people, with an estimated cost of', $en->json('data.story.intro'));
+        $this->assertStringContainsString('In the morning, head to', $en->json('data.story.days.0'));
+        $this->assertContains('No accommodation listed in Abidjan: arrange your stay separately.', $en->json('data.plan.warnings'));
+        $meal = collect($en->json('data.plan.days.0.stops'))->firstWhere('kind', 'free_meal');
+        $this->assertSame('Free meal', $meal['title']);
+        $this->assertSame('Déjeuner', $meal['slot'], 'créneau : identifiant stable, traduit par l\'application');
+        // Même programme dans les deux langues : seule la rédaction change.
+        $this->assertSame(
+            collect($fr->json('data.plan.days'))->flatMap(fn ($d) => array_column($d['stops'], 'item'))->pluck('key')->all(),
+            collect($en->json('data.plan.days'))->flatMap(fn ($d) => array_column($d['stops'], 'item'))->pluck('key')->all(),
+        );
     }
 
     public function test_unknown_trip_is_not_found(): void
