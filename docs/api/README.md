@@ -104,6 +104,15 @@ Un même lieu présent deux fois au catalogue (prestataire + hébergement) n'app
 | GET | `/events/{slug}` | Fiche : description HTML, lieu et coordonnées GPS, organisateur, programme, photos, vidéos, `web_url` (partage) |
 | GET | `/event-categories` | Catégories avec `events_count` (à venir ou en cours) |
 
+### Autour de moi
+| Méthode | Adresse | Description |
+|---|---|---|
+| GET | `/nearby` | `lat`, `lng` (obligatoires), `radius` 0,5 à 50 km (5 par défaut), `category` = `all` \| `eat` \| `sleep` \| `visit` \| `leisure` \| `move`, `open_now` ; ouverts d'abord puis les plus proches (60 au plus), avec temps à pied / en voiture, `open_status`, `open_until`, `path` et `directions_url` |
+| GET | `/cities` | Villes ayant des coordonnées (choix d'un point de départ quand la position n'est pas partagée) |
+
+Même calcul que la page /autour-de-moi du site (`App\Services\Maps\NearbyFinder`) : seuls les lieux à position
+exacte sont proposés (jamais de distance calculée depuis le centre-ville), sans appel à un service payant.
+
 ## Ajouter un module
 
 1. Routes : `routes/api/v1/<module>.php` (chargé automatiquement).

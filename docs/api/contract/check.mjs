@@ -161,6 +161,14 @@ await call('GET /home jeton invalide → ignoré', 'GET', '/home', { token: '1|f
 await call('GET /recommendations?k=3', 'GET', '/recommendations', { url: '/recommendations?k=3', expect: 200 });
 await call('GET /recommendations?k=500 → borné', 'GET', '/recommendations', { url: '/recommendations?k=500', expect: 200 });
 
+console.log('\nAutour de moi');
+await call('GET /nearby (Plateau, 10 km)', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02&radius=10', expect: 200 });
+await call('GET /nearby?category=eat&open_now=1', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02&radius=50&category=eat&open_now=1', expect: 200 });
+await call('GET /nearby (anglais)', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02', lang: 'en', expect: 200 });
+await call('GET /nearby sans position → 422', 'GET', '/nearby', { expect: 422 });
+await call('GET /nearby?radius=80 → 422', 'GET', '/nearby', { url: '/nearby?lat=5.33&lng=-4.02&radius=80', expect: 422 });
+await call('GET /cities', 'GET', '/cities', { expect: 200 });
+
 console.log('\nÉvénements');
 await call('GET /events (à venir, défaut)', 'GET', '/events', { expect: 200 });
 await call('GET /events?periode=past', 'GET', '/events', { url: '/events?periode=past', expect: 200 });

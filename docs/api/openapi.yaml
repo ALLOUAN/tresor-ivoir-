@@ -53,6 +53,8 @@ tags:
     description: Écran d'accueil et sélection « Pour vous » (moteur de recommandation).
   - name: Événements
     description: Agenda culturel — mêmes règles que la page /evenements du site.
+  - name: Autour de moi
+    description: Lieux proches et ouverts, triés par temps d'accès — même calcul que la page /autour-de-moi du site.
 
 security: []
 
@@ -528,6 +530,96 @@ paths:
                               type: integer
                               minimum: 0
                               description: Événements publiés à venir ou en cours.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /nearby:
+    get:
+      tags: [Autour de moi]
+      operationId: listNearby
+      summary: Lieux autour d'une position
+      description: |
+        Lieux ayant une position exacte à moins de `radius` km : ouverts d'abord, puis les plus proches,
+        puis les mieux notés (60 au plus). Distances calculées localement (aucun appel à un service payant) ;
+        temps à pied (4,5 km/h) et en voiture (25 km/h) estimés avec un détour moyen de 30 %.
+        Les horaires sont évalués à l'heure d'Abidjan.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: lat
+          in: query
+          required: true
+          schema: { type: number, minimum: -90, maximum: 90 }
+        - name: lng
+          in: query
+          required: true
+          schema: { type: number, minimum: -180, maximum: 180 }
+        - name: radius
+          in: query
+          description: Rayon en kilomètres.
+          schema: { type: number, minimum: 0.5, maximum: 50, default: 5 }
+        - name: category
+          in: query
+          description: "Famille : eat (restaurants), sleep (hébergements), visit (sites, expériences, événements), leisure (loisirs), move (transport, agences)."
+          schema:
+            type: string
+            enum: [all, eat, sleep, visit, leisure, move]
+            default: all
+        - name: open_now
+          in: query
+          description: Écarte les lieux fermés à l'heure actuelle (les lieux aux horaires inconnus sont gardés).
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Lieux triés.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    maxItems: 60
+                    items:
+                      $ref: '#/components/schemas/NearbyPlace'
+                  meta:
+                    type: object
+                    required: [count, radius, category, open_now, now]
+                    properties:
+                      count: { type: integer, minimum: 0 }
+                      radius: { type: number }
+                      category: { type: string }
+                      open_now: { type: boolean }
+                      now:
+                        type: string
+                        pattern: '^\d{2}:\d{2}$'
+                        description: Heure d'Abidjan utilisée pour les horaires.
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /cities:
+    get:
+      tags: [Autour de moi]
+      operationId: listCities
+      summary: Villes de départ
+      description: Villes actives ayant des coordonnées — point de départ quand la position n'est pas partagée.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Villes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/City'
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
@@ -1031,3 +1123,46 @@ components:
         width: { type: [integer, 'null'] }
         height: { type: [integer, 'null'] }
         duration_sec: { type: [integer, 'null'], description: Durée d'une vidéo. }
+
+    NearbyPlace:
+      type: object
+      additionalProperties: false
+      required: [key, type, type_label, title, category, city, lat, lng, distance_km, walk_minutes, drive_minutes,
+        open_status, open_until, rating, price, currency, verified, image, web_url, path, directions_url]
+      properties:
+        key: { type: string, description: "Identifiant stable « type:id »." }
+        type:
+          type: string
+          enum: [accommodation, restaurant, site, event, leisure, experience, agency, transport]
+        type_label: { type: string, description: Libellé traduit du type. }
+        title: { type: string }
+        category: { type: [string, 'null'] }
+        city: { type: [string, 'null'] }
+        lat: { type: number }
+        lng: { type: number }
+        distance_km: { type: number, minimum: 0, description: À vol d'oiseau. }
+        walk_minutes: { type: integer, minimum: 1 }
+        drive_minutes: { type: integer, minimum: 1 }
+        open_status: { type: string, enum: [open, closed, unknown] }
+        open_until:
+          type: [string, 'null']
+          description: Heure de fermeture du jour (HH:MM) quand le lieu est ouvert et qu'elle est connue.
+        rating: { type: [number, 'null'], minimum: 0, maximum: 5, description: Absente sans avis. }
+        price: { type: [integer, 'null'], description: "Prix indicatif (nuit, entrée, repas moyen…)." }
+        currency: { type: string, const: XOF }
+        verified: { type: boolean }
+        image: { type: [string, 'null'], format: uri }
+        web_url: { type: string, format: uri }
+        path: { type: string, description: Chemin de la fiche sur le site (navigation interne de l'application). }
+        directions_url: { type: string, format: uri, description: Itinéraire Google Maps depuis la position demandée. }
+
+    City:
+      type: object
+      additionalProperties: false
+      required: [id, name, slug, lat, lng]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        lat: { type: number }
+        lng: { type: number }
