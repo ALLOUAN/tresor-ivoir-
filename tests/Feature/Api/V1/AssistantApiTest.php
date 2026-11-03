@@ -79,6 +79,10 @@ class AssistantApiTest extends TestCase
     public function test_language_follows_the_question(): void
     {
         $this->postJson('/api/v1/assistant/messages', ['message' => 'Hello, who are you?'])->assertOk()->assertJsonPath('data.lang', 'en');
+        $this->postJson('/api/v1/assistant/messages', ['message' => 'Quels sont les horaires du musée ?'], ['Accept-Language' => 'en'])->assertJsonPath('data.lang', 'fr');
+        // Trop court pour trancher : langue de l'application.
+        $this->postJson('/api/v1/assistant/messages', ['message' => 'Opening hours?'], ['Accept-Language' => 'en'])->assertJsonPath('data.lang', 'en');
+        $this->postJson('/api/v1/assistant/messages', ['message' => 'Horaires ?'], self::FR)->assertJsonPath('data.lang', 'fr');
     }
 
     public function test_invalid_questions_are_refused(): void

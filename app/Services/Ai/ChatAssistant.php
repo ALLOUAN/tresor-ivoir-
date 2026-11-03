@@ -313,7 +313,15 @@ class ChatAssistant
         $en = count(array_filter($words, fn ($w) => in_array($w, self::EN_WORDS, true)));
         $fr = count(array_filter($words, fn ($w) => in_array($w, ['le', 'la', 'les', 'un', 'une', 'des', 'du', 'de', 'est', 'quel', 'quelle', 'comment', 'ou', 'pour', 'je', 'vous', 'sur', 'dans', 'puis', 'peut', 'quand', 'combien', 'ou'], true)));
 
-        return $en >= 2 && $en > $fr ? 'en' : 'fr';
+        if ($en >= 2 && $en > $fr) {
+            return 'en';
+        }
+        if ($fr > $en) {
+            return 'fr';
+        }
+
+        // Question trop courte pour trancher (« Opening hours? ») : langue de l'application ou du site.
+        return app()->getLocale() === 'en' ? 'en' : 'fr';
     }
 
     private function smallTalk(string $q, string $lang): ?array
