@@ -49,6 +49,8 @@ tags:
     description: Informations lues au lancement de l'application.
   - name: Compte
     description: Connexion par jeton, inscription voyageur, vérification de l'e-mail.
+  - name: Accueil
+    description: Écran d'accueil et sélection « Pour vous » (moteur de recommandation).
   - name: Événements
     description: Agenda culturel — mêmes règles que la page /evenements du site.
 
@@ -332,6 +334,82 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '422':
           $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /home:
+    get:
+      tags: [Accueil]
+      operationId: getHome
+      summary: Écran d'accueil en un seul appel
+      description: |
+        « À la une » (positions 1 à 5 choisies par la rédaction, complétées par les derniers articles publiés —
+        mêmes règles que l'accueil du site), sélection « Pour vous » (8 suggestions) et prochains événements (6).
+        Jeton facultatif : connecté, la sélection tient compte du profil et de l'historique du compte ;
+        un jeton invalide est ignoré (jamais de 401).
+      security:
+        - {}
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Contenu de l'accueil.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [featured, for_you, upcoming_events]
+                    properties:
+                      featured:
+                        type: array
+                        maxItems: 5
+                        items:
+                          $ref: '#/components/schemas/ArticleSummary'
+                      for_you:
+                        $ref: '#/components/schemas/Recommendations'
+                      upcoming_events:
+                        type: array
+                        maxItems: 6
+                        items:
+                          $ref: '#/components/schemas/EventSummary'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /recommendations:
+    get:
+      tags: [Accueil]
+      operationId: listRecommendations
+      summary: Sélection « Pour vous »
+      description: |
+        Moteur hybride du site (contenu, règles métier, filtrage collaboratif) : mêmes résultats que la page
+        /pour-vous. Chaque suggestion porte ses raisons, formulées pour le visiteur. Jeton facultatif.
+      security:
+        - {}
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: k
+          in: query
+          description: Nombre de suggestions (1 à 24 ; hors bornes, ramené dans l'intervalle).
+          schema:
+            type: integer
+            default: 8
+      responses:
+        '200':
+          description: Suggestions triées par pertinence.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Recommendations'
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
@@ -751,6 +829,77 @@ components:
         locale: { type: [string, 'null'] }
         email_verified: { type: boolean }
         created_at: { type: [string, 'null'], format: date-time }
+
+    # ── Accueil ───────────────────────────────────────────────────────────────
+    ArticleSummary:
+      type: object
+      description: Article du magazine, version courte.
+      required: [id, slug, title, cover, web_url]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        title: { type: [string, 'null'] }
+        excerpt: { type: [string, 'null'] }
+        cover:
+          type: object
+          required: [url, alt]
+          properties:
+            url: { type: [string, 'null'], format: uri }
+            alt: { type: [string, 'null'] }
+        category:
+          oneOf:
+            - type: object
+              required: [slug, name]
+              properties:
+                slug: { type: string }
+                name: { type: [string, 'null'] }
+            - type: 'null'
+        reading_time: { type: [integer, 'null'], description: Minutes de lecture. }
+        published_at: { type: [string, 'null'], format: date-time }
+        is_featured: { type: boolean, description: Choisi par la rédaction pour « À la une ». }
+        web_url: { type: string, format: uri }
+    Recommendations:
+      type: object
+      required: [personalized, collaborative_share, items]
+      properties:
+        personalized:
+          type: boolean
+          description: Faux au démarrage à froid (visiteur sans profil ni historique) — sélection par popularité et diversité.
+        collaborative_share:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Part du filtrage collaboratif dans le score (0 au démarrage à froid).
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Recommendation'
+    Recommendation:
+      type: object
+      required: [key, type, type_label, title, reasons, web_url, path]
+      properties:
+        key: { type: string, description: 'Identifiant « type:id ».', examples: ['event:12'] }
+        type:
+          type: string
+          description: accommodation, restaurant, site, event, leisure, experience, agency, transport ou provider.
+        type_label: { type: string, examples: [Hébergement] }
+        title: { type: string }
+        city: { type: [string, 'null'] }
+        image: { type: [string, 'null'], format: uri }
+        price: { type: [integer, 'null'], description: 'FCFA (nuit, entrée, repas moyen…).' }
+        currency: { const: XOF }
+        rating: { type: [number, 'null'], minimum: 0, maximum: 5 }
+        rating_count: { type: integer, minimum: 0 }
+        verified: { type: boolean }
+        score: { type: number }
+        reasons:
+          type: array
+          description: Une ou deux raisons formulées pour le visiteur (« Noté 4,5/5 par les visiteurs »…).
+          items: { type: string }
+        web_url: { type: string, format: uri }
+        path:
+          type: string
+          description: Chemin de la fiche sur le site (/evenements/{slug}…) — l'application ouvre en interne celles qu'elle affiche.
 
     # ── Événements ────────────────────────────────────────────────────────────
     EventCategory:

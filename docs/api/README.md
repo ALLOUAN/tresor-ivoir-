@@ -88,6 +88,15 @@ Toujours `{ "message": "…" }`, message traduit, affichable tel quel.
 Inscription : comptes voyageurs uniquement ; les prestataires s'inscrivent sur le site (abonnement).
 Les administrateurs ne se connectent pas à l'application (double authentification sur le site).
 
+### Accueil (jeton facultatif)
+| Méthode | Adresse | Description |
+|---|---|---|
+| GET | `/home` | En un appel : `featured` (« À la une » : positions 1 à 5 de la rédaction, complétées par les derniers articles), `for_you` (8 suggestions du moteur de recommandation, avec leurs raisons), `upcoming_events` (6) |
+| GET | `/recommendations` | Sélection « Pour vous » : `k` = 1 à 24 (8 par défaut) ; personnalisée si connecté, démarrage à froid sinon |
+
+Jeton facultatif : un jeton valide personnalise la sélection, un jeton invalide est ignoré (jamais de 401).
+Un même lieu présent deux fois au catalogue (prestataire + hébergement) n'apparaît qu'une fois.
+
 ### Événements
 | Méthode | Adresse | Description |
 |---|---|---|

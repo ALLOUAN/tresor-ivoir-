@@ -154,6 +154,13 @@ if (metaFr.headers?.get('content-language') !== 'fr') console.log('  ✘ Content
 const metaEn = await call('GET /meta (anglais)', 'GET', '/meta', { lang: 'en', expect: 200 });
 if (metaEn.headers?.get('content-language') !== 'en') console.log('  ✘ Content-Language: en attendu'), failures++;
 
+console.log('\nAccueil');
+await call('GET /home', 'GET', '/home', { expect: 200 });
+await call('GET /home (anglais)', 'GET', '/home', { lang: 'en', expect: 200 });
+await call('GET /home jeton invalide → ignoré', 'GET', '/home', { token: '1|faux', expect: 200 });
+await call('GET /recommendations?k=3', 'GET', '/recommendations', { url: '/recommendations?k=3', expect: 200 });
+await call('GET /recommendations?k=500 → borné', 'GET', '/recommendations', { url: '/recommendations?k=500', expect: 200 });
+
 console.log('\nÉvénements');
 await call('GET /events (à venir, défaut)', 'GET', '/events', { expect: 200 });
 await call('GET /events?periode=past', 'GET', '/events', { url: '/events?periode=past', expect: 200 });
