@@ -11,6 +11,38 @@ use Illuminate\Support\Facades\DB;
 
 class ReservationController extends Controller
 {
+    /** Chambre d'un hébergement : par identifiant stable (préféré), sinon par nom. Partagé avec l'API mobile. */
+    public static function findRoom(Accommodation $a, ?string $id, ?string $name): ?array
+    {
+        return filled($id) ? $a->findRoomById((string) $id) : (filled($name) ? $a->findRoomByName((string) $name) : null);
+    }
+
+    /** Périodes indisponibles d'une chambre (réservations complètes et fermetures à la vente), triées. */
+    public static function unavailableRanges(Accommodation $a, array $room): array
+    {
+        $blocked = Reservation::blockedRanges($a->id, (string) $room['name'], $room['id'] ?? null, Reservation::roomUnits($room));
+
+        return collect($blocked)->merge(Reservation::closedRanges($room))->sortBy('check_in')->values()->all();
+    }
+
+    /**
+     * Devis d'un séjour (tarifs saisonniers, week-end, remises, code promo, acompte) — même calcul pour la page de
+     * l'hébergement et l'application.
+     */
+    public static function quoteFor(Accommodation $a, array $room, string $checkIn, string $checkOut, int $rooms, ?string $promoCode): array
+    {
+        $q = app(\App\Services\RoomRates::class)->quote($room, $checkIn, $checkOut, $rooms);
+        // Code promo de l'établissement : déduit du total, l'acompte suit.
+        $p = app(\App\Services\ProviderPromoService::class)->check($a->provider_id, $promoCode, $q['total']);
+        $q['promo_error'] = $p['error'];
+        $q['promo_discount_xof'] = $p['discount'];
+        $q['promo_label'] = $p['promo']?->label();
+        $q['total'] -= $p['discount'];
+        $calc = app(\App\Services\ReservationPricingService::class)->compute($checkIn, $checkOut, $rooms, (int) $room['price_xof'], $q['total']);
+
+        return $q + ['deposit' => (int) $calc['deposit_xof']];
+    }
+
     /**
      * Périodes déjà bloquées pour une chambre — alimente le calendrier de
      * disponibilité côté client (dates grisées/non sélectionnables). Accepte
@@ -31,31 +63,20 @@ class ReservationController extends Controller
 
         $accommodation = Accommodation::findOrFail($validated['accommodation_id']);
 
-        $room = ! empty($validated['room_id'])
-            ? $accommodation->findRoomById($validated['room_id'])
-            : $accommodation->findRoomByName((string) $validated['room_name']);
+        $room = self::findRoom($accommodation, $validated['room_id'] ?? null, $validated['room_name'] ?? null);
 
         if (! $room) {
             return response()->json(['success' => false, 'message' => 'Chambre introuvable pour cet hébergement.'], 404);
         }
 
-        $blocked = Reservation::blockedRanges(
-            $accommodation->id,
-            (string) $room['name'],
-            $room['id'] ?? null,
-            Reservation::roomUnits($room)
-        );
-
-        $blocked = collect($blocked)->merge(Reservation::closedRanges($room))->sortBy('check_in')->values()->all();
-
         return response()->json([
             'success' => true,
-            'blocked_ranges' => $blocked,
+            'blocked_ranges' => self::unavailableRanges($accommodation, $room),
         ]);
     }
 
     /** Devis d'un séjour (tarifs saisonniers, week-end, remises) affiché avant de réserver. */
-    public function quote(Request $request, \App\Services\ReservationPricingService $pricing, \App\Services\RoomRates $rates): JsonResponse
+    public function quote(Request $request): JsonResponse
     {
         $v = $request->validate([
             'accommodation_id' => ['required', 'integer', 'exists:accommodations,id'],
@@ -67,20 +88,12 @@ class ReservationController extends Controller
             'promo_code' => ['nullable', 'string', 'max:30'],
         ]);
         $a = Accommodation::findOrFail($v['accommodation_id']);
-        $room = ! empty($v['room_id']) ? $a->findRoomById($v['room_id']) : $a->findRoomByName((string) ($v['room_name'] ?? ''));
+        $room = self::findRoom($a, $v['room_id'] ?? null, $v['room_name'] ?? '');
         if (! $room || (int) ($room['price_xof'] ?? 0) <= 0) {
             return response()->json(['success' => false], 404);
         }
-        $q = $rates->quote($room, $v['check_in'], $v['check_out'], (int) ($v['rooms_count'] ?? 1));
-        // Code promo de l'établissement : déduit du total, l'acompte suit.
-        $p = app(\App\Services\ProviderPromoService::class)->check($a->provider_id, $v['promo_code'] ?? null, $q['total']);
-        $q['promo_error'] = $p['error'];
-        $q['promo_discount_xof'] = $p['discount'];
-        $q['promo_label'] = $p['promo']?->label();
-        $q['total'] -= $p['discount'];
-        $calc = $pricing->compute($v['check_in'], $v['check_out'], (int) ($v['rooms_count'] ?? 1), (int) $room['price_xof'], $q['total']);
 
-        return response()->json(['success' => true] + $q + ['deposit' => (int) $calc['deposit_xof']]);
+        return response()->json(['success' => true] + self::quoteFor($a, $room, $v['check_in'], $v['check_out'], (int) ($v['rooms_count'] ?? 1), $v['promo_code'] ?? null));
     }
 
     public function store(Request $request): JsonResponse

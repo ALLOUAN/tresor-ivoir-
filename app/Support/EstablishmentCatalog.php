@@ -79,7 +79,7 @@ class EstablishmentCatalog
             ->values()->all();
     }
 
-    private static function item(string $id, string $name, ?string $description, ?int $price, ?string $unit, ?string $image, array $facts, array $tags, string $webUrl, bool $featured = false): array
+    private static function item(string $id, string $name, ?string $description, ?int $price, ?string $unit, ?string $image, array $facts, array $tags, string $webUrl, bool $featured = false, ?string $bookingKey = null): array
     {
         $text = trim(strip_tags(html_entity_decode((string) $description, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
 
@@ -94,6 +94,8 @@ class EstablishmentCatalog
             'tags' => array_values(array_filter(array_map(fn ($t) => is_string($t) ? trim($t) : null, $tags), fn ($t) => filled($t))),
             'featured' => $featured,
             'web_url' => $webUrl,
+            // Chambre réservable dans l'application (tarif défini) : clé pour /stays/{slug}/availability et /quote.
+            'booking_key' => $bookingKey,
         ];
     }
 
@@ -129,6 +131,8 @@ class EstablishmentCatalog
                     is_array($r['amenities'] ?? null) ? $r['amenities'] : [],
                     // Même lien que le bouton « Réserver » de la page des chambres : fiche, chambre choisie.
                     route('accommodations.show', $a->slug).'?room='.rawurlencode($r['name']).'#booking-module',
+                    false,
+                    (int) ($r['price_xof'] ?? 0) > 0 ? (string) ($r['id'] ?? $r['name']) : null,
                 );
             })->all();
 

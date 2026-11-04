@@ -216,6 +216,21 @@ for (const s of sectors.filter((x) => x.count > 0)) {
 }
 await call('GET /sectors/hotels/establishments/inconnu → 404', 'GET', '/sectors/{slug}/establishments/{establishment}', { url: '/sectors/hotels/establishments/inconnu', expect: 404 });
 await call('GET /sectors/hotels/establishments/inconnu/reviews → 404', 'GET', '/sectors/{slug}/establishments/{establishment}/reviews', { url: '/sectors/hotels/establishments/inconnu/reviews', expect: 404 });
+// Réservation d'un hébergement : première chambre réservable de l'onglet Chambres.
+const hotel = sectors.some((x) => x.slug === 'hotels' && x.count > 0)
+  ? (await call('GET /sectors/hotels/establishments (pour réserver)', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/hotels/establishments?per_page=1', expect: 200 })).json?.data?.[0]
+  : null;
+if (hotel) {
+  const rooms = (await call('GET onglet Chambres (clé de réservation)', 'GET', '/sectors/{slug}/establishments/{establishment}/offers', { url: `/sectors/hotels/establishments/${hotel.slug}/offers`, expect: 200 })).json?.data?.groups?.[0]?.items ?? [];
+  const key = rooms.find((r) => r.booking_key)?.booking_key;
+  if (key) {
+    const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+    await call('GET /stays/{slug}/availability', 'GET', '/stays/{slug}/availability', { url: `/stays/${hotel.slug}/availability?room=${encodeURIComponent(key)}`, expect: 200 });
+    await call('GET /stays/{slug}/quote', 'GET', '/stays/{slug}/quote', { url: `/stays/${hotel.slug}/quote?room=${encodeURIComponent(key)}&check_in=${day(30)}&check_out=${day(33)}&rooms=1&guests=2&promo_code=FAUX`, expect: 200 });
+    await call('GET /stays/{slug}/quote dates passées → 422', 'GET', '/stays/{slug}/quote', { url: `/stays/${hotel.slug}/quote?room=${encodeURIComponent(key)}&check_in=${day(-3)}&check_out=${day(-1)}`, expect: 422 });
+  }
+  await call('GET /stays/{slug}/availability chambre inconnue → 404', 'GET', '/stays/{slug}/availability', { url: `/stays/${hotel.slug}/availability?room=inconnue`, expect: 404 });
+}
 await call('GET /sectors/hotels/filters?rating=2 → 422', 'GET', '/sectors/{slug}/filters', { url: '/sectors/hotels/filters?rating=2', expect: 422 });
 await call('GET /sectors/restaurants/establishments?price=low → 422', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/restaurants/establishments?price=low', expect: 422 });
 await call('GET /sectors/inconnu/filters → 404', 'GET', '/sectors/{slug}/filters', { url: '/sectors/inconnu/filters', expect: 404 });

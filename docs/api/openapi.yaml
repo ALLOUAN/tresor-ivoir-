@@ -61,6 +61,8 @@ tags:
     description: Planificateur d'itinéraire — même moteur que la page /mon-sejour du site.
   - name: Annuaire
     description: Les 7 secteurs de l'annuaire et leurs établissements — mêmes listes que les pages de chaque secteur du site.
+  - name: Réservation
+    description: Réserver un hébergement — disponibilité, devis, réservation et paiement (mêmes règles que la page de l'hébergement).
   - name: Assistant
     description: Assistant conversationnel — même service que le widget du site (réponses tirées des contenus publiés, sources citées).
 
@@ -1253,6 +1255,73 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /stays/{slug}/availability:
+    get:
+      tags: [Réservation]
+      operationId: getStayAvailability
+      summary: Disponibilité d'une chambre
+      description: Chambre (tarif, capacité affichée, unités) et périodes indisponibles — complet ou fermé à la vente — pour griser le calendrier. Fin de période exclue (jour de départ).
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string }, description: Slug de l'hébergement. }
+        - { name: room, in: query, required: true, schema: { type: string }, description: "booking_key de la chambre (onglet Chambres)." }
+      responses:
+        '200':
+          description: Chambre et périodes.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [room, unavailable]
+                    properties:
+                      room: { $ref: '#/components/schemas/StayRoom' }
+                      unavailable: { type: array, items: { $ref: '#/components/schemas/DateRange' } }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /stays/{slug}/quote:
+    get:
+      tags: [Réservation]
+      operationId: getStayQuote
+      summary: Devis et disponibilité d'un séjour
+      description: Même calcul que la page de l'hébergement (tarifs saisonniers et week-end, remises, code promo, acompte), et disponibilité de la chambre sur ces dates.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string }, description: Slug de l'hébergement. }
+        - { name: room, in: query, required: true, schema: { type: string }, description: "booking_key de la chambre (onglet Chambres)." }
+        - { name: check_in, in: query, required: true, schema: { type: string, format: date }, description: "Aujourd'hui au plus tôt." }
+        - { name: check_out, in: query, required: true, schema: { type: string, format: date } }
+        - { name: rooms, in: query, schema: { type: integer, minimum: 1, maximum: 20, default: 1 } }
+        - { name: guests, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 1 } }
+        - { name: promo_code, in: query, schema: { type: string, maxLength: 30 } }
+      responses:
+        '200':
+          description: Devis.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/StayQuote' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /assistant/messages:
     post:
       tags: [Assistant]
@@ -2165,7 +2234,7 @@ components:
                 items:
                   type: object
                   additionalProperties: false
-                  required: [id, name, description, price, price_unit, image, facts, tags, featured, web_url]
+                  required: [id, name, description, price, price_unit, image, facts, tags, featured, web_url, booking_key]
                   properties:
                     id: { type: string, description: "Identifiant stable (room-0, dish-12…)." }
                     name: { type: string }
@@ -2177,6 +2246,7 @@ components:
                     tags: { type: array, items: { type: string }, description: Équipements d'une chambre. }
                     featured: { type: boolean }
                     web_url: { type: string, format: uri, description: "Page de l'article sur le site (réservation)." }
+                    booking_key: { type: [string, 'null'], description: "Chambre réservable dans l'application : clé pour /stays/{slug}/availability et /quote ; null sinon." }
 
     OwnReview:
       description: Avis du membre (forme publique) et son état de modération.
@@ -2187,6 +2257,58 @@ components:
           properties:
             status: { type: string, enum: [pending, approved, rejected, flagged] }
       unevaluatedProperties: false
+
+    StayRoom:
+      type: object
+      additionalProperties: false
+      required: [key, name, price, max_adults, max_children, units]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        price: { type: integer, description: Tarif de base par nuit (FCFA). }
+        max_adults: { type: integer }
+        max_children: { type: integer }
+        units: { type: [integer, 'null'], description: "Nombre de chambres de ce type (null : une seule ou non renseigné)." }
+
+    DateRange:
+      type: object
+      additionalProperties: false
+      required: [check_in, check_out]
+      properties:
+        check_in: { type: string, format: date }
+        check_out: { type: string, format: date }
+
+    StayQuote:
+      type: object
+      additionalProperties: false
+      required: [room, check_in, check_out, rooms, guests, available, unavailable_reason, nights, subtotal, discount, discount_label, promo_discount, promo_label, promo_error, total, deposit, currency, per_night]
+      properties:
+        room: { $ref: '#/components/schemas/StayRoom' }
+        check_in: { type: string, format: date }
+        check_out: { type: string, format: date }
+        rooms: { type: integer }
+        guests: { type: integer }
+        available: { type: boolean }
+        unavailable_reason: { type: [string, 'null'] }
+        nights: { type: integer }
+        subtotal: { type: integer }
+        discount: { type: integer, description: Remise automatique (long séjour, dernière minute). }
+        discount_label: { type: [string, 'null'] }
+        promo_discount: { type: integer }
+        promo_label: { type: [string, 'null'] }
+        promo_error: { type: [string, 'null'] }
+        total: { type: integer }
+        deposit: { type: integer, description: Acompte à payer en ligne (FCFA). }
+        currency: { type: string, const: XOF }
+        per_night:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [date, price]
+            properties:
+              date: { type: string, format: date }
+              price: { type: integer }
 
     EstablishmentCard:
       type: object
