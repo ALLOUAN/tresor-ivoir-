@@ -973,22 +973,10 @@ paths:
           schema: { type: string }
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
-        - name: city
-          in: query
-          description: Identifiant de ville (tourist_cities).
-          schema: { type: integer }
-        - name: price
-          in: query
-          description: "Tranche de budget du prix de départ, hébergements seulement (mêmes tranches que /residences-hotels) : low < 50 000 ≤ mid < 100 000 ≤ high < 200 000 ≤ luxury."
-          schema: { type: string, enum: [low, mid, high, luxury] }
-        - name: rating
-          in: query
-          description: Note moyenne minimale du prestataire.
-          schema: { type: number, enum: [3, 4, 4.5] }
-        - name: verified
-          in: query
-          description: Prestataires vérifiés seulement.
-          schema: { type: boolean }
+        - $ref: '#/components/parameters/DirectoryCity'
+        - $ref: '#/components/parameters/DirectoryPrice'
+        - $ref: '#/components/parameters/DirectoryRating'
+        - $ref: '#/components/parameters/DirectoryVerified'
       responses:
         '200':
           description: Page d'établissements.
@@ -1019,13 +1007,18 @@ paths:
       summary: Choix des filtres d'un secteur
       description: |
         Villes qui ont des établissements dans le secteur, tranches de budget (hébergements), seuils de note, nombre
-        de prestataires vérifiés — chacun avec le nombre d'établissements de toute la liste du secteur.
+        de prestataires vérifiés — chacun avec le nombre d'établissements obtenus en l'ajoutant aux AUTRES filtres
+        passés (mêmes paramètres que la liste) ; `total` : nombre de résultats avec tous les filtres passés.
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
         - name: slug
           in: path
           required: true
           schema: { type: string }
+        - $ref: '#/components/parameters/DirectoryCity'
+        - $ref: '#/components/parameters/DirectoryPrice'
+        - $ref: '#/components/parameters/DirectoryRating'
+        - $ref: '#/components/parameters/DirectoryVerified'
       responses:
         '200':
           description: Choix et nombres.
@@ -1075,6 +1068,8 @@ paths:
                       verified: { type: integer }
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
@@ -1302,6 +1297,26 @@ components:
         type: integer
         minimum: 1
         default: 1
+    DirectoryCity:
+      name: city
+      in: query
+      description: Identifiant de ville (tourist_cities).
+      schema: { type: integer }
+    DirectoryPrice:
+      name: price
+      in: query
+      description: "Tranche de budget du prix de départ, hébergements seulement (mêmes tranches que /residences-hotels) : low < 50 000 ≤ mid < 100 000 ≤ high < 200 000 ≤ luxury."
+      schema: { type: string, enum: [low, mid, high, luxury] }
+    DirectoryRating:
+      name: rating
+      in: query
+      description: Note moyenne minimale du prestataire.
+      schema: { type: number, enum: [3, 4, 4.5] }
+    DirectoryVerified:
+      name: verified
+      in: query
+      description: Prestataires vérifiés seulement.
+      schema: { type: boolean }
     PerPage:
       name: per_page
       in: query

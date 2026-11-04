@@ -62,14 +62,10 @@ class DirectoryController extends Controller
     public function establishments(Request $request, string $slug): AnonymousResourceCollection
     {
         $query = $this->sectorListing($slug);
-        $data = $request->validate([
+        $data = $this->validatedFilters($request, $slug, [
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
             'page' => ['nullable', 'integer', 'min:1'],
-            'city' => ['nullable', 'integer', 'exists:tourist_cities,id'],
-            'price' => ['nullable', Rule::in($slug === self::PRICED ? array_keys(AccommodationController::BUDGET_BRACKETS) : [])],
-            'rating' => ['nullable', Rule::in(self::RATINGS)],
-            'verified' => ['nullable', 'boolean'],
-        ], $slug === self::PRICED ? [] : ['price.in' => __('Le filtre de budget ne concerne que les hébergements.')]);
+        ]);
         $this->filter($query, $slug, $data);
 
         return EstablishmentResource::collection($query->paginate($data['per_page'] ?? 20)->withQueryString())
@@ -77,25 +73,32 @@ class DirectoryController extends Controller
     }
 
     /**
-     * GET /api/v1/sectors/{slug}/filters — choix des filtres du secteur, avec le nombre d'établissements derrière
-     * chacun (sur toute la liste du secteur) : l'application ne propose que des choix utiles.
+     * GET /api/v1/sectors/{slug}/filters?city=&price=&rating=&verified= — choix des filtres du secteur, avec le nombre
+     * d'établissements derrière chacun. Chaque nombre tient compte des AUTRES filtres choisis (« Grand-Bassam » choisi :
+     * les budgets comptent les établissements de Grand-Bassam) ; `total` : résultats avec tous les filtres.
      */
-    public function filters(string $slug): JsonResponse
+    public function filters(Request $request, string $slug): JsonResponse
     {
-        $base = fn () => $this->sectorListing($slug);
-        $art = $slug === self::ART;
+        $this->sectorListing($slug);
+        $data = $this->validatedFilters($request, $slug);
+        $base = function (?string $except = null) use ($slug, $data): Builder {
+            $q = $this->sectorListing($slug);
+            $this->filter($q, $slug, $except ? array_diff_key($data, [$except => true]) : $data);
 
-        if ($art) {
-            $byCity = $base()->reorder()->toBase()->select('city', DB::raw('count(*) as n'))->groupBy('city')->pluck('n', 'city');
+            return $q;
+        };
+
+        if ($slug === self::ART) {
+            $byCity = $base('city')->reorder()->toBase()->select('city', DB::raw('count(*) as n'))->groupBy('city')->pluck('n', 'city');
             $cities = TouristCity::whereIn('name', $byCity->keys())->orderBy('name')->get()->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'count' => (int) $byCity[$c->name]]);
         } else {
-            $byCity = $base()->reorder()->toBase()->select('city_id', DB::raw('count(*) as n'))->whereNotNull('city_id')->groupBy('city_id')->pluck('n', 'city_id');
+            $byCity = $base('city')->reorder()->toBase()->select('city_id', DB::raw('count(*) as n'))->whereNotNull('city_id')->groupBy('city_id')->pluck('n', 'city_id');
             $cities = TouristCity::whereIn('id', $byCity->keys())->orderBy('name')->get()->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'count' => (int) $byCity[$c->id]]);
         }
 
         $prices = [];
         if ($slug === self::PRICED) {
-            $starting = $base()->get()->map(fn ($e) => $e->starting_price_xof)->filter();
+            $starting = $base('price')->get()->map(fn ($e) => $e->starting_price_xof)->filter();
             foreach (AccommodationController::BUDGET_BRACKETS as $key => [$min, $max]) {
                 $prices[] = ['key' => $key, 'min' => $min, 'max' => $max, 'count' => $starting->filter(fn ($p) => self::inBracket($p, $min, $max))->count()];
             }
@@ -105,9 +108,20 @@ class DirectoryController extends Controller
             'total' => $base()->count(),
             'cities' => $cities->values(),
             'prices' => $prices,
-            'ratings' => array_map(fn (float $r) => ['min' => $r, 'count' => $base()->whereHas('provider', fn ($q) => $q->where('rating_avg', '>=', $r))->count()], self::RATINGS),
-            'verified' => $base()->whereHas('provider', fn ($q) => $q->where('is_verified', true))->count(),
+            'ratings' => array_map(fn (float $r) => ['min' => $r, 'count' => $base('rating')->whereHas('provider', fn ($q) => $q->where('rating_avg', '>=', $r))->count()], self::RATINGS),
+            'verified' => $base('verified')->whereHas('provider', fn ($q) => $q->where('is_verified', true))->count(),
         ]]);
+    }
+
+    /** Filtres de la requête (mêmes règles pour la liste et pour les choix), plus les règles [$extra]. */
+    private function validatedFilters(Request $request, string $slug, array $extra = []): array
+    {
+        return $request->validate($extra + [
+            'city' => ['nullable', 'integer', 'exists:tourist_cities,id'],
+            'price' => ['nullable', Rule::in($slug === self::PRICED ? array_keys(AccommodationController::BUDGET_BRACKETS) : [])],
+            'rating' => ['nullable', Rule::in(self::RATINGS)],
+            'verified' => ['nullable', 'boolean'],
+        ], $slug === self::PRICED ? [] : ['price.in' => __('Le filtre de budget ne concerne que les hébergements.')]);
     }
 
     /** Liste d'un secteur actif, ou 404. */

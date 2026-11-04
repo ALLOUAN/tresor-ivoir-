@@ -202,7 +202,12 @@ if (hotelFilters?.cities?.[0]) {
     url: `/sectors/hotels/establishments?city=${hotelFilters.cities[0].id}&price=mid&rating=3&verified=0`,
     expect: 200,
   });
+  await call('GET /sectors/hotels/filters avec filtres (nombres croisés)', 'GET', '/sectors/{slug}/filters', {
+    url: `/sectors/hotels/filters?city=${hotelFilters.cities[0].id}&price=mid&rating=3&verified=0`,
+    expect: 200,
+  });
 }
+await call('GET /sectors/hotels/filters?rating=2 → 422', 'GET', '/sectors/{slug}/filters', { url: '/sectors/hotels/filters?rating=2', expect: 422 });
 await call('GET /sectors/restaurants/establishments?price=low → 422', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/restaurants/establishments?price=low', expect: 422 });
 await call('GET /sectors/inconnu/filters → 404', 'GET', '/sectors/{slug}/filters', { url: '/sectors/inconnu/filters', expect: 404 });
 await call('GET /sectors/inconnu/establishments → 404', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/inconnu/establishments', expect: 404 });

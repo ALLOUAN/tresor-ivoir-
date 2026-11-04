@@ -180,6 +180,26 @@ class DirectoryApiTest extends TestCase
         $this->getJson('/api/v1/sectors/inconnu/filters')->assertNotFound();
     }
 
+    public function test_filter_counts_take_the_other_chosen_filters_into_account(): void
+    {
+        $bassam = $this->seedFilterable();
+        $f = $this->getJson('/api/v1/sectors/hotels/filters?city='.$bassam->id)->assertOk()->json('data');
+        $this->assertSame(2, $f['total'], 'résultats avec les filtres choisis');
+        $this->assertSame(['low' => 0, 'mid' => 0, 'high' => 1, 'luxury' => 0], array_column($f['prices'], 'count', 'key'), 'budgets comptés à Grand-Bassam');
+        $this->assertSame([1, 1, 1], array_column($f['ratings'], 'count'));
+        $this->assertSame(1, $f['verified']);
+        $this->assertSame([3, 2], array_column($f['cities'], 'count'), 'la ville choisie ne réduit pas les autres villes proposées');
+
+        $f = $this->getJson('/api/v1/sectors/hotels/filters?price=low&city='.$bassam->id)->assertOk()->json('data');
+        $this->assertSame(0, $f['total']);
+        $this->assertSame([['id' => $this->city->id, 'name' => 'Abidjan', 'count' => 1]], $f['cities'], 'villes comptées avec le budget choisi');
+        $this->assertSame(1, array_column($f['prices'], 'count', 'key')['high'], 'budgets comptés sans le budget choisi');
+
+        $this->assertSame([2, 2, 1], array_column($this->getJson('/api/v1/sectors/hotels/filters?verified=1&rating=4')->json('data.ratings'), 'count'), 'note comptée parmi les vérifiés');
+        $this->getJson('/api/v1/sectors/hotels/filters?rating=2', self::FR)->assertUnprocessable()->assertJsonValidationErrors('rating');
+        $this->getJson('/api/v1/sectors/restaurants/filters?price=low', self::FR)->assertUnprocessable()->assertJsonValidationErrors('price');
+    }
+
     public function test_each_filter_narrows_the_list_and_they_combine(): void
     {
         $bassam = $this->seedFilterable();
