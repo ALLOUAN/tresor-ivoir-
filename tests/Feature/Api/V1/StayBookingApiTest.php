@@ -107,6 +107,19 @@ class StayBookingApiTest extends TestCase
         $this->assertNotNull($bad['promo_error']);
     }
 
+    public function test_quote_gives_the_cancellation_terms_of_the_property_page(): void
+    {
+        $this->stay->update(['free_cancellation_days' => 7, 'cancellation_policy' => "Annulation tardive : acompte conservé.\n"]);
+        $c = $this->quote(['room' => 'std', 'check_in' => $this->day(10), 'check_out' => $this->day(12)])->json('data.cancellation');
+        $this->assertSame(['free_days' => 7, 'free_until' => $this->day(3), 'policy' => 'Annulation tardive : acompte conservé.'], $c);
+        $this->assertNull($this->quote(['room' => 'std', 'check_in' => $this->day(3), 'check_out' => $this->day(5)])->json('data.cancellation.free_until'), 'délai déjà passé');
+
+        $this->stay->update(['free_cancellation_days' => null, 'cancellation_policy' => null]);
+        $c = $this->quote(['room' => 'std', 'check_in' => $this->day(30), 'check_out' => $this->day(31)])->json('data.cancellation');
+        $this->assertSame(Reservation::DEFAULT_FREE_CANCELLATION_DAYS, $c['free_days'], 'sans réglage : délai de la plateforme');
+        $this->assertNull($c['policy']);
+    }
+
     public function test_quote_refuses_past_or_inverted_dates(): void
     {
         $this->quote(['room' => 'std', 'check_in' => $this->day(-1), 'check_out' => $this->day(2)])->assertUnprocessable()->assertJsonValidationErrors('check_in');

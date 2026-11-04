@@ -2281,7 +2281,7 @@ components:
     StayQuote:
       type: object
       additionalProperties: false
-      required: [room, check_in, check_out, rooms, guests, available, unavailable_reason, nights, subtotal, discount, discount_label, promo_discount, promo_label, promo_error, total, deposit, currency, per_night]
+      required: [room, check_in, check_out, rooms, guests, available, unavailable_reason, nights, subtotal, discount, discount_label, promo_discount, promo_label, promo_error, total, deposit, currency, per_night, cancellation]
       properties:
         room: { $ref: '#/components/schemas/StayRoom' }
         check_in: { type: string, format: date }
@@ -2300,6 +2300,15 @@ components:
         total: { type: integer }
         deposit: { type: integer, description: Acompte à payer en ligne (FCFA). }
         currency: { type: string, const: XOF }
+        cancellation:
+          type: object
+          additionalProperties: false
+          required: [free_days, free_until, policy]
+          description: "Conditions de la page de l'hébergement : acompte remboursé en totalité jusqu'à free_days jours avant l'arrivée, non remboursable ensuite."
+          properties:
+            free_days: { type: integer }
+            free_until: { type: [string, 'null'], format: date, description: "Dernier jour d'annulation gratuite pour ces dates ; null : délai déjà passé." }
+            policy: { type: [string, 'null'], description: Conditions propres à l'établissement (texte libre). }
         per_night:
           type: array
           items:

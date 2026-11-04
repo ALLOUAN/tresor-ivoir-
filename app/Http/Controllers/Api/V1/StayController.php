@@ -72,7 +72,25 @@ class StayController extends Controller
             'deposit' => (int) $q['deposit'],
             'currency' => 'XOF',
             'per_night' => collect($q['per_night'])->map(fn ($p, $d) => ['date' => $d, 'price' => (int) $p])->values()->all(),
+            'cancellation' => self::cancellation($a, $v['check_in']),
         ]]);
+    }
+
+    /**
+     * Conditions d'annulation affichées sur la page de l'hébergement : acompte remboursé en totalité jusqu'à N jours
+     * avant l'arrivée (réglage de l'hébergement, sinon de la plateforme), non remboursable ensuite ; texte libre de
+     * l'établissement. `free_until` : dernier jour d'annulation gratuite pour ces dates (null : déjà dépassé).
+     */
+    public static function cancellation(Accommodation $a, string $checkIn): array
+    {
+        $probe = (new Reservation(['accommodation_id' => $a->id, 'check_in' => $checkIn]))->setRelation('accommodation', $a);
+        $deadline = $probe->freeCancellationDeadline();
+
+        return [
+            'free_days' => $probe->freeCancellationDays(),
+            'free_until' => $deadline->isBefore(now()->startOfDay()) ? null : $deadline->toDateString(),
+            'policy' => filled($a->cancellation_policy) ? trim($a->cancellation_policy) : null,
+        ];
     }
 
     /** Hébergement actif et sa chambre réservable en ligne (tarif défini), ou 404. */
