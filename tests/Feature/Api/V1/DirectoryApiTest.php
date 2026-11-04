@@ -192,7 +192,7 @@ class DirectoryApiTest extends TestCase
 
         $f = $this->getJson('/api/v1/sectors/hotels/filters?price=low&city='.$bassam->id)->assertOk()->json('data');
         $this->assertSame(0, $f['total']);
-        $this->assertSame([['id' => $this->city->id, 'name' => 'Abidjan', 'count' => 1]], $f['cities'], 'villes comptées avec le budget choisi');
+        $this->assertSame([['id' => $this->city->id, 'name' => 'Abidjan', 'count' => 1], ['id' => $bassam->id, 'name' => 'Grand-Bassam', 'count' => 0]], $f['cities'], 'toutes les villes du secteur, comptées avec le budget choisi (0 : choix grisé)');
         $this->assertSame(1, array_column($f['prices'], 'count', 'key')['high'], 'budgets comptés sans le budget choisi');
 
         $this->assertSame([2, 2, 1], array_column($this->getJson('/api/v1/sectors/hotels/filters?verified=1&rating=4')->json('data.ratings'), 'count'), 'note comptée parmi les vérifiés');

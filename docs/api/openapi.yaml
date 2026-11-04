@@ -1008,7 +1008,8 @@ paths:
       description: |
         Villes qui ont des établissements dans le secteur, tranches de budget (hébergements), seuils de note, nombre
         de prestataires vérifiés — chacun avec le nombre d'établissements obtenus en l'ajoutant aux AUTRES filtres
-        passés (mêmes paramètres que la liste) ; `total` : nombre de résultats avec tous les filtres passés.
+        passés (mêmes paramètres que la liste) ; `total` : nombre de résultats avec tous les filtres passés. Les villes
+        sont toujours toutes celles du secteur (nombre 0 possible avec les autres filtres).
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
         - name: slug

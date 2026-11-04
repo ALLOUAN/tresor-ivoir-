@@ -88,13 +88,14 @@ class DirectoryController extends Controller
             return $q;
         };
 
-        if ($slug === self::ART) {
-            $byCity = $base('city')->reorder()->toBase()->select('city', DB::raw('count(*) as n'))->groupBy('city')->pluck('n', 'city');
-            $cities = TouristCity::whereIn('name', $byCity->keys())->orderBy('name')->get()->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'count' => (int) $byCity[$c->name]]);
-        } else {
-            $byCity = $base('city')->reorder()->toBase()->select('city_id', DB::raw('count(*) as n'))->whereNotNull('city_id')->groupBy('city_id')->pluck('n', 'city_id');
-            $cities = TouristCity::whereIn('id', $byCity->keys())->orderBy('name')->get()->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'count' => (int) $byCity[$c->id]]);
-        }
+        // Villes : toutes celles du secteur (la liste ne change pas d'un filtre à l'autre), comptées avec les autres
+        // filtres — 0 possible, l'application grise alors le choix.
+        $column = $slug === self::ART ? 'city' : 'city_id';
+        $byCity = fn (Builder $q) => $q->reorder()->toBase()->select($column, DB::raw('count(*) as n'))->whereNotNull($column)->groupBy($column)->pluck('n', $column);
+        $all = $byCity($this->sectorListing($slug));
+        $counted = $data ? $byCity($base('city')) : $all;
+        $cities = TouristCity::whereIn($slug === self::ART ? 'name' : 'id', $all->keys())->orderBy('name')->get()
+            ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'count' => (int) ($counted[$slug === self::ART ? $c->name : $c->id] ?? 0)]);
 
         $prices = [];
         if ($slug === self::PRICED) {
