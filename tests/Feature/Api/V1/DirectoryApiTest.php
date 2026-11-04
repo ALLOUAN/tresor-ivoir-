@@ -308,6 +308,19 @@ class DirectoryApiTest extends TestCase
         $this->assertSame('Grand hotel on the lagoon.', $this->getJson('/api/v1/sectors/hotels/establishments/hotel-ivoire', ['Accept-Language' => 'en'])->json('data.description'));
     }
 
+    public function test_establishment_page_gives_phone_for_calls_and_whatsapp_only_for_mobiles(): void
+    {
+        $contact = fn (?string $phone) => array_values(array_intersect_key(
+            $this->getJson('/api/v1/sectors/hotels/establishments/'.$this->stay('Hôtel '.uniqid(), ['phone' => $phone])->slug)->assertOk()->json('data'),
+            ['phone' => 1, 'phone_e164' => 1, 'whatsapp_url' => 1],
+        ));
+        $this->assertSame(['07 08 09 10 11', '+2250708091011', 'https://wa.me/2250708091011'], $contact('07 08 09 10 11'), 'mobile ivoirien : indicatif ajouté');
+        $this->assertSame(['+225 27 22 48 26 00', '+2252722482600', null], $contact('+225 27 22 48 26 00'), 'fixe : appel, pas de WhatsApp');
+        $this->assertSame(['+33 6 12 34 56 78', '+33612345678', 'https://wa.me/33612345678'], $contact('+33 6 12 34 56 78'));
+        $this->assertSame([null, null, null], $contact('123'), 'numéro inutilisable : rien');
+        $this->assertSame([null, null, null], $contact(null));
+    }
+
     public function test_establishment_page_without_provider_or_content_and_not_found_cases(): void
     {
         $this->stay('Hôtel simple');

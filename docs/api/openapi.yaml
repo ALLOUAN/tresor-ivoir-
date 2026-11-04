@@ -1995,7 +1995,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/EstablishmentCard'
         - type: object
-          required: [photos, summary, description, facilities, address, latitude, longitude, rating_details, latest_reviews]
+          required: [photos, summary, description, facilities, address, latitude, longitude, phone, phone_e164, whatsapp_url, rating_details, latest_reviews]
           properties:
             photos: { type: array, items: { type: string, format: uri }, description: "Galerie dans l'ordre, puis couverture (artiste : portrait, atelier, œuvres)." }
             summary: { type: [string, 'null'], description: Accroche, texte brut. }
@@ -2013,6 +2013,9 @@ components:
             address: { type: [string, 'null'] }
             latitude: { type: [number, 'null'] }
             longitude: { type: [number, 'null'] }
+            phone: { type: [string, 'null'], description: "Téléphone de l'établissement tel qu'affiché sur le site ; null s'il est inutilisable." }
+            phone_e164: { type: [string, 'null'], description: "Format international pour l'appel (+225 ajouté à un numéro ivoirien à 10 chiffres)." }
+            whatsapp_url: { type: [string, 'null'], format: uri, description: "Lien wa.me ; mobiles seulement (fixes ivoiriens 21, 25, 27 exclus)." }
             rating_details:
               type: [object, 'null']
               additionalProperties: false

@@ -5,6 +5,7 @@ namespace App\Http\Resources\Api\V1;
 use App\Models\ArtistProfile;
 use App\Models\Artwork;
 use App\Models\Review;
+use App\Services\TextMessenger;
 use App\Support\HomeSectorShowcase;
 use Illuminate\Http\Request;
 
@@ -45,8 +46,17 @@ class EstablishmentDetailResource extends EstablishmentResource
 
         $reviews = $provider ? $provider->approvedReviews() : null;
 
+        // Contact affiché sur la fiche du site : téléphone de l'établissement (jamais celui du compte prestataire).
+        // Format international (+225 ajouté à un numéro ivoirien à 10 chiffres) pour l'appel et WhatsApp.
+        $phone = $e instanceof ArtistProfile ? null : (filled($e->phone) ? trim($e->phone) : null);
+        $e164 = app(TextMessenger::class)->normalize($phone);
+
         // La fiche complète remplace les champs courts de la carte (description, etc.).
         return array_merge(parent::toArray($request), $detail, [
+            'phone' => $e164 ? $phone : null,
+            'phone_e164' => $e164,
+            // WhatsApp : mobiles seulement (Côte d'Ivoire : 01, 05, 07 ; fixes 21, 25, 27 exclus) ; autres pays : proposé.
+            'whatsapp_url' => $e164 && (! str_starts_with($e164, '+225') || preg_match('/^\+2250[157]\d{8}$/', $e164)) ? 'https://wa.me/'.ltrim($e164, '+') : null,
             'rating_details' => $reviews ? self::ratingDetails($provider->approvedReviews()) : null,
             'latest_reviews' => $reviews
                 ? ReviewResource::collection($reviews->with(['user:id,first_name', 'reply'])->latest()->latest('id')->take(self::LATEST_REVIEWS)->get())->resolve($request)
