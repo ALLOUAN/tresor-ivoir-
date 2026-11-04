@@ -117,6 +117,15 @@ Visiteur non connecté : ses réponses restent sur son téléphone et accompagne
 `X-Device-Id` (identifiant aléatoire de l'installation, conservé seulement sous forme d'empreinte HMAC).
 Le site et l'application enregistrent une consultation de la même façon (`App\Services\Ai\ViewTracker`).
 
+### Annuaire
+| Méthode | Adresse | Description |
+|---|---|---|
+| GET | `/sectors` | Les 7 secteurs (catégories racine actives, dans l'ordre du site) : nom traduit, `icon`, nombre d'établissements actifs |
+| GET | `/sectors/{slug}/establishments` | Établissements du secteur, paginés (`page`, `per_page` 1 à 50), dans l'ordre des pages de liste du site ; `art-creations` : les artistes |
+
+Mêmes données que les cartes des pages de liste (`App\Support\HomeSectorShowcase` : requête et carte partagées avec
+l'accueil et « Tous nos établissements ») ; `web_url` : fiche de l'établissement, `path` : navigation interne.
+
 ### Assistant
 | Méthode | Adresse | Description |
 |---|---|---|

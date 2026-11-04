@@ -21,12 +21,12 @@ class HomeSectorShowcase
 {
     /** slug de catégorie racine => configuration du secteur. */
     private const SECTORS = [
-        'hotels' => ['model' => Accommodation::class, 'page' => 'accommodations.rooms', 'index' => 'accommodations.index', 'icon' => 'fa-hotel', 'cta' => 'Voir les chambres'],
-        'restaurants' => ['model' => Restaurant::class, 'page' => 'restaurant.menu', 'index' => 'restaurant.index', 'icon' => 'fa-utensils', 'cta' => 'Voir la carte'],
-        'sites-touristiques' => ['model' => TouristExperience::class, 'page' => 'tourist-experience.activities', 'index' => 'tourist-experience.index', 'icon' => 'fa-mountain-sun', 'cta' => 'Voir les activités'],
-        'agences-voyages' => ['model' => TravelAgency::class, 'page' => 'travel-agency.tours', 'index' => 'travel-agency.index', 'icon' => 'fa-plane-departure', 'cta' => 'Voir les circuits'],
-        'loisirs-culture' => ['model' => LeisureVenue::class, 'page' => 'leisure.activities', 'index' => 'leisure.index', 'icon' => 'fa-masks-theater', 'cta' => 'Voir les activités'],
-        'transports' => ['model' => TransportCompany::class, 'page' => 'transport-company.offers', 'index' => 'transport-company.index', 'icon' => 'fa-van-shuttle', 'cta' => 'Voir les offres'],
+        'hotels' => ['model' => Accommodation::class, 'show' => 'accommodations.show', 'page' => 'accommodations.rooms', 'index' => 'accommodations.index', 'icon' => 'fa-hotel', 'cta' => 'Voir les chambres'],
+        'restaurants' => ['model' => Restaurant::class, 'show' => 'restaurant.show', 'page' => 'restaurant.menu', 'index' => 'restaurant.index', 'icon' => 'fa-utensils', 'cta' => 'Voir la carte'],
+        'sites-touristiques' => ['model' => TouristExperience::class, 'show' => 'tourist-experience.show', 'page' => 'tourist-experience.activities', 'index' => 'tourist-experience.index', 'icon' => 'fa-mountain-sun', 'cta' => 'Voir les activités'],
+        'agences-voyages' => ['model' => TravelAgency::class, 'show' => 'travel-agency.show', 'page' => 'travel-agency.tours', 'index' => 'travel-agency.index', 'icon' => 'fa-plane-departure', 'cta' => 'Voir les circuits'],
+        'loisirs-culture' => ['model' => LeisureVenue::class, 'show' => 'leisure.show', 'page' => 'leisure.activities', 'index' => 'leisure.index', 'icon' => 'fa-masks-theater', 'cta' => 'Voir les activités'],
+        'transports' => ['model' => TransportCompany::class, 'show' => 'transport-company.show', 'page' => 'transport-company.offers', 'index' => 'transport-company.index', 'icon' => 'fa-van-shuttle', 'cta' => 'Voir les offres'],
     ];
 
     /**
@@ -126,6 +126,55 @@ class HomeSectorShowcase
         ];
     }
 
+    /**
+     * Secteurs qui ont une page de liste dédiée (clés de self::SECTORS, slug de catégorie racine).
+     *
+     * @return list<string>
+     */
+    public static function sectorSlugs(): array
+    {
+        return array_keys(self::SECTORS);
+    }
+
+    /**
+     * Établissements actifs d'un secteur, dans l'ordre des pages de liste (mis en avant, puis les plus consultés) ;
+     * null pour un secteur sans page dédiée. Partagé par l'accueil, « Tous nos établissements » et l'API mobile.
+     */
+    public static function query(string $sectorSlug): ?\Illuminate\Database\Eloquent\Builder
+    {
+        $cfg = self::SECTORS[$sectorSlug] ?? null;
+        if (! $cfg) {
+            return null;
+        }
+
+        /** @var class-string<\Illuminate\Database\Eloquent\Model> $model */
+        $model = $cfg['model'];
+
+        return $model::active()
+            ->with(['city', 'provider', 'media'])
+            ->orderByDesc('is_featured')
+            ->orderByDesc('views_count')
+            ->orderBy('id');
+    }
+
+    /** Secteur d'un établissement (clé de self::SECTORS), d'après son modèle ; null si aucun. */
+    public static function sectorOf(object $e): ?string
+    {
+        foreach (self::SECTORS as $slug => $cfg) {
+            if ($e instanceof $cfg['model']) {
+                return $slug;
+            }
+        }
+
+        return null;
+    }
+
+    /** Page de l'établissement sur le site (fiche), à ne pas confondre avec la page d'action de la carte (chambres, carte…). */
+    public static function showUrl($e, string $sectorSlug): string
+    {
+        return route(self::SECTORS[$sectorSlug]['show'], $e->slug);
+    }
+
     public static function build(Collection $roots, ?int $limit = 4): array
     {
         $out = [];
@@ -136,13 +185,7 @@ class HomeSectorShowcase
                 continue;
             }
 
-            /** @var class-string<\Illuminate\Database\Eloquent\Model> $model */
-            $model = $cfg['model'];
-
-            $items = $model::active()
-                ->with(['city', 'provider', 'media'])
-                ->orderByDesc('is_featured')
-                ->orderByDesc('views_count')
+            $items = self::query($root->slug)
                 ->when($limit !== null, fn ($q) => $q->limit($limit))
                 ->get()
                 ->map(fn ($e) => self::card($e, $root->slug, $root->name_fr));

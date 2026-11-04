@@ -59,6 +59,8 @@ tags:
     description: Lieux proches et ouverts, triés par temps d'accès — même calcul que la page /autour-de-moi du site.
   - name: Mon séjour
     description: Planificateur d'itinéraire — même moteur que la page /mon-sejour du site.
+  - name: Annuaire
+    description: Les 7 secteurs de l'annuaire et leurs établissements — mêmes listes que les pages de chaque secteur du site.
   - name: Assistant
     description: Assistant conversationnel — même service que le widget du site (réponses tirées des contenus publiés, sources citées).
 
@@ -921,6 +923,78 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /sectors:
+    get:
+      tags: [Annuaire]
+      operationId: listSectors
+      summary: Secteurs de l'annuaire
+      description: |
+        Catégories racine actives de l'annuaire, dans l'ordre du site, avec leur nombre d'établissements actifs.
+        `icon` : nom stable (stay, food, site, agency, leisure, transport, art) ; l'application choisit le pictogramme.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Les secteurs.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [slug, name, icon, count]
+                      properties:
+                        slug: { type: string, examples: [hotels] }
+                        name: { type: string, description: Nom traduit. }
+                        icon: { type: string, enum: [stay, food, site, agency, leisure, transport, art, directory] }
+                        count: { type: integer, minimum: 0 }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /sectors/{slug}/establishments:
+    get:
+      tags: [Annuaire]
+      operationId: listSectorEstablishments
+      summary: Établissements d'un secteur
+      description: |
+        Établissements actifs du secteur, page par page, dans l'ordre des pages de liste du site (mis en avant, puis
+        les plus consultés). Secteur « art-creations » : les artistes actifs (les plus d'œuvres d'abord).
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: Page d'établissements.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedEnvelope'
+                  - type: object
+                    required: [sector]
+                    properties:
+                      sector: { type: string, description: Slug du secteur demandé. }
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Establishment'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /assistant/messages:
     post:
       tags: [Assistant]
@@ -1722,6 +1796,35 @@ components:
           properties:
             intro: { type: string }
             days: { type: array, items: { type: string }, description: Un texte par jour, dans l'ordre de plan.days. }
+
+    Establishment:
+      type: object
+      additionalProperties: false
+      required: [id, slug, sector, name, badge, description, city, location, image, photo_count, stars, price_from, currency, rating, reviews,
+        verified, free_cancellation, amenities, provider_id, web_url, path, map_url]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        sector: { type: string }
+        name: { type: string }
+        badge: { type: [string, 'null'], description: "Type d'hébergement (Hôtel, Maison d'hôtes…)." }
+        description: { type: [string, 'null'], description: Description courte, texte brut. }
+        city: { type: [string, 'null'] }
+        location: { type: [string, 'null'], description: « Ville · Région ». }
+        image: { type: [string, 'null'], format: uri }
+        photo_count: { type: integer, description: Photos de la fiche (œuvres pour un artiste). }
+        stars: { type: [integer, 'null'] }
+        price_from: { type: [integer, 'null'], description: "Prix de départ (hébergements : chambre la moins chère, par nuit)." }
+        currency: { type: string, const: XOF }
+        rating: { type: [number, 'null'], minimum: 0, maximum: 5 }
+        reviews: { type: integer }
+        verified: { type: boolean }
+        free_cancellation: { type: boolean }
+        amenities: { type: array, items: { type: string }, maxItems: 4 }
+        provider_id: { type: [integer, 'null'] }
+        web_url: { type: string, format: uri, description: Fiche de l'établissement sur le site. }
+        path: { type: string, description: Chemin de la fiche (navigation interne de l'application). }
+        map_url: { type: [string, 'null'], format: uri, description: Itinéraire Google Maps. }
 
     AssistantReply:
       type: object

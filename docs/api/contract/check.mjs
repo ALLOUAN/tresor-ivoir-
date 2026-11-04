@@ -188,6 +188,16 @@ await call('GET /trips sans jeton → 401', 'GET', '/trips', { expect: 401 });
 await call('POST /trips/{uuid}/save sans jeton → 401', 'POST', '/trips/{uuid}/save', { url: '/trips/00000000-0000-4000-8000-000000000000/save', expect: 401 });
 await call('DELETE /trips/{uuid}/save sans jeton → 401', 'DELETE', '/trips/{uuid}/save', { url: '/trips/00000000-0000-4000-8000-000000000000/save', expect: 401 });
 
+console.log('\nAnnuaire');
+const sectors = (await call('GET /sectors', 'GET', '/sectors', { expect: 200 })).json?.data ?? [];
+await call('GET /sectors (anglais)', 'GET', '/sectors', { lang: 'en', expect: 200 });
+for (const s of sectors) {
+  await call(`GET /sectors/${s.slug}/establishments`, 'GET', '/sectors/{slug}/establishments', { url: `/sectors/${s.slug}/establishments?per_page=5`, expect: 200 });
+}
+await call('GET /sectors/{slug}/establishments page 2', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/hotels/establishments?per_page=5&page=2', expect: 200 });
+await call('GET /sectors/inconnu/establishments → 404', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/inconnu/establishments', expect: 404 });
+await call('GET /sectors/hotels/establishments?per_page=99 → 422', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/hotels/establishments?per_page=99', expect: 422 });
+
 console.log('\nAssistant');
 // Une question réussie est journalisée (ai_chat_logs) : elle n'est posée qu'avec --auth (base jetable).
 await call('POST /assistant/messages vide → 422', 'POST', '/assistant/messages', { body: {}, expect: 422 });
