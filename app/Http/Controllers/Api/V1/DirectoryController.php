@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\AccommodationController;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\EstablishmentResource;
 use App\Models\ArtistProfile;
 use App\Models\Artwork;
 use App\Models\ProviderCategory;
+use App\Models\TouristCity;
 use App\Support\HomeSectorShowcase;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /**
  * Annuaire de l'application : les 7 secteurs (catégories racine de l'annuaire) et leurs établissements, dans
@@ -45,16 +49,102 @@ class DirectoryController extends Controller
         return response()->json(['data' => $sectors]);
     }
 
-    /** GET /api/v1/sectors/{slug}/establishments?page=&per_page= — établissements du secteur, page par page. */
+    /** Seuils du filtre « note » (note moyenne des avis du prestataire, au moins). */
+    public const RATINGS = [3.0, 4.0, 4.5];
+
+    /** Secteur dont le prix de départ est connu (filtre de budget, tranches de la page /residences-hotels). */
+    public const PRICED = 'hotels';
+
+    /**
+     * GET /api/v1/sectors/{slug}/establishments?page=&per_page=&city=&price=&rating=&verified=
+     * Établissements du secteur, page par page, filtrés : ville, budget (hébergements), note minimale, vérifiés.
+     */
     public function establishments(Request $request, string $slug): AnonymousResourceCollection
     {
-        $data = $request->validate(['per_page' => ['nullable', 'integer', 'min:1', 'max:50'], 'page' => ['nullable', 'integer', 'min:1']]);
+        $query = $this->sectorListing($slug);
+        $data = $request->validate([
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'city' => ['nullable', 'integer', 'exists:tourist_cities,id'],
+            'price' => ['nullable', Rule::in($slug === self::PRICED ? array_keys(AccommodationController::BUDGET_BRACKETS) : [])],
+            'rating' => ['nullable', Rule::in(self::RATINGS)],
+            'verified' => ['nullable', 'boolean'],
+        ], $slug === self::PRICED ? [] : ['price.in' => __('Le filtre de budget ne concerne que les hébergements.')]);
+        $this->filter($query, $slug, $data);
+
+        return EstablishmentResource::collection($query->paginate($data['per_page'] ?? 20)->withQueryString())
+            ->additional(['sector' => $slug]);
+    }
+
+    /**
+     * GET /api/v1/sectors/{slug}/filters — choix des filtres du secteur, avec le nombre d'établissements derrière
+     * chacun (sur toute la liste du secteur) : l'application ne propose que des choix utiles.
+     */
+    public function filters(string $slug): JsonResponse
+    {
+        $base = fn () => $this->sectorListing($slug);
+        $art = $slug === self::ART;
+
+        if ($art) {
+            $byCity = $base()->reorder()->toBase()->select('city', DB::raw('count(*) as n'))->groupBy('city')->pluck('n', 'city');
+            $cities = TouristCity::whereIn('name', $byCity->keys())->orderBy('name')->get()->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'count' => (int) $byCity[$c->name]]);
+        } else {
+            $byCity = $base()->reorder()->toBase()->select('city_id', DB::raw('count(*) as n'))->whereNotNull('city_id')->groupBy('city_id')->pluck('n', 'city_id');
+            $cities = TouristCity::whereIn('id', $byCity->keys())->orderBy('name')->get()->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'count' => (int) $byCity[$c->id]]);
+        }
+
+        $prices = [];
+        if ($slug === self::PRICED) {
+            $starting = $base()->get()->map(fn ($e) => $e->starting_price_xof)->filter();
+            foreach (AccommodationController::BUDGET_BRACKETS as $key => [$min, $max]) {
+                $prices[] = ['key' => $key, 'min' => $min, 'max' => $max, 'count' => $starting->filter(fn ($p) => self::inBracket($p, $min, $max))->count()];
+            }
+        }
+
+        return response()->json(['data' => [
+            'total' => $base()->count(),
+            'cities' => $cities->values(),
+            'prices' => $prices,
+            'ratings' => array_map(fn (float $r) => ['min' => $r, 'count' => $base()->whereHas('provider', fn ($q) => $q->where('rating_avg', '>=', $r))->count()], self::RATINGS),
+            'verified' => $base()->whereHas('provider', fn ($q) => $q->where('is_verified', true))->count(),
+        ]]);
+    }
+
+    /** Liste d'un secteur actif, ou 404. */
+    private function sectorListing(string $slug): Builder
+    {
         $active = ProviderCategory::where('is_active', true)->whereNull('parent_id')->where('slug', $slug)->exists();
         $query = $active ? $this->listing($slug) : null;
         abort_if($query === null, 404);
 
-        return EstablishmentResource::collection($query->paginate($data['per_page'] ?? 20)->withQueryString())
-            ->additional(['sector' => $slug]);
+        return $query;
+    }
+
+    private function filter(Builder $query, string $slug, array $data): void
+    {
+        if (! empty($data['city'])) {
+            $slug === self::ART
+                ? $query->where('artist_profiles.city', TouristCity::whereKey($data['city'])->value('name'))
+                : $query->where('city_id', (int) $data['city']);
+        }
+        if (! empty($data['rating'])) {
+            $query->whereHas('provider', fn ($q) => $q->where('rating_avg', '>=', (float) $data['rating']));
+        }
+        if (! empty($data['verified'])) {
+            $query->whereHas('provider', fn ($q) => $q->where('is_verified', true));
+        }
+        if (! empty($data['price'])) {
+            // Prix de départ calculé à partir des chambres (JSON) : même calcul que la page /residences-hotels.
+            [$min, $max] = AccommodationController::BUDGET_BRACKETS[$data['price']];
+            $ids = (clone $query)->reorder()->get()->filter(fn ($e) => self::inBracket($e->starting_price_xof, $min, $max))->modelKeys();
+            $query->whereKey($ids);
+        }
+    }
+
+    /** Même règle que le filtre de budget du site : min ≤ prix < max (bornes absentes : ouvertes). */
+    private static function inBracket(?int $price, ?int $min, ?int $max): bool
+    {
+        return $price !== null && ($min === null || $price >= $min) && ($max === null || $price < $max);
     }
 
     /** Requête de la liste d'un secteur, ou null si le secteur n'a pas de liste dans l'application. */

@@ -121,7 +121,8 @@ Le site et l'application enregistrent une consultation de la même façon (`App\
 | Méthode | Adresse | Description |
 |---|---|---|
 | GET | `/sectors` | Les 7 secteurs (catégories racine actives, dans l'ordre du site) : nom traduit, `icon`, nombre d'établissements actifs |
-| GET | `/sectors/{slug}/establishments` | Établissements du secteur, paginés (`page`, `per_page` 1 à 50), dans l'ordre des pages de liste du site ; `art-creations` : les artistes |
+| GET | `/sectors/{slug}/establishments` | Établissements du secteur, paginés (`page`, `per_page` 1 à 50), dans l'ordre des pages de liste du site ; `art-creations` : les artistes. Filtres combinables : `city` (id), `price` (`low`, `mid`, `high`, `luxury`, hébergements seulement), `rating` (3, 4, 4.5 : note minimale), `verified` |
+| GET | `/sectors/{slug}/filters` | Choix utiles des filtres : villes du secteur, tranches de budget, seuils de note, vérifiés — avec le nombre d'établissements de chacun |
 
 Mêmes données que les cartes des pages de liste (`App\Support\HomeSectorShowcase` : requête et carte partagées avec
 l'accueil et « Tous nos établissements ») ; `web_url` : fiche de l'établissement, `path` : navigation interne.

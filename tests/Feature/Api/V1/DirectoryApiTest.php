@@ -132,6 +132,98 @@ class DirectoryApiTest extends TestCase
         $this->assertStringStartsWith('/artistes/', $res->json('data.0.path'));
     }
 
+    /** Prestataire noté / vérifié, rattaché à un établissement. */
+    private function provider(float $rating, bool $verified): Provider
+    {
+        $p = Provider::create([
+            'user_id' => User::factory()->provider()->create()->id, 'category_id' => ProviderCategory::where('slug', 'hotels')->value('id'),
+            'name' => 'P'.uniqid(), 'slug' => 'p-'.uniqid(), 'status' => 'active', 'is_verified' => $verified,
+        ]);
+        // Note calculée à partir des avis (non modifiable en masse) : fixée directement pour le test.
+        $p->forceFill(['rating_avg' => $rating, 'rating_count' => 10])->save();
+
+        return $p;
+    }
+
+    private function seedFilterable(): TouristCity
+    {
+        $bassam = TouristCity::create(['name' => 'Grand-Bassam', 'slug' => 'grand-bassam', 'is_active' => true]);
+        $room = fn (int $p) => ['room_types' => [['name' => 'Chambre', 'price_xof' => $p]]];
+        $this->stay('Petit budget', $room(30000) + ['provider_id' => $this->provider(3.2, false)->id]);
+        $this->stay('Pile 50 000', $room(50000) + ['provider_id' => $this->provider(4.1, true)->id]);
+        $this->stay('Confort Bassam', $room(150000) + ['city_id' => $bassam->id, 'provider_id' => $this->provider(4.6, true)->id]);
+        $this->stay('Luxe', $room(320000) + ['provider_id' => $this->provider(4.8, false)->id]);
+        $this->stay('Sans prix', ['room_types' => [], 'city_id' => $bassam->id]);
+
+        return $bassam;
+    }
+
+    private function names(string $query): array
+    {
+        return collect($this->getJson('/api/v1/sectors/hotels/establishments?'.$query, self::FR)->assertOk()->json('data'))->pluck('name')->sort()->values()->all();
+    }
+
+    public function test_filters_list_useful_choices_with_counts(): void
+    {
+        $bassam = $this->seedFilterable();
+        $f = $this->getJson('/api/v1/sectors/hotels/filters')->assertOk()
+            ->assertJsonStructure(['data' => ['total', 'cities' => [['id', 'name', 'count']], 'prices' => [['key', 'min', 'max', 'count']], 'ratings' => [['min', 'count']], 'verified']])
+            ->json('data');
+        $this->assertSame(5, $f['total']);
+        $this->assertSame([['id' => $this->city->id, 'name' => 'Abidjan', 'count' => 3], ['id' => $bassam->id, 'name' => 'Grand-Bassam', 'count' => 2]], $f['cities'], 'villes qui ont des établissements, par ordre alphabétique');
+        $this->assertSame(['low' => 1, 'mid' => 1, 'high' => 1, 'luxury' => 1], array_column($f['prices'], 'count', 'key'), 'mêmes tranches que /residences-hotels ; sans prix : dans aucune');
+        $this->assertEquals([3, 4, 4.5], array_column($f['ratings'], 'min'));
+        $this->assertSame([4, 3, 2], array_column($f['ratings'], 'count'), 'au moins 3, 4, 4,5 étoiles');
+        $this->assertSame(2, $f['verified']);
+
+        $this->assertSame([], $this->getJson('/api/v1/sectors/restaurants/filters')->json('data.prices'), 'pas de budget hors hébergements');
+        $this->getJson('/api/v1/sectors/inconnu/filters')->assertNotFound();
+    }
+
+    public function test_each_filter_narrows_the_list_and_they_combine(): void
+    {
+        $bassam = $this->seedFilterable();
+        $this->assertSame(['Confort Bassam', 'Sans prix'], $this->names('city='.$bassam->id));
+        $this->assertSame(['Petit budget'], $this->names('price=low'));
+        $this->assertSame(['Pile 50 000'], $this->names('price=mid'), 'borne basse incluse, haute exclue, comme sur le site');
+        $this->assertSame(['Luxe'], $this->names('price=luxury'));
+        $this->assertSame(['Confort Bassam', 'Luxe', 'Pile 50 000'], $this->names('rating=4'));
+        $this->assertSame(['Confort Bassam', 'Luxe'], $this->names('rating=4.5'));
+        $this->assertSame(['Confort Bassam', 'Pile 50 000'], $this->names('verified=1'));
+        $this->assertSame(['Confort Bassam'], $this->names('verified=1&rating=4.5&city='.$bassam->id));
+        $this->assertSame([], $this->names('price=low&verified=1'));
+
+        // Pagination sur la liste filtrée.
+        $res = $this->getJson('/api/v1/sectors/hotels/establishments?rating=3&per_page=2')->assertOk();
+        $this->assertSame([4, 2], [$res->json('meta.total'), $res->json('meta.last_page')]);
+        $this->assertStringContainsString('rating=3', $res->json('links.next'), 'filtres gardés dans le lien de la page suivante');
+    }
+
+    public function test_invalid_filters_are_refused_with_a_clear_message(): void
+    {
+        $this->getJson('/api/v1/sectors/hotels/establishments?city=999999', self::FR)->assertUnprocessable()->assertJsonValidationErrors('city');
+        $this->getJson('/api/v1/sectors/hotels/establishments?rating=2', self::FR)->assertUnprocessable()->assertJsonValidationErrors('rating');
+        $this->getJson('/api/v1/sectors/hotels/establishments?price=gratuit', self::FR)->assertUnprocessable()->assertJsonValidationErrors('price');
+        $this->getJson('/api/v1/sectors/restaurants/establishments?price=low', self::FR)->assertUnprocessable()
+            ->assertJsonPath('errors.price.0', 'Le filtre de budget ne concerne que les hébergements.');
+        $this->getJson('/api/v1/sectors/restaurants/establishments?price=low', ['Accept-Language' => 'en'])
+            ->assertJsonPath('errors.price.0', 'The budget filter only applies to accommodation.');
+    }
+
+    public function test_art_sector_filters_artists_by_city(): void
+    {
+        $cat = ProviderCategory::where('slug', 'art-creations')->first();
+        foreach ([['Atelier Koffi', 'Abidjan'], ['Galerie Aya', 'Grand-Bassam']] as [$name, $city]) {
+            $p = Provider::create(['user_id' => User::factory()->provider()->create()->id, 'category_id' => $cat->id, 'name' => $name, 'slug' => \Illuminate\Support\Str::slug($name), 'status' => 'active']);
+            ArtistProfile::forProvider($p)->update(['city' => $city]);
+        }
+        TouristCity::create(['name' => 'Grand-Bassam', 'slug' => 'grand-bassam', 'is_active' => true]);
+        $cities = $this->getJson('/api/v1/sectors/art-creations/filters')->json('data.cities');
+        $this->assertSame(['Abidjan', 'Grand-Bassam'], array_column($cities, 'name'));
+        $bassam = collect($cities)->firstWhere('name', 'Grand-Bassam')['id'];
+        $this->assertSame(['Galerie Aya'], array_column($this->getJson('/api/v1/sectors/art-creations/establishments?city='.$bassam)->json('data'), 'name'));
+    }
+
     public function test_site_pages_using_the_shared_listing_still_render(): void
     {
         $this->stay('Hôtel A');

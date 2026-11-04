@@ -11,8 +11,8 @@ use Illuminate\View\View;
 
 class AccommodationController extends Controller
 {
-    /** Tranches de budget (prix de départ, XOF/nuit) proposées à la recherche. */
-    private const BUDGET_BRACKETS = [
+    /** Tranches de budget (prix de départ, XOF/nuit) proposées à la recherche ; reprises par l'annuaire de l'API mobile. */
+    public const BUDGET_BRACKETS = [
         'low'    => [null, 50000],
         'mid'    => [50000, 100000],
         'high'   => [100000, 200000],

@@ -964,6 +964,7 @@ paths:
       description: |
         Établissements actifs du secteur, page par page, dans l'ordre des pages de liste du site (mis en avant, puis
         les plus consultés). Secteur « art-creations » : les artistes actifs (les plus d'œuvres d'abord).
+        Filtres combinables (choix utiles : /sectors/{slug}/filters) ; les liens de pagination les conservent.
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
         - name: slug
@@ -972,6 +973,22 @@ paths:
           schema: { type: string }
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
+        - name: city
+          in: query
+          description: Identifiant de ville (tourist_cities).
+          schema: { type: integer }
+        - name: price
+          in: query
+          description: "Tranche de budget du prix de départ, hébergements seulement (mêmes tranches que /residences-hotels) : low < 50 000 ≤ mid < 100 000 ≤ high < 200 000 ≤ luxury."
+          schema: { type: string, enum: [low, mid, high, luxury] }
+        - name: rating
+          in: query
+          description: Note moyenne minimale du prestataire.
+          schema: { type: number, enum: [3, 4, 4.5] }
+        - name: verified
+          in: query
+          description: Prestataires vérifiés seulement.
+          schema: { type: boolean }
       responses:
         '200':
           description: Page d'établissements.
@@ -992,6 +1009,72 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /sectors/{slug}/filters:
+    get:
+      tags: [Annuaire]
+      operationId: getSectorFilters
+      summary: Choix des filtres d'un secteur
+      description: |
+        Villes qui ont des établissements dans le secteur, tranches de budget (hébergements), seuils de note, nombre
+        de prestataires vérifiés — chacun avec le nombre d'établissements de toute la liste du secteur.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Choix et nombres.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [total, cities, prices, ratings, verified]
+                    properties:
+                      total: { type: integer }
+                      cities:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [id, name, count]
+                          properties:
+                            id: { type: integer }
+                            name: { type: string }
+                            count: { type: integer }
+                      prices:
+                        type: array
+                        description: Vide hors hébergements.
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [key, min, max, count]
+                          properties:
+                            key: { type: string, enum: [low, mid, high, luxury] }
+                            min: { type: [integer, 'null'] }
+                            max: { type: [integer, 'null'] }
+                            count: { type: integer }
+                      ratings:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [min, count]
+                          properties:
+                            min: { type: number }
+                            count: { type: integer }
+                      verified: { type: integer }
+        '404':
+          $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
