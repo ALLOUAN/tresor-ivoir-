@@ -2843,5 +2843,6 @@
     ":count jour": ":count day",
     "Jusqu'à :n personnes": "Up to :n people",
     "Jusqu'à :n passagers": "Up to :n passengers",
-    "Autres": "Other"
+    "Autres": "Other",
+    "Cet établissement ne reçoit pas encore d'avis.": "This business doesn't accept reviews yet."
 }

@@ -10,3 +10,11 @@ Route::get('sectors/{slug}/filters', [DirectoryController::class, 'filters'])->w
 Route::get('sectors/{slug}/establishments/{establishment}', [DirectoryController::class, 'show'])->where(['slug' => '[a-z0-9-]+', 'establishment' => '[A-Za-z0-9_-]+'])->name('sectors.establishments.show');
 Route::get('sectors/{slug}/establishments/{establishment}/reviews', [DirectoryController::class, 'reviews'])->where(['slug' => '[a-z0-9-]+', 'establishment' => '[A-Za-z0-9_-]+'])->name('sectors.establishments.reviews');
 Route::get('sectors/{slug}/establishments/{establishment}/offers', [DirectoryController::class, 'offers'])->where(['slug' => '[a-z0-9-]+', 'establishment' => '[A-Za-z0-9_-]+'])->name('sectors.establishments.offers');
+
+// Avis du membre connecté : même limite que le formulaire du site (5 par heure), compteur propre aux avis.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('sectors/{slug}/establishments/{establishment}/reviews', [DirectoryController::class, 'storeReview'])
+        ->where(['slug' => '[a-z0-9-]+', 'establishment' => '[A-Za-z0-9_-]+'])->middleware('throttle:5,60,reviews')->name('sectors.establishments.reviews.store');
+    Route::get('sectors/{slug}/establishments/{establishment}/reviews/mine', [DirectoryController::class, 'myReview'])
+        ->where(['slug' => '[a-z0-9-]+', 'establishment' => '[A-Za-z0-9_-]+'])->name('sectors.establishments.reviews.mine');
+});

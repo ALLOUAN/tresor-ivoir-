@@ -310,6 +310,21 @@ if (withAuth) {
   await call('POST /assistant/messages bonjour', 'POST', '/assistant/messages', { body: { message: 'bonjour' }, expect: 200 });
   if (asked.json?.data?.id) await call('POST /assistant/messages/{id}/feedback', 'POST', '/assistant/messages/{id}/feedback', { url: `/assistant/messages/${asked.json.data.id}/feedback`, body: { rating: 1 }, expect: 204 });
 
+  console.log('\nAvis (enregistré, en attente de modération)');
+  const rpath = '/sectors/{slug}/establishments/{establishment}/reviews';
+  await call('POST avis sans jeton → 401', 'POST', rpath, { url: '/sectors/hotels/establishments/inconnu/reviews', body: {}, expect: 401 });
+  // Établissement relié à un prestataire dans la base jetable (scratchpad seed8002_t4.php) ; sinon envoi non contrôlé.
+  if (sectors.some((x) => x.slug === 'restaurants' && x.count > 0)) {
+    const base = '/sectors/restaurants/establishments/la-table-du-chef/reviews';
+    await call('GET mon avis (aucun)', 'GET', `${rpath}/mine`, { url: `${base}/mine`, token: t1, expect: 200 });
+    await call('POST avis trop court → 422', 'POST', rpath, { url: base, token: t1, body: { rating: 5, comment: 'Court' }, expect: 422 });
+    await call('POST avis → 201', 'POST', rpath, { url: base, token: t1, body: { rating: 5, rating_quality: 5, title: 'Excellent', comment: 'Cuisine savoureuse et service attentionné, je reviendrai.' }, expect: 201 });
+    await call('POST avis deux fois → 409', 'POST', rpath, { url: base, token: t1, body: { rating: 4, comment: 'Deuxième avis pour le même établissement.' }, expect: 409 });
+    await call('GET mon avis (en attente)', 'GET', `${rpath}/mine`, { url: `${base}/mine`, token: t1, expect: 200 });
+  } else {
+    console.log('  · aucun établissement relié à un prestataire : envoi non contrôlé');
+  }
+
   console.log('\nMon séjour (calcul enregistré)');
   const city = (await call('GET /trips/options (ville pour le calcul)', 'GET', '/trips/options', { expect: 200 })).json?.data?.cities?.[0];
   if (!city) {

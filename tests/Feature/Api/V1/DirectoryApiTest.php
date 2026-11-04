@@ -470,6 +470,61 @@ class DirectoryApiTest extends TestCase
         $this->getJson('/api/v1/sectors/hotels/establishments/inconnu/offers')->assertNotFound();
     }
 
+    public function test_member_leaves_a_review_pending_moderation_once_per_establishment(): void
+    {
+        $p = $this->provider(4.0, true);
+        $this->stay('Hôtel Avis', ['provider_id' => $p->id]);
+        $url = '/api/v1/sectors/hotels/establishments/hotel-avis/reviews';
+        $review = ['rating' => 4, 'rating_clean' => 5, 'title' => 'Très bien', 'comment' => 'Chambre propre, accueil chaleureux, petit-déjeuner copieux.'];
+
+        $this->postJson($url, $review, self::FR)->assertUnauthorized();
+        $this->getJson($url.'/mine')->assertUnauthorized();
+
+        $user = User::factory()->create(['first_name' => 'Awa', 'last_name' => 'Koné']);
+        \Laravel\Sanctum\Sanctum::actingAs($user);
+        $this->assertNull($this->getJson($url.'/mine')->assertOk()->json('data'));
+
+        $this->postJson($url, ['rating' => 6, 'comment' => 'Trop court'], self::FR)->assertUnprocessable()->assertJsonValidationErrors(['rating', 'comment']);
+        $res = $this->postJson($url, $review, self::FR)->assertCreated()
+            ->assertJsonPath('message', 'Votre avis a été soumis et sera publié après modération. Merci !');
+        $this->assertSame(['Awa', 4, 'Très bien', 'pending', false], [$res->json('data.author'), $res->json('data.rating'), $res->json('data.title'), $res->json('data.status'), $res->json('data.verified')]);
+        $this->assertDatabaseHas('reviews', ['provider_id' => $p->id, 'user_id' => $user->id, 'status' => 'pending', 'author_name' => 'Awa Koné', 'rating_clean' => 5]);
+        $this->assertSame(0, $this->getJson($url)->json('meta.total'), 'pas publié avant modération');
+
+        $this->postJson($url, $review, self::FR)->assertStatus(409)->assertJsonPath('message', 'Vous avez déjà laissé un avis pour cet établissement.');
+        $this->assertSame('pending', $this->getJson($url.'/mine')->assertOk()->json('data.status'));
+        Review::where('user_id', $user->id)->update(['status' => 'approved']);
+        $this->assertSame([1, 'approved'], [$this->getJson($url)->json('meta.total'), $this->getJson($url.'/mine')->json('data.status')]);
+
+        $this->stay('Sans prestataire');
+        $this->postJson('/api/v1/sectors/hotels/establishments/sans-prestataire/reviews', $review, self::FR)->assertUnprocessable()
+            ->assertJsonPath('message', 'Cet établissement ne reçoit pas encore d\'avis.');
+        $this->postJson('/api/v1/sectors/hotels/establishments/inconnu/reviews', $review)->assertNotFound();
+    }
+
+    public function test_review_after_a_paid_stay_is_marked_verified_and_rate_limited_separately(): void
+    {
+        $p = $this->provider(4.0, true);
+        $this->stay('Hôtel Vérifié', ['provider_id' => $p->id]);
+        $user = User::factory()->create();
+        \Laravel\Sanctum\Sanctum::actingAs($user);
+        // Réservation confirmée et passée : même règle que le site (Review::verifiedStayFor).
+        $stay = Accommodation::where('slug', 'hotel-verifie')->first();
+        \App\Models\BookingRequest::create([
+            'provider_id' => $p->id, 'user_id' => $user->id, 'bookable_type' => 'accommodation', 'bookable_id' => $stay->id,
+            'bookable_name' => $stay->name, 'booking_date' => now()->subDay()->toDateString(), 'party_size' => 2,
+            'full_name' => 'Client', 'email' => $user->email, 'status' => \App\Models\BookingRequest::STATUS_CONFIRMED,
+        ]);
+        $res = $this->postJson('/api/v1/sectors/hotels/establishments/hotel-verifie/reviews', ['rating' => 5, 'comment' => 'Séjour parfait du début à la fin, je recommande.'])->assertCreated();
+        $this->assertTrue($res->json('data.verified'), 'passage vérifié');
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->postJson('/api/v1/sectors/hotels/establishments/hotel-verifie/reviews', ['rating' => 5, 'comment' => 'x'])->assertStatus(422);
+        }
+        $this->postJson('/api/v1/sectors/hotels/establishments/hotel-verifie/reviews', ['rating' => 5, 'comment' => 'x'])->assertStatus(429);
+        $this->getJson('/api/v1/sectors/hotels/establishments/hotel-verifie')->assertOk();
+    }
+
     public function test_site_pages_using_the_shared_listing_still_render(): void
     {
         $this->stay('Hôtel A');

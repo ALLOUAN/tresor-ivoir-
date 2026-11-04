@@ -1135,6 +1135,96 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+    post:
+      tags: [Annuaire]
+      operationId: createEstablishmentReview
+      summary: Laisser une note et un avis
+      description: |
+        Avis du membre connecté, publié après modération ; mêmes règles que le formulaire du site (un avis par
+        établissement ; « vérifié » après un séjour, une réservation ou une visite payés chez ce prestataire ;
+        nom du compte par défaut, seul le prénom est affiché). 5 envois par heure.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: establishment, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating, comment]
+              properties:
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                rating_quality: { type: [integer, 'null'], minimum: 1, maximum: 5 }
+                rating_price: { type: [integer, 'null'], minimum: 1, maximum: 5 }
+                rating_welcome: { type: [integer, 'null'], minimum: 1, maximum: 5 }
+                rating_clean: { type: [integer, 'null'], minimum: 1, maximum: 5 }
+                title: { type: [string, 'null'], maxLength: 200 }
+                comment: { type: string, minLength: 20, maxLength: 2000 }
+                visit_date: { type: [string, 'null'], format: date, description: "Au plus tard aujourd'hui." }
+      responses:
+        '201':
+          description: Avis enregistré, en attente de modération.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, message]
+                properties:
+                  data: { $ref: '#/components/schemas/OwnReview' }
+                  message: { type: string }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Avis déjà laissé pour cet établissement.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: Champs invalides, ou établissement qui ne reçoit pas encore d'avis (message seul).
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /sectors/{slug}/establishments/{establishment}/reviews/mine:
+    get:
+      tags: [Annuaire]
+      operationId: getMyEstablishmentReview
+      summary: Mon avis sur un établissement
+      description: Avis du membre connecté et son état de modération ; null s'il n'en a pas laissé.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: establishment, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Avis ou null.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    oneOf:
+                      - type: 'null'
+                      - $ref: '#/components/schemas/OwnReview'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Établissement qui ne reçoit pas encore d'avis.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /sectors/{slug}/establishments/{establishment}/offers:
     get:
       tags: [Annuaire]
@@ -2030,8 +2120,11 @@ components:
       unevaluatedProperties: false
 
     Review:
+      allOf: [{ $ref: '#/components/schemas/ReviewFields' }]
+      unevaluatedProperties: false
+
+    ReviewFields:
       type: object
-      additionalProperties: false
       required: [id, author, rating, title, comment, verified, visited_at, created_at, reply]
       properties:
         id: { type: integer }
@@ -2084,6 +2177,16 @@ components:
                     tags: { type: array, items: { type: string }, description: Équipements d'une chambre. }
                     featured: { type: boolean }
                     web_url: { type: string, format: uri, description: "Page de l'article sur le site (réservation)." }
+
+    OwnReview:
+      description: Avis du membre (forme publique) et son état de modération.
+      allOf:
+        - $ref: '#/components/schemas/ReviewFields'
+        - type: object
+          required: [status]
+          properties:
+            status: { type: string, enum: [pending, approved, rejected, flagged] }
+      unevaluatedProperties: false
 
     EstablishmentCard:
       type: object

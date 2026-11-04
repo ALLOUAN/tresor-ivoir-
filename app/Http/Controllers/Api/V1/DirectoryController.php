@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\AccommodationController;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\ReviewController;
 use App\Http\Resources\Api\V1\EstablishmentDetailResource;
 use App\Http\Resources\Api\V1\EstablishmentResource;
 use App\Http\Resources\Api\V1\ReviewResource;
 use App\Models\ArtistProfile;
 use App\Models\Artwork;
+use App\Models\Provider;
 use App\Models\ProviderCategory;
 use App\Models\Review;
 use App\Models\TouristCity;
@@ -155,6 +157,49 @@ class DirectoryController extends Controller
     public function offers(string $slug, string $establishment): JsonResponse
     {
         return response()->json(['data' => EstablishmentCatalog::for($this->findEstablishment($slug, $establishment), $slug)]);
+    }
+
+    /**
+     * POST /api/v1/sectors/{slug}/establishments/{establishment}/reviews — avis du membre connecté, publié après
+     * modération ; mêmes règles et même traitement que le formulaire du site (un avis par établissement, « vérifié »
+     * après un séjour ou une réservation chez ce prestataire).
+     */
+    public function storeReview(Request $request, string $slug, string $establishment): JsonResponse
+    {
+        $provider = $this->reviewedProvider($slug, $establishment);
+        $data = $request->validate(ReviewController::rules());
+        $user = $request->user();
+        abort_if((bool) ReviewController::existing($user, $provider), 409, __('Vous avez déjà laissé un avis pour cet établissement.'));
+
+        $review = ReviewController::submit($provider, $data, $user, $request->ip());
+
+        return response()->json([
+            'data' => self::ownReview($review->load('user:id,first_name'), $request),
+            'message' => __('Votre avis a été soumis et sera publié après modération. Merci !'),
+        ], 201);
+    }
+
+    /** GET /api/v1/sectors/{slug}/establishments/{establishment}/reviews/mine — avis du membre connecté (ou null). */
+    public function myReview(Request $request, string $slug, string $establishment): JsonResponse
+    {
+        $review = ReviewController::existing($request->user(), $this->reviewedProvider($slug, $establishment));
+
+        return response()->json(['data' => $review ? self::ownReview($review->load(['user:id,first_name', 'reply']), $request) : null]);
+    }
+
+    /** Prestataire qui reçoit les avis de cet établissement ; aucun : 422 expliqué. */
+    private function reviewedProvider(string $slug, string $establishment): Provider
+    {
+        $provider = $this->findEstablishment($slug, $establishment)->provider;
+        abort_unless($provider, 422, __('Cet établissement ne reçoit pas encore d\'avis.'));
+
+        return $provider;
+    }
+
+    /** Avis du membre : forme publique, plus son état de modération (pending, approved, rejected). */
+    private static function ownReview(Review $review, Request $request): array
+    {
+        return (new ReviewResource($review))->resolve($request) + ['status' => $review->status];
     }
 
     /** Établissement actif d'un secteur actif, par son slug (artiste : slug de sa page), ou 404. */
