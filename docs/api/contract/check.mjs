@@ -207,6 +207,14 @@ if (hotelFilters?.cities?.[0]) {
     expect: 200,
   });
 }
+for (const s of sectors.filter((x) => x.count > 0)) {
+  const first = (await call(`GET /sectors/${s.slug}/establishments (1er, pour la fiche)`, 'GET', '/sectors/{slug}/establishments', { url: `/sectors/${s.slug}/establishments?per_page=1`, expect: 200 })).json?.data?.[0];
+  if (!first) continue;
+  await call(`GET /sectors/${s.slug}/establishments/{establishment}`, 'GET', '/sectors/{slug}/establishments/{establishment}', { url: `/sectors/${s.slug}/establishments/${first.slug}`, expect: 200 });
+  await call(`GET /sectors/${s.slug}/establishments/{establishment}/reviews`, 'GET', '/sectors/{slug}/establishments/{establishment}/reviews', { url: `/sectors/${s.slug}/establishments/${first.slug}/reviews`, expect: 200 });
+}
+await call('GET /sectors/hotels/establishments/inconnu → 404', 'GET', '/sectors/{slug}/establishments/{establishment}', { url: '/sectors/hotels/establishments/inconnu', expect: 404 });
+await call('GET /sectors/hotels/establishments/inconnu/reviews → 404', 'GET', '/sectors/{slug}/establishments/{establishment}/reviews', { url: '/sectors/hotels/establishments/inconnu/reviews', expect: 404 });
 await call('GET /sectors/hotels/filters?rating=2 → 422', 'GET', '/sectors/{slug}/filters', { url: '/sectors/hotels/filters?rating=2', expect: 422 });
 await call('GET /sectors/restaurants/establishments?price=low → 422', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/restaurants/establishments?price=low', expect: 422 });
 await call('GET /sectors/inconnu/filters → 404', 'GET', '/sectors/{slug}/filters', { url: '/sectors/inconnu/filters', expect: 404 });

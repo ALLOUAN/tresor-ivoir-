@@ -1074,6 +1074,67 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /sectors/{slug}/establishments/{establishment}:
+    get:
+      tags: [Annuaire]
+      operationId: getEstablishment
+      summary: Fiche d'un établissement
+      description: |
+        Photos, présentation, équipements, adresse, note détaillée et 5 derniers avis (comme la fiche du site).
+        Secteur « art-creations » : {establishment} est le slug de la page artiste. Compte une consultation.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: establishment, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Fiche.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/EstablishmentDetail' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /sectors/{slug}/establishments/{establishment}/reviews:
+    get:
+      tags: [Annuaire]
+      operationId: listEstablishmentReviews
+      summary: Avis d'un établissement
+      description: Avis approuvés du prestataire, du plus récent au plus ancien (10 par page par défaut).
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: establishment, in: path, required: true, schema: { type: string } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: Page d'avis.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Review'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /assistant/messages:
     post:
       tags: [Assistant]
@@ -1897,8 +1958,70 @@ components:
             days: { type: array, items: { type: string }, description: Un texte par jour, dans l'ordre de plan.days. }
 
     Establishment:
+      description: Établissement d'une liste (données de la carte).
+      allOf: [{ $ref: '#/components/schemas/EstablishmentCard' }]
+      unevaluatedProperties: false
+
+    EstablishmentDetail:
+      description: Fiche d'un établissement — données de la carte, puis celles de la fiche du site.
+      allOf:
+        - $ref: '#/components/schemas/EstablishmentCard'
+        - type: object
+          required: [photos, summary, description, facilities, address, latitude, longitude, rating_details, latest_reviews]
+          properties:
+            photos: { type: array, items: { type: string, format: uri }, description: "Galerie dans l'ordre, puis couverture (artiste : portrait, atelier, œuvres)." }
+            summary: { type: [string, 'null'], description: Accroche, texte brut. }
+            description: { type: [string, 'null'], description: "Présentation complète, texte brut (paragraphes séparés par une ligne vide)." }
+            facilities:
+              type: array
+              description: Tous les équipements et services.
+              items:
+                type: object
+                additionalProperties: false
+                required: [label, icon]
+                properties:
+                  label: { type: string }
+                  icon: { type: [string, 'null'], description: "Nom d'icône Font Awesome sans préfixe (wifi, swimming-pool…), l'application choisit le pictogramme." }
+            address: { type: [string, 'null'] }
+            latitude: { type: [number, 'null'] }
+            longitude: { type: [number, 'null'] }
+            rating_details:
+              type: [object, 'null']
+              additionalProperties: false
+              required: [quality, price, welcome, clean]
+              description: Moyennes des notes détaillées des avis ; null si aucun avis ne les donne.
+              properties:
+                quality: { type: [number, 'null'] }
+                price: { type: [number, 'null'] }
+                welcome: { type: [number, 'null'] }
+                clean: { type: [number, 'null'] }
+            latest_reviews: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/Review' } }
+      unevaluatedProperties: false
+
+    Review:
       type: object
       additionalProperties: false
+      required: [id, author, rating, title, comment, verified, visited_at, created_at, reply]
+      properties:
+        id: { type: integer }
+        author: { type: [string, 'null'], description: "Prénom seulement ; null : « Visiteur »." }
+        rating: { type: [integer, 'null'], minimum: 1, maximum: 5 }
+        title: { type: [string, 'null'] }
+        comment: { type: string }
+        verified: { type: boolean, description: Séjour ou réservation vérifiés. }
+        visited_at: { type: [string, 'null'], format: date }
+        created_at: { type: [string, 'null'], format: date-time }
+        reply:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [text, created_at]
+          description: Réponse visible du prestataire.
+          properties:
+            text: { type: string }
+            created_at: { type: [string, 'null'], format: date-time }
+
+    EstablishmentCard:
+      type: object
       required: [id, slug, sector, name, badge, description, city, location, image, photo_count, stars, price_from, currency, rating, reviews,
         verified, free_cancellation, amenities, provider_id, web_url, path, map_url]
       properties:

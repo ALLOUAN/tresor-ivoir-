@@ -4,13 +4,17 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\AccommodationController;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\EstablishmentDetailResource;
 use App\Http\Resources\Api\V1\EstablishmentResource;
+use App\Http\Resources\Api\V1\ReviewResource;
 use App\Models\ArtistProfile;
 use App\Models\Artwork;
 use App\Models\ProviderCategory;
+use App\Models\Review;
 use App\Models\TouristCity;
 use App\Support\HomeSectorShowcase;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -112,6 +116,43 @@ class DirectoryController extends Controller
             'ratings' => array_map(fn (float $r) => ['min' => $r, 'count' => $base('rating')->whereHas('provider', fn ($q) => $q->where('rating_avg', '>=', $r))->count()], self::RATINGS),
             'verified' => $base('verified')->whereHas('provider', fn ($q) => $q->where('is_verified', true))->count(),
         ]]);
+    }
+
+    /**
+     * GET /api/v1/sectors/{slug}/establishments/{establishment} — fiche : photos, présentation, équipements, adresse,
+     * note détaillée, derniers avis. Consultation comptée comme sur le site (compteur de vues de la fiche).
+     */
+    public function show(string $slug, string $establishment): EstablishmentDetailResource
+    {
+        $e = $this->findEstablishment($slug, $establishment);
+        if (method_exists($e, 'incrementViews')) {
+            $e->incrementViews();
+        }
+
+        return new EstablishmentDetailResource($e);
+    }
+
+    /** GET /api/v1/sectors/{slug}/establishments/{establishment}/reviews?page= — avis approuvés, du plus récent au plus ancien. */
+    public function reviews(Request $request, string $slug, string $establishment): AnonymousResourceCollection
+    {
+        $data = $request->validate([
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $provider = $this->findEstablishment($slug, $establishment)->provider;
+        $query = $provider
+            ? $provider->approvedReviews()->with(['user:id,first_name', 'reply'])->latest()->latest('id')
+            : Review::query()->whereRaw('0 = 1');
+
+        return ReviewResource::collection($query->paginate($data['per_page'] ?? 10)->withQueryString());
+    }
+
+    /** Établissement actif d'un secteur actif, par son slug (artiste : slug de sa page), ou 404. */
+    private function findEstablishment(string $slug, string $establishment): Model
+    {
+        $column = $slug === self::ART ? 'artist_profiles.slug' : 'slug';
+
+        return $this->sectorListing($slug)->where($column, $establishment)->firstOrFail();
     }
 
     /** Filtres de la requête (mêmes règles pour la liste et pour les choix), plus les règles [$extra]. */

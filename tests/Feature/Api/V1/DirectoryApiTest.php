@@ -3,12 +3,15 @@
 namespace Tests\Feature\Api\V1;
 
 use App\Models\Accommodation;
+use App\Models\AccommodationMedia;
 use App\Models\ArtistProfile;
 use App\Models\Artwork;
 use App\Models\ArtworkCategory;
 use App\Models\Provider;
 use App\Models\ProviderCategory;
 use App\Models\Restaurant;
+use App\Models\Review;
+use App\Models\ReviewReply;
 use App\Models\TouristCity;
 use App\Models\TransportCompany;
 use App\Models\User;
@@ -242,6 +245,109 @@ class DirectoryApiTest extends TestCase
         $this->assertSame(['Abidjan', 'Grand-Bassam'], array_column($cities, 'name'));
         $bassam = collect($cities)->firstWhere('name', 'Grand-Bassam')['id'];
         $this->assertSame(['Galerie Aya'], array_column($this->getJson('/api/v1/sectors/art-creations/establishments?city='.$bassam)->json('data'), 'name'));
+    }
+
+    /** Avis approuvé (sauf $status), créé à $daysAgo jours. */
+    private function review(Provider $p, int $rating, int $daysAgo, array $over = []): Review
+    {
+        $r = Review::create($over + ['provider_id' => $p->id, 'rating' => $rating, 'comment' => "Avis $daysAgo", 'status' => 'approved', 'author_name' => 'Awa Koné']);
+        $r->forceFill(['created_at' => now()->subDays($daysAgo)])->save();
+
+        return $r;
+    }
+
+    public function test_establishment_page_has_photos_description_facilities_rating_and_latest_reviews(): void
+    {
+        $p = $this->provider(4.6, true);
+        $stay = $this->stay('Hôtel Ivoire', [
+            'provider_id' => $p->id, 'cover_image' => '/storage/cover.jpg',
+            'short_description' => 'Palace sur la lagune.', 'description' => "<p>Grand hôtel.</p>\n\n\n\nVue sur la lagune &amp; le Plateau.",
+            'adresse' => 'Boulevard Hassan II, Cocody', 'quartier' => 'Cocody', 'latitude' => 5.36, 'longitude' => -4.0,
+            'amenities' => [['icon' => 'fas fa-wifi', 'label' => 'Wi-Fi gratuit'], ['icon' => 'fa-solid fa-person-swimming', 'label' => 'Piscine'], ['label' => ''], ['label' => 'Navette']],
+        ]);
+        $stay->forceFill(['description_en' => 'Grand hotel on the lagoon.'])->save();
+        AccommodationMedia::create(['accommodation_id' => $stay->id, 'type' => 'photo', 'url' => '/storage/b.jpg', 'sort_order' => 2]);
+        AccommodationMedia::create(['accommodation_id' => $stay->id, 'type' => 'photo', 'url' => 'https://cdn.test/a.jpg', 'sort_order' => 1]);
+        AccommodationMedia::create(['accommodation_id' => $stay->id, 'type' => 'video', 'url' => '/storage/v.mp4', 'sort_order' => 0]);
+
+        $user = User::factory()->create(['first_name' => 'Koffi']);
+        for ($d = 1; $d <= 6; $d++) {
+            $this->review($p, $d % 5 + 1, $d * 10, ['rating_quality' => 4, 'rating_clean' => $d === 1 ? 5 : 3]);
+        }
+        $newest = $this->review($p, 5, 0, ['user_id' => $user->id, 'author_name' => 'Koffi Yao Kouassi', 'title' => 'Parfait', 'is_verified' => true]);
+        ReviewReply::create(['review_id' => $newest->id, 'provider_id' => $p->id, 'reply_text' => 'Merci !', 'is_visible' => true, 'replied_by' => $p->user_id]);
+        $hidden = $this->review($p, 4, 1);
+        ReviewReply::create(['review_id' => $hidden->id, 'provider_id' => $p->id, 'reply_text' => 'Masquée', 'is_visible' => false, 'replied_by' => $p->user_id]);
+        $this->review($p, 1, 0, ['status' => 'pending', 'comment' => 'En attente']);
+
+        $d = $this->getJson('/api/v1/sectors/hotels/establishments/hotel-ivoire', self::FR)->assertOk()->json('data');
+        $this->assertSame(['https://cdn.test/a.jpg', url('/storage/b.jpg'), url('/storage/cover.jpg')], $d['photos'], 'galerie dans l\'ordre, couverture, sans vidéo');
+        $this->assertSame('Palace sur la lagune.', $d['summary']);
+        $this->assertSame("Grand hôtel.\n\nVue sur la lagune & le Plateau.", $d['description'], 'texte simple');
+        $this->assertSame([['label' => 'Wi-Fi gratuit', 'icon' => 'wifi'], ['label' => 'Piscine', 'icon' => 'person-swimming'], ['label' => 'Navette', 'icon' => null]], $d['facilities']);
+        $this->assertSame('Boulevard Hassan II, Cocody', $d['address'], 'quartier déjà dans l\'adresse');
+        $this->assertEquals([5.36, -4.0], [$d['latitude'], $d['longitude']]);
+        $this->assertSame([4.6, 'hotels', true, 60000], [$d['rating'], $d['sector'], $d['verified'], $d['price_from']], 'données de la carte aussi');
+        $this->assertEquals(['quality' => 4.0, 'price' => null, 'welcome' => null, 'clean' => 3.3], $d['rating_details']);
+
+        $this->assertCount(5, $d['latest_reviews'], 'les 5 plus récents, comme le site');
+        $this->assertSame([$newest->id, $hidden->id], array_column(array_slice($d['latest_reviews'], 0, 2), 'id'));
+        $first = $d['latest_reviews'][0];
+        $this->assertSame(['Koffi', 5, 'Parfait', true, 'Merci !'], [$first['author'], $first['rating'], $first['title'], $first['verified'], $first['reply']['text']], 'prénom seulement');
+        $this->assertSame('Awa', $d['latest_reviews'][1]['author']);
+        $this->assertNull($d['latest_reviews'][1]['reply'], 'réponse masquée par le prestataire');
+        $this->assertNotContains('En attente', array_column($d['latest_reviews'], 'comment'));
+        $this->assertSame(1, $stay->fresh()->views_count, 'consultation comptée comme sur le site');
+
+        $this->assertSame('Grand hotel on the lagoon.', $this->getJson('/api/v1/sectors/hotels/establishments/hotel-ivoire', ['Accept-Language' => 'en'])->json('data.description'));
+    }
+
+    public function test_establishment_page_without_provider_or_content_and_not_found_cases(): void
+    {
+        $this->stay('Hôtel simple');
+        $this->stay('Hôtel fermé', ['is_active' => false]);
+        $d = $this->getJson('/api/v1/sectors/hotels/establishments/hotel-simple')->assertOk()->json('data');
+        $this->assertSame([[], null, null, [], null, null, []], [$d['photos'], $d['summary'], $d['description'], $d['facilities'], $d['address'], $d['rating_details'], $d['latest_reviews']]);
+        $this->assertSame(0, $this->getJson('/api/v1/sectors/hotels/establishments/hotel-simple/reviews')->assertOk()->json('meta.total'));
+
+        $this->getJson('/api/v1/sectors/hotels/establishments/hotel-ferme')->assertNotFound();
+        $this->getJson('/api/v1/sectors/restaurants/establishments/hotel-simple')->assertNotFound()->assertJsonPath('message', fn ($m) => is_string($m));
+        $this->getJson('/api/v1/sectors/inconnu/establishments/hotel-simple')->assertNotFound();
+        $this->getJson('/api/v1/sectors/hotels/establishments/inconnu/reviews')->assertNotFound();
+    }
+
+    public function test_all_reviews_are_paginated_newest_first(): void
+    {
+        $p = $this->provider(4.0, false);
+        $this->stay('Hôtel Avis', ['provider_id' => $p->id]);
+        for ($d = 1; $d <= 12; $d++) {
+            $this->review($p, 4, $d);
+        }
+        $this->review($p, 1, 0, ['status' => 'rejected']);
+        $res = $this->getJson('/api/v1/sectors/hotels/establishments/hotel-avis/reviews?per_page=5&page=3')->assertOk()
+            ->assertJsonStructure(['data' => [['id', 'author', 'rating', 'title', 'comment', 'verified', 'visited_at', 'created_at', 'reply']], 'meta' => ['total', 'last_page']]);
+        $this->assertSame([12, 3], [$res->json('meta.total'), $res->json('meta.last_page')]);
+        $this->assertSame(['Avis 11', 'Avis 12'], array_column($res->json('data'), 'comment'));
+        $this->assertSame(10, count($this->getJson('/api/v1/sectors/hotels/establishments/hotel-avis/reviews')->json('data')), '10 par page par défaut');
+        $this->getJson('/api/v1/sectors/hotels/establishments/hotel-avis/reviews?per_page=99')->assertUnprocessable();
+    }
+
+    public function test_artist_page_uses_the_profile_and_works(): void
+    {
+        $cat = ProviderCategory::where('slug', 'art-creations')->first();
+        $ac = ArtworkCategory::create(['slug' => 'peinture', 'name_fr' => 'Peinture', 'name_en' => 'Painting', 'is_active' => true]);
+        $p = Provider::create(['user_id' => User::factory()->provider()->create()->id, 'category_id' => $cat->id, 'name' => 'Galerie Aya', 'slug' => 'galerie-aya', 'status' => 'active']);
+        $profile = ArtistProfile::forProvider($p);
+        $profile->update(['tagline' => 'Peintre de la lagune', 'bio' => 'Née à Bassam.', 'statement' => 'La couleur avant tout.', 'photo' => '/storage/aya.jpg', 'studio_photo' => '/storage/atelier.jpg']);
+        Artwork::create(['provider_id' => $p->id, 'category_id' => $ac->id, 'title' => 'Lagune', 'slug' => 'lagune', 'price_xof' => 100000, 'stock_quantity' => 1, 'images' => ['/storage/lagune.jpg'], 'status' => Artwork::STATUS_PUBLISHED]);
+        Artwork::create(['provider_id' => $p->id, 'category_id' => $ac->id, 'title' => 'Brouillon', 'slug' => 'brouillon', 'price_xof' => 100000, 'stock_quantity' => 1, 'images' => ['/storage/brouillon.jpg'], 'status' => Artwork::STATUS_DRAFT]);
+        $this->review($p, 5, 2);
+
+        $d = $this->getJson('/api/v1/sectors/art-creations/establishments/'.$profile->slug)->assertOk()->json('data');
+        $this->assertSame([url('/storage/aya.jpg'), url('/storage/atelier.jpg'), url('/storage/lagune.jpg')], $d['photos'], 'œuvres visibles seulement');
+        $this->assertSame(['Peintre de la lagune', "Née à Bassam.\n\nLa couleur avant tout."], [$d['summary'], $d['description']]);
+        $this->assertCount(1, $d['latest_reviews']);
+        $this->assertStringStartsWith('/artistes/', $d['path']);
     }
 
     public function test_site_pages_using_the_shared_listing_still_render(): void
