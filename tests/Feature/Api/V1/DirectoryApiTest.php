@@ -4,6 +4,12 @@ namespace Tests\Feature\Api\V1;
 
 use App\Models\Accommodation;
 use App\Models\AccommodationMedia;
+use App\Models\Activity;
+use App\Models\MenuCategory;
+use App\Models\MenuItem;
+use App\Models\TourCategory;
+use App\Models\TourPackage;
+use App\Models\TransportOffer;
 use App\Models\ArtistProfile;
 use App\Models\Artwork;
 use App\Models\ArtworkCategory;
@@ -348,6 +354,107 @@ class DirectoryApiTest extends TestCase
         $this->assertSame(['Peintre de la lagune', "Née à Bassam.\n\nLa couleur avant tout."], [$d['summary'], $d['description']]);
         $this->assertCount(1, $d['latest_reviews']);
         $this->assertStringStartsWith('/artistes/', $d['path']);
+    }
+
+    private function offers(string $sector, string $slug, string $lang = 'fr'): array
+    {
+        return $this->getJson("/api/v1/sectors/$sector/establishments/$slug/offers", ['Accept-Language' => $lang])->assertOk()
+            ->assertJsonStructure(['data' => ['kind', 'total', 'web_url', 'groups']])->json('data');
+    }
+
+    /** Prestataire actif du secteur $sector. */
+    private function sectorProvider(string $sector): Provider
+    {
+        return Provider::create([
+            'user_id' => User::factory()->provider()->create()->id, 'category_id' => ProviderCategory::where('slug', $sector)->value('id'),
+            'name' => 'P'.uniqid(), 'slug' => 'p-'.uniqid(), 'status' => 'active',
+        ]);
+    }
+
+    public function test_rooms_tab_lists_room_types_with_capacity_size_amenities_and_booking_link(): void
+    {
+        $this->stay('Hôtel Lagune', ['room_types' => [
+            ['name' => 'Chambre Supérieure', 'max_adults' => 2, 'max_children' => 1, 'area_m2' => 32, 'price_xof' => 120000, 'amenities' => ['Climatisation', ''], 'photos' => ['/storage/r1.jpg'], 'description' => '<p>Vue jardin.</p>'],
+            ['name' => 'Suite', 'max_adults' => 1, 'price_xof' => 0],
+            ['max_adults' => 2],
+        ]]);
+        $d = $this->offers('hotels', 'hotel-lagune');
+        $this->assertSame(['rooms', 2], [$d['kind'], $d['total']], 'chambre sans nom écartée');
+        $this->assertStringEndsWith('/residences-hotels/hotel-lagune/chambres', $d['web_url']);
+        [$room, $suite] = $d['groups'][0]['items'];
+        $this->assertSame(['Chambre Supérieure', 'Vue jardin.', 120000, 'night', url('/storage/r1.jpg')], [$room['name'], $room['description'], $room['price'], $room['price_unit'], $room['image']]);
+        $this->assertSame(['2 adultes · 1 enfant', '32 m²'], $room['facts']);
+        $this->assertSame(['Climatisation'], $room['tags']);
+        $this->assertStringContainsString('/residences-hotels/hotel-lagune?room=Chambre%20Sup%C3%A9rieure#booking-module', $room['web_url'], 'même lien que « Réserver » sur le site');
+        $this->assertSame([null, null, ['1 adulte']], [$suite['price'], $suite['price_unit'], $suite['facts']], 'prix nul : pas de prix affiché');
+        $this->assertSame(['2 adults · 1 child', '32 m²'], $this->offers('hotels', 'hotel-lagune', 'en')['groups'][0]['items'][0]['facts']);
+    }
+
+    public function test_menu_activities_tours_and_transport_offers_grouped_by_category(): void
+    {
+        $resto = $this->sectorProvider('restaurants');
+        Restaurant::create(['city_id' => $this->city->id, 'provider_id' => $resto->id, 'name' => 'Maquis', 'slug' => 'maquis', 'is_active' => true]);
+        $mains = MenuCategory::create(['slug' => 'plats-'.uniqid(), 'name_fr' => 'Plats', 'name_en' => 'Mains', 'sort_order' => 2, 'is_active' => true]);
+        $starters = MenuCategory::create(['slug' => 'entrees-'.uniqid(), 'name_fr' => 'Entrées', 'name_en' => 'Starters', 'sort_order' => 1, 'is_active' => true]);
+        MenuItem::create(['provider_id' => $resto->id, 'category_id' => $mains->id, 'name' => 'Garba', 'price_xof' => 1500, 'is_available' => true, 'images' => ['/storage/garba.jpg']]);
+        MenuItem::create(['provider_id' => $resto->id, 'category_id' => $starters->id, 'name' => 'Alloco', 'price_xof' => 1000, 'is_available' => true, 'is_featured' => true]);
+        MenuItem::create(['provider_id' => $resto->id, 'category_id' => $mains->id, 'name' => 'Épuisé', 'price_xof' => 1000, 'is_available' => false]);
+        $menu = $this->offers('restaurants', 'maquis');
+        $this->assertSame(['menu', 2], [$menu['kind'], $menu['total']], 'plats indisponibles absents');
+        $this->assertSame(['Entrées', 'Plats'], array_column($menu['groups'], 'name'), 'ordre des catégories du site');
+        $this->assertSame(['Alloco', 1000, 'item', true], [$menu['groups'][0]['items'][0]['name'], $menu['groups'][0]['items'][0]['price'], $menu['groups'][0]['items'][0]['price_unit'], $menu['groups'][0]['items'][0]['featured']]);
+        $this->assertSame(url('/storage/garba.jpg'), $menu['groups'][1]['items'][0]['image']);
+        $this->assertSame(['Starters', 'Mains'], array_column($this->offers('restaurants', 'maquis', 'en')['groups'], 'name'), 'catégories traduites');
+
+        $leisure = $this->sectorProvider('loisirs-culture');
+        \App\Models\LeisureVenue::create(['city_id' => $this->city->id, 'provider_id' => $leisure->id, 'name' => 'Parc Aqua', 'slug' => 'parc-aqua', 'is_active' => true]);
+        $cat = \App\Models\ActivityCategory::create(['slug' => 'eau-'.uniqid(), 'name_fr' => 'Sports nautiques', 'name_en' => 'Water sports', 'is_active' => true]);
+        Activity::create(['provider_id' => $leisure->id, 'category_id' => $cat->id, 'name' => 'Kayak', 'slug' => 'kayak', 'price_xof' => 5000, 'duration_minutes' => 90, 'max_participants' => 8, 'min_age' => 10, 'is_available' => true]);
+        $visits = \App\Models\ActivityCategory::create(['slug' => 'visites-'.uniqid(), 'name_fr' => 'Visites', 'name_en' => 'Tours', 'is_active' => true]);
+        Activity::create(['provider_id' => $leisure->id, 'category_id' => $visits->id, 'sort_order' => 2, 'name' => 'Visite libre', 'slug' => 'visite-libre', 'price_xof' => 2000, 'duration_minutes' => 120, 'is_available' => true]);
+        $acts = $this->offers('loisirs-culture', 'parc-aqua');
+        $this->assertSame(['activities', ['Sports nautiques', 'Visites']], [$acts['kind'], array_column($acts['groups'], 'name')], 'une catégorie par groupe, dans l\'ordre des activités');
+        $this->assertSame(['1 h 30', 'Jusqu\'à 8 personnes', 'Dès 10 ans'], $acts['groups'][0]['items'][0]['facts']);
+        $this->assertSame(['person', url('/activites/kayak')], [$acts['groups'][0]['items'][0]['price_unit'], $acts['groups'][0]['items'][0]['web_url']]);
+        $this->assertSame(['2 h'], $acts['groups'][1]['items'][0]['facts']);
+
+        $agency = $this->sectorProvider('agences-voyages');
+        \App\Models\TravelAgency::create(['city_id' => $this->city->id, 'provider_id' => $agency->id, 'name' => 'Ivoire Tours', 'slug' => 'ivoire-tours', 'is_active' => true]);
+        $tc = TourCategory::create(['slug' => 'balneaire-'.uniqid(), 'name_fr' => 'Balnéaire', 'name_en' => 'Seaside']);
+        TourPackage::create(['provider_id' => $agency->id, 'category_id' => $tc->id, 'name' => 'Circuit Assinie', 'slug' => 'circuit-assinie', 'summary' => 'Plages et lagune.', 'price_xof' => 45000, 'duration_days' => 3, 'max_participants' => 10, 'is_available' => true]);
+        $tours = $this->offers('agences-voyages', 'ivoire-tours');
+        $tour = $tours['groups'][0]['items'][0];
+        $this->assertSame(['tours', 'Plages et lagune.', ['3 jours', 'Jusqu\'à 10 personnes']], [$tours['kind'], $tour['description'], $tour['facts']]);
+        $this->assertSame(url('/agences-voyages/ivoire-tours/circuits/circuit-assinie'), $tour['web_url']);
+
+        $transport = $this->sectorProvider('transports');
+        TransportCompany::create(['city_id' => $this->city->id, 'provider_id' => $transport->id, 'name' => 'Navette Express', 'slug' => 'navette-express', 'is_active' => true]);
+        $shuttles = \App\Models\TransportCategory::create(['slug' => 'navettes-'.uniqid(), 'name_fr' => 'Navettes', 'name_en' => 'Shuttles', 'is_active' => true]);
+        TransportOffer::create(['provider_id' => $transport->id, 'category_id' => $shuttles->id, 'name' => 'Abidjan – Yamoussoukro', 'slug' => 'abj-yakro', 'price_xof' => 0, 'minimum_xof' => 8000, 'route_from' => 'Abidjan', 'route_to' => 'Yamoussoukro', 'trip_minutes' => 180, 'max_passengers' => 14, 'is_available' => true]);
+        $offer = $this->offers('transports', 'navette-express')['groups'][0]['items'][0];
+        $this->assertSame([8000, 'trip', ['Abidjan → Yamoussoukro', '3 h', 'Jusqu\'à 14 passagers']], [$offer['price'], $offer['price_unit'], $offer['facts']], 'prix minimum à défaut de prix fixe');
+    }
+
+    public function test_offers_tab_for_artist_without_provider_and_not_found(): void
+    {
+        $cat = ProviderCategory::where('slug', 'art-creations')->first();
+        $ac = ArtworkCategory::create(['slug' => 'peinture', 'name_fr' => 'Peinture', 'name_en' => 'Painting', 'is_active' => true]);
+        $p = Provider::create(['user_id' => User::factory()->provider()->create()->id, 'category_id' => $cat->id, 'name' => 'Galerie Aya', 'slug' => 'galerie-aya', 'status' => 'active']);
+        $profile = ArtistProfile::forProvider($p);
+        Artwork::create(['provider_id' => $p->id, 'category_id' => $ac->id, 'title' => 'Lagune', 'slug' => 'lagune', 'medium' => 'Acrylique', 'dimensions' => '60 × 80 cm', 'year_created' => 2025, 'price_xof' => 250000, 'stock_quantity' => 1, 'images' => ['/storage/lagune.jpg'], 'status' => Artwork::STATUS_PUBLISHED]);
+        Artwork::create(['provider_id' => $p->id, 'category_id' => $ac->id, 'title' => 'Vendue', 'slug' => 'vendue', 'price_xof' => 90000, 'stock_quantity' => 0, 'images' => [], 'status' => Artwork::STATUS_SOLD]);
+        Artwork::create(['provider_id' => $p->id, 'category_id' => $ac->id, 'title' => 'Brouillon', 'slug' => 'brouillon', 'price_xof' => 1, 'stock_quantity' => 1, 'images' => [], 'status' => Artwork::STATUS_DRAFT]);
+        $works = $this->offers('art-creations', $profile->slug);
+        $this->assertSame(['works', 2], [$works['kind'], $works['total']]);
+        [$on, $sold] = $works['groups'][0]['items'];
+        $this->assertSame(['Lagune', 250000, ['Acrylique', '60 × 80 cm', '2025'], url('/art-creations/lagune')], [$on['name'], $on['price'], $on['facts'], $on['web_url']]);
+        $this->assertSame([null, ['Vendue']], [$sold['price'], $sold['facts']], 'œuvre vendue : sans prix, marquée');
+
+        $this->stay('Hôtel sans chambre', ['room_types' => []]);
+        $this->assertSame([0, []], array_values(array_intersect_key($this->offers('hotels', 'hotel-sans-chambre'), ['total' => 1, 'groups' => 1])));
+        Restaurant::create(['city_id' => $this->city->id, 'name' => 'Sans prestataire', 'slug' => 'sans-prestataire', 'is_active' => true]);
+        $this->assertSame(0, $this->offers('restaurants', 'sans-prestataire')['total']);
+        $this->getJson('/api/v1/sectors/hotels/establishments/inconnu/offers')->assertNotFound();
     }
 
     public function test_site_pages_using_the_shared_listing_still_render(): void

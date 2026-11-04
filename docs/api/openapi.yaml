@@ -1135,6 +1135,34 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /sectors/{slug}/establishments/{establishment}/offers:
+    get:
+      tags: [Annuaire]
+      operationId: getEstablishmentOffers
+      summary: Ce que propose un établissement
+      description: |
+        Selon le secteur : chambres (hébergement), carte (restaurant), activités (sites, loisirs), circuits (agence),
+        offres (transport), œuvres (artiste) ; regroupés par catégorie dans l'ordre des pages dédiées du site.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: establishment, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Catalogue.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/EstablishmentOffers' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /assistant/messages:
     post:
       tags: [Assistant]
@@ -2019,6 +2047,40 @@ components:
           properties:
             text: { type: string }
             created_at: { type: [string, 'null'], format: date-time }
+
+    EstablishmentOffers:
+      type: object
+      additionalProperties: false
+      required: [kind, total, web_url, groups]
+      properties:
+        kind: { type: string, enum: [rooms, menu, activities, tours, offers, works] }
+        total: { type: integer, description: Nombre d'articles. }
+        web_url: { type: string, format: uri, description: "Page dédiée du site (/chambres, /carte, /activites…)." }
+        groups:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, items]
+            properties:
+              name: { type: [string, 'null'], description: Catégorie traduite ; null sans regroupement (chambres, œuvres). }
+              items:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [id, name, description, price, price_unit, image, facts, tags, featured, web_url]
+                  properties:
+                    id: { type: string, description: "Identifiant stable (room-0, dish-12…)." }
+                    name: { type: string }
+                    description: { type: [string, 'null'], description: Texte brut. }
+                    price: { type: [integer, 'null'], description: Prix en FCFA ; null s'il n'est pas affiché. }
+                    price_unit: { type: [string, 'null'], enum: [night, person, trip, item, null] }
+                    image: { type: [string, 'null'], format: uri }
+                    facts: { type: array, items: { type: string }, description: "Faits courts traduits : capacité, surface, durée, trajet…" }
+                    tags: { type: array, items: { type: string }, description: Équipements d'une chambre. }
+                    featured: { type: boolean }
+                    web_url: { type: string, format: uri, description: "Page de l'article sur le site (réservation)." }
 
     EstablishmentCard:
       type: object

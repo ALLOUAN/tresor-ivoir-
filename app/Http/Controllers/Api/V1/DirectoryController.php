@@ -12,6 +12,7 @@ use App\Models\Artwork;
 use App\Models\ProviderCategory;
 use App\Models\Review;
 use App\Models\TouristCity;
+use App\Support\EstablishmentCatalog;
 use App\Support\HomeSectorShowcase;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -145,6 +146,15 @@ class DirectoryController extends Controller
             : Review::query()->whereRaw('0 = 1');
 
         return ReviewResource::collection($query->paginate($data['per_page'] ?? 10)->withQueryString());
+    }
+
+    /**
+     * GET /api/v1/sectors/{slug}/establishments/{establishment}/offers — ce que propose l'établissement selon son
+     * secteur (chambres, carte, activités, circuits, offres, œuvres), regroupé par catégorie comme sur le site.
+     */
+    public function offers(string $slug, string $establishment): JsonResponse
+    {
+        return response()->json(['data' => EstablishmentCatalog::for($this->findEstablishment($slug, $establishment), $slug)]);
     }
 
     /** Établissement actif d'un secteur actif, par son slug (artiste : slug de sa page), ou 404. */

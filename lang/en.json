@@ -2835,5 +2835,13 @@
     "Journée libre : aucune autre activité publiée à proximité ne correspond à vos critères.": "Free day: no other listed activity nearby matches your criteria.",
     "Nuit à :title (chambre « :room »).": "Night at :title (“:room” room).",
     "Ce séjour est enregistré dans un autre compte.": "This trip is saved in another account.",
-    "Le filtre de budget ne concerne que les hébergements.": "The budget filter only applies to accommodation."
+    "Le filtre de budget ne concerne que les hébergements.": "The budget filter only applies to accommodation.",
+    ":count adulte": ":count adult",
+    ":count adultes": ":count adults",
+    ":count enfant": ":count child",
+    ":count enfants": ":count children",
+    ":count jour": ":count day",
+    "Jusqu'à :n personnes": "Up to :n people",
+    "Jusqu'à :n passagers": "Up to :n passengers",
+    "Autres": "Other"
 }
