@@ -127,6 +127,27 @@ Même service que le widget du site (`App\Services\Ai\ChatAssistant`, règles pa
 Le serveur ne conserve aucune conversation : seule la question, anonymisée (e-mails et numéros masqués), est journalisée
 pour mesurer les questions sans réponse. Le contrôle de conformité ne pose une vraie question qu'avec `--auth`.
 
+### Tests des appels IA
+
+`node docs/api/contract/ai-check.mjs [--base=…] [--rate-limit] [--out=rapport.json]` appelle l'assistant, les
+suggestions et le planificateur comme l'application : réponses (source citée, refus hors sujet, langue, jours du
+séjour, avertissement de budget), erreurs (422, 404, 429 avec `Retry-After`) et temps de réponse (médiane, 95e
+centile, maximum ; limites : 3 s pour l'assistant, 30 s s'il rédige avec un modèle de langage, 2 s pour les
+suggestions, 35 s pour un séjour). Il attend le délai `Retry-After` quand une limite de requêtes est atteinte.
+
+Il écrit (questions journalisées, séjours enregistrés) : à lancer sur la base jetable, remplie avec une copie de la
+base de développement (lecture seule de celle-ci) :
+
+```bash
+B=/c/laragon/bin/mysql/mysql-8.0.30-winx64/bin
+$B/mysqldump -uroot --single-transaction --no-tablespaces --column-statistics=0 tresors_ivoire > dev.sql
+$B/mysql -uroot -e "DROP DATABASE IF EXISTS tresors_ivoire_testing; CREATE DATABASE tresors_ivoire_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+$B/mysql -uroot tresors_ivoire_testing < dev.sql && rm dev.sql
+```
+
+(`php artisan test` vide ensuite cette base : refaire la copie avant un nouveau contrôle.) La qualité des moteurs
+eux-mêmes se mesure hors ligne avec `php artisan ai:evaluate` (mémoire).
+
 ### Autour de moi
 | Méthode | Adresse | Description |
 |---|---|---|
