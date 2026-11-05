@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\VisitorReservationController;
 use App\Http\Resources\Api\V1\BookingResource;
 use App\Models\Accommodation;
 use App\Models\Reservation;
 use App\Services\ReservationPayments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
 
 /**
  * Réservation d'une chambre depuis l'application, avec acompte payé par CinetPay (Mobile Money ou carte) : création
@@ -46,6 +49,35 @@ class StayBookingController extends Controller
         return (new BookingResource($reservation->load('accommodation.city', 'guestRegistration')))->response()->setStatusCode(201);
     }
 
+    /**
+     * GET /api/v1/bookings?stage= — réservations du membre (y compris celles faites avec son adresse e-mail avant
+     * d'avoir un compte, comme « Mes réservations » du site), les plus récentes d'abord ; filtre : upcoming, ongoing,
+     * completed, cancelled. meta.counts : nombre par étape.
+     */
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $v = $request->validate([
+            'stage' => ['nullable', Rule::in([Reservation::COMPUTED_STATUS_UPCOMING, Reservation::COMPUTED_STATUS_ONGOING, Reservation::COMPUTED_STATUS_COMPLETED, Reservation::COMPUTED_STATUS_CANCELLED])],
+        ]);
+        $all = Reservation::ownedBy($request->user())->with('accommodation.city', 'guestRegistration')->latest()->latest('id')->get();
+        $list = empty($v['stage']) ? $all : $all->where('computed_status', $v['stage'])->values();
+
+        return BookingResource::collection($list)->additional(['meta' => ['counts' => $all->countBy('computed_status')->all() + ['total' => $all->count()]]]);
+    }
+
+    /**
+     * POST /api/v1/bookings/{id}/cancel — annulation par le membre selon la politique de l'hébergement, même traitement
+     * que « Mes réservations » du site (acompte remboursé dans le délai d'annulation gratuite, établissement prévenu).
+     */
+    public function cancel(Request $request, int $id): JsonResponse
+    {
+        $r = VisitorReservationController::cancelByClient($this->own($request, $id));
+        abort_unless((bool) $r, 422, __('Cette réservation ne peut plus être annulée en ligne. Contactez l\'établissement.'));
+
+        return (new BookingResource($r->load('accommodation.city', 'guestRegistration')))
+            ->additional(['message' => VisitorReservationController::cancelledMessage($r)])->response();
+    }
+
     /** GET /api/v1/bookings/{id} — réservation du membre (état, montants, prochaine étape). */
     public function show(Request $request, int $id): BookingResource
     {
@@ -67,9 +99,9 @@ class StayBookingController extends Controller
         return new BookingResource($r->refresh()->load('accommodation.city', 'guestRegistration'));
     }
 
-    /** Réservation du membre connecté, ou 404 (celle d'un autre membre n'est pas révélée). */
+    /** Réservation du membre connecté (ou faite avec son adresse e-mail), ou 404 : celle d'un autre n'est pas révélée. */
     private function own(Request $request, int $id): Reservation
     {
-        return Reservation::where('user_id', $request->user()->id)->with('accommodation.city', 'guestRegistration')->findOrFail($id);
+        return Reservation::ownedBy($request->user())->with('accommodation.city', 'guestRegistration')->findOrFail($id);
     }
 }

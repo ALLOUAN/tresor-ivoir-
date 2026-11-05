@@ -2850,5 +2850,7 @@
     "L'établissement a fermé cette chambre à la vente sur une partie de ces dates. Merci de choisir d'autres dates.": "The property has closed this room for sale on some of these dates. Please choose other dates.",
     "Cette chambre n'est pas réservable en ligne : son tarif n'est pas défini.": "This room can't be booked online: its rate isn't set.",
     "Impossible de calculer le montant de l'acompte pour cette chambre.": "The deposit for this room can't be calculated.",
-    "Cette chambre n'est pas réservable en ligne.": "This room can't be booked online."
+    "Cette chambre n'est pas réservable en ligne.": "This room can't be booked online.",
+    "Réservation annulée. Votre acompte de :amount FCFA vous sera remboursé.": "Booking cancelled. Your deposit of :amount FCFA will be refunded.",
+    "Réservation annulée. L'annulation intervient hors du délai d'annulation gratuite : l'acompte n'est pas remboursable.": "Booking cancelled. The cancellation is outside the free cancellation period: the deposit is not refundable."
 }

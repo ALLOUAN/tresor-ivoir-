@@ -63,6 +63,21 @@ class VisitorReservationController extends Controller
     {
         abort_unless($reservation->isOwnedBy(Auth::user()), 404);
 
+        $reservation = self::cancelByClient($reservation);
+        if (! $reservation) {
+            return back()->with('error', __('Cette réservation ne peut plus être annulée en ligne. Contactez l\'établissement.'));
+        }
+
+        return redirect()->route('visitor.reservations.show', $reservation)->with('success', self::cancelledMessage($reservation));
+    }
+
+    /**
+     * Annule la réservation du client (verrouillée) si elle peut encore l'être, et prévient l'établissement et, s'il
+     * faut rembourser l'acompte, l'administration ; null si elle ne peut plus être annulée en ligne. Partagé avec
+     * l'application (Api\V1\StayBookingController).
+     */
+    public static function cancelByClient(Reservation $reservation): ?Reservation
+    {
         $reservation = DB::transaction(function () use ($reservation) {
             $locked = Reservation::whereKey($reservation->id)->lockForUpdate()->with('accommodation')->firstOrFail();
             if (! $locked->clientCanCancel()) {
@@ -82,7 +97,7 @@ class VisitorReservationController extends Controller
         });
 
         if (! $reservation) {
-            return back()->with('error', __('Cette réservation ne peut plus être annulée en ligne. Contactez l\'établissement.'));
+            return null;
         }
 
         $dates = $reservation->check_in->format('d/m/Y').' → '.$reservation->check_out->format('d/m/Y');
@@ -106,11 +121,19 @@ class VisitorReservationController extends Controller
             ));
         }
 
-        return redirect()->route('visitor.reservations.show', $reservation)->with('success', match (true) {
-            $refund > 0 => 'Réservation annulée. Votre acompte de '.number_format($refund, 0, ',', ' ').' FCFA vous sera remboursé.',
-            $reservation->payment_status === Reservation::PAYMENT_DEPOSIT_PAID => 'Réservation annulée. L\'annulation intervient hors du délai d\'annulation gratuite : l\'acompte n\'est pas remboursable.',
-            default => 'Réservation annulée.',
-        });
+        return $reservation;
+    }
+
+    /** Message de confirmation de l'annulation : remboursement de l'acompte, acompte non remboursable, ou simple annulation. */
+    public static function cancelledMessage(Reservation $reservation): string
+    {
+        $refund = (int) $reservation->refund_due_xof;
+
+        return match (true) {
+            $refund > 0 => __('Réservation annulée. Votre acompte de :amount FCFA vous sera remboursé.', ['amount' => number_format($refund, 0, ',', ' ')]),
+            $reservation->payment_status === Reservation::PAYMENT_DEPOSIT_PAID => __('Réservation annulée. L\'annulation intervient hors du délai d\'annulation gratuite : l\'acompte n\'est pas remboursable.'),
+            default => __('Réservation annulée.'),
+        };
     }
 
     public function receipts(): View

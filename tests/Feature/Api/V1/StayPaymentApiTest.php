@@ -141,6 +141,51 @@ class StayPaymentApiTest extends TestCase
         $this->assertSame(['failed', 'Vérification application : statut REFUSED'], [$payment->fresh()->status, $payment->fresh()->failure_reason]);
     }
 
+    public function test_my_bookings_list_with_stages_including_bookings_made_with_my_email(): void
+    {
+        $d = $this->book();
+        // Réservation faite sur le site sans compte, avec la même adresse e-mail : elle apparaît aussi (comme sur le site).
+        $guest = Reservation::create([
+            'accommodation_id' => $this->stay->id, 'accommodation_name' => $this->stay->name, 'provider_id' => $this->stay->provider_id,
+            'room_name' => 'Standard', 'room_id' => 'std', 'room_price_xof' => 30000, 'check_in' => $this->day(-5), 'check_out' => $this->day(-3),
+            'nights' => 2, 'rooms_count' => 1, 'guests_count' => 1, 'total_xof' => 60000, 'full_name' => 'Awa', 'email' => $this->member->email,
+            'status' => Reservation::STATUS_CONFIRMED, 'payment_status' => Reservation::PAYMENT_DEPOSIT_PAID,
+        ]);
+        Reservation::create([
+            'accommodation_id' => $this->stay->id, 'accommodation_name' => $this->stay->name, 'room_name' => 'Standard', 'room_price_xof' => 30000,
+            'check_in' => $this->day(40), 'check_out' => $this->day(41), 'nights' => 1, 'rooms_count' => 1, 'guests_count' => 1, 'total_xof' => 30000,
+            'full_name' => 'Autre', 'email' => 'autre@exemple.ci', 'status' => Reservation::STATUS_NEW,
+        ]);
+
+        $res = $this->getJson('/api/v1/bookings')->assertOk();
+        $this->assertSame([$guest->id, $d['id']], array_column($res->json('data'), 'id'), 'les plus récentes d\'abord ; pas celles des autres');
+        $this->assertEquals(['upcoming' => 1, 'completed' => 1, 'total' => 2], $res->json('meta.counts'));
+        $this->assertSame(['upcoming'], array_column($this->getJson('/api/v1/bookings?stage=upcoming')->json('data'), 'stage'));
+        $this->assertSame('RES-'.str_pad((string) $d['id'], 6, '0', STR_PAD_LEFT), $res->json('data.1.reference'));
+        $this->getJson('/api/v1/bookings/'.$guest->id)->assertOk();
+        $this->getJson('/api/v1/bookings?stage=inconnu')->assertUnprocessable();
+    }
+
+    public function test_member_cancels_with_the_property_policy(): void
+    {
+        $d = $this->book();
+        $this->assertFalse($this->getJson('/api/v1/bookings/'.$d['id'])->json('data.cancellation.can_cancel'), 'paiement en cours : pas d\'annulation (règle du site)');
+        $this->postJson('/api/v1/bookings/'.$d['id'].'/cancel', [], self::FR)->assertUnprocessable()
+            ->assertJsonPath('message', 'Cette réservation ne peut plus être annulée en ligne. Contactez l\'établissement.');
+
+        Reservation::whereKey($d['id'])->update(['payment_status' => Reservation::PAYMENT_DEPOSIT_PAID, 'status' => Reservation::STATUS_CONFIRMED]);
+        $before = $this->getJson('/api/v1/bookings/'.$d['id'])->json('data.cancellation');
+        $this->assertSame([true, $d['deposit']], [$before['can_cancel'], $before['refund_if_cancelled_now']], 'dans le délai : acompte remboursé');
+        $res = $this->postJson('/api/v1/bookings/'.$d['id'].'/cancel', [], self::FR)->assertOk();
+        $this->assertSame(['cancelled', 'cancelled'], [$res->json('data.status'), $res->json('data.stage')]);
+        $this->assertSame('Réservation annulée. Votre acompte de '.number_format($d['deposit'], 0, ',', ' ').' FCFA vous sera remboursé.', $res->json('message'));
+        $this->assertSame($d['deposit'], (int) Reservation::find($d['id'])->refund_due_xof);
+        $this->postJson('/api/v1/bookings/'.$d['id'].'/cancel')->assertUnprocessable();
+
+        Sanctum::actingAs(User::factory()->create(['email_verified_at' => now()]));
+        $this->postJson('/api/v1/bookings/'.$d['id'].'/cancel')->assertNotFound();
+    }
+
     public function test_verify_without_payment_started_changes_nothing(): void
     {
         $d = $this->book();

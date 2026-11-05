@@ -1379,6 +1379,81 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /bookings:
+    get:
+      tags: [Réservation]
+      operationId: listBookings
+      summary: Mes réservations
+      description: Réservations du membre (y compris celles faites avec son adresse e-mail, comme sur le site), les plus récentes d'abord.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: stage, in: query, schema: { type: string, enum: [upcoming, ongoing, completed, cancelled] } }
+      responses:
+        '200':
+          description: Réservations et nombre par étape.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Booking' } }
+                  meta:
+                    type: object
+                    additionalProperties: false
+                    required: [counts]
+                    properties:
+                      counts:
+                        type: object
+                        required: [total]
+                        additionalProperties: { type: integer }
+                        properties:
+                          total: { type: integer }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /bookings/{id}/cancel:
+    post:
+      tags: [Réservation]
+      operationId: cancelBooking
+      summary: Annuler une réservation
+      description: Annulation par le membre selon la politique de l'hébergement (acompte remboursé dans le délai d'annulation gratuite, établissement prévenu) — même traitement que le site.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Réservation annulée et message (remboursement ou non).
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, message]
+                properties:
+                  data: { $ref: '#/components/schemas/Booking' }
+                  message: { type: string }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Ne peut plus être annulée en ligne (séjour commencé, paiement en cours…).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /bookings/{id}:
     get:
       tags: [Réservation]
@@ -2438,10 +2513,12 @@ components:
     Booking:
       type: object
       additionalProperties: false
-      required: [id, status, payment_status, stay, room, check_in, check_out, nights, rooms, guests, total, deposit, balance, promo_discount, currency, cancellation, next_url, confirmation_url, created_at]
+      required: [id, reference, status, stage, payment_status, stay, room, check_in, check_out, nights, rooms, guests, total, deposit, balance, promo_discount, currency, cancellation, next_url, confirmation_url, created_at]
       properties:
         id: { type: integer }
+        reference: { type: string, description: "RES-000123" }
         status: { type: string, enum: [new, confirmed, cancelled] }
+        stage: { type: string, enum: [upcoming, ongoing, completed, cancelled], description: Étape d'après les dates (onglets de « Mes réservations »). }
         payment_status: { type: [string, 'null'], enum: [unpaid, pending, deposit_paid, failed, refunded, null] }
         stay:
           type: object

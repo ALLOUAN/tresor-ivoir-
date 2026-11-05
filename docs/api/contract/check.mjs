@@ -232,6 +232,8 @@ if (hotel) {
   await call('GET /stays/{slug}/availability chambre inconnue → 404', 'GET', '/stays/{slug}/availability', { url: `/stays/${hotel.slug}/availability?room=inconnue`, expect: 404 });
 }
 await call('POST /stays/{slug}/bookings sans jeton → 401', 'POST', '/stays/{slug}/bookings', { url: '/stays/inconnu/bookings', body: {}, expect: 401 });
+await call('GET /bookings sans jeton → 401', 'GET', '/bookings', { url: '/bookings', expect: 401 });
+await call('POST /bookings/{id}/cancel sans jeton → 401', 'POST', '/bookings/{id}/cancel', { url: '/bookings/1/cancel', expect: 401 });
 await call('GET /bookings/{id} sans jeton → 401', 'GET', '/bookings/{id}', { url: '/bookings/1', expect: 401 });
 await call('POST /bookings/{id}/payment/verify sans jeton → 401', 'POST', '/bookings/{id}/payment/verify', { url: '/bookings/1/payment/verify', expect: 401 });
 await call('GET /sectors/hotels/filters?rating=2 → 422', 'GET', '/sectors/{slug}/filters', { url: '/sectors/hotels/filters?rating=2', expect: 422 });
@@ -348,6 +350,8 @@ if (withAuth) {
     url: '/stays/sofitel-abidjan-hotel-ivoire/bookings', token: t1, expect: 403,
     body: { room: 'Chambre Supérieure', check_in: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), check_out: new Date(Date.now() + 32 * 86400000).toISOString().slice(0, 10), rooms: 1, guests: 2, full_name: 'Contrôle API', email: 'controle@exemple.ci' },
   });
+  await call('GET /bookings (compte)', 'GET', '/bookings', { url: '/bookings', token: t1, expect: 200 });
+  await call('POST /bookings/{id}/cancel d\'un autre → 404', 'POST', '/bookings/{id}/cancel', { url: '/bookings/999999/cancel', token: t1, expect: 404 });
   await call('GET /bookings/{id} d\'un autre → 404', 'GET', '/bookings/{id}', { url: '/bookings/999999', token: t1, expect: 404 });
 
   console.log('\nMon séjour (calcul enregistré)');

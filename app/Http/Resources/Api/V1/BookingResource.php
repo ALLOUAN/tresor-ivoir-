@@ -27,7 +27,10 @@ class BookingResource extends JsonResource
 
         return [
             'id' => $r->id,
+            'reference' => $r->reference,
             'status' => $r->status,
+            // À venir, en cours, terminée, annulée (onglets de « Mes réservations »).
+            'stage' => $r->computed_status,
             'payment_status' => $r->payment_status,
             'stay' => [
                 'name' => $r->accommodation_name,
