@@ -232,6 +232,8 @@ if (hotel) {
   await call('GET /stays/{slug}/availability chambre inconnue → 404', 'GET', '/stays/{slug}/availability', { url: `/stays/${hotel.slug}/availability?room=inconnue`, expect: 404 });
 }
 await call('POST /stays/{slug}/bookings sans jeton → 401', 'POST', '/stays/{slug}/bookings', { url: '/stays/inconnu/bookings', body: {}, expect: 401 });
+await call('GET /favorites sans jeton → 401', 'GET', '/favorites', { url: '/favorites', expect: 401 });
+await call('POST /favorites sans jeton → 401', 'POST', '/favorites', { url: '/favorites', body: {}, expect: 401 });
 await call('GET /bookings sans jeton → 401', 'GET', '/bookings', { url: '/bookings', expect: 401 });
 await call('POST /bookings/{id}/cancel sans jeton → 401', 'POST', '/bookings/{id}/cancel', { url: '/bookings/1/cancel', expect: 401 });
 await call('GET /bookings/{id} sans jeton → 401', 'GET', '/bookings/{id}', { url: '/bookings/1', expect: 401 });
@@ -349,6 +351,16 @@ if (withAuth) {
   } else {
     console.log('  · aucun établissement relié à un prestataire : envoi non contrôlé');
   }
+
+  console.log('\nFavoris');
+  const ev = (await call('GET /events (pour un favori)', 'GET', '/events', { url: '/events?per_page=1', expect: 200 })).json?.data?.[0];
+  if (ev) {
+    await call('POST /favorites', 'POST', '/favorites', { token: t1, body: { type: 'event', id: ev.id }, expect: 201 });
+    await call('GET /favorites/ids', 'GET', '/favorites/ids', { token: t1, expect: 200 });
+    await call('GET /favorites', 'GET', '/favorites', { token: t1, expect: 200 });
+    await call('DELETE /favorites/{type}/{id}', 'DELETE', '/favorites/{type}/{id}', { url: `/favorites/event/${ev.id}`, token: t1, expect: 200 });
+  }
+  await call('POST /favorites contenu inconnu → 422', 'POST', '/favorites', { token: t1, body: { type: 'event', id: 999999 }, expect: 422 });
 
   console.log('\nRéservation (compte non confirmé)');
   await call('POST /stays/{slug}/bookings compte non confirmé → 403', 'POST', '/stays/{slug}/bookings', {

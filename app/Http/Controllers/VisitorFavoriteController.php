@@ -14,6 +14,16 @@ use Illuminate\View\View;
 
 class VisitorFavoriteController extends Controller
 {
+    /** Modèle d'un type de favori (provider, article, event) — partagé avec l'application (Api\V1\FavoriteController). */
+    public static function modelFor(string $type): string
+    {
+        return match ($type) {
+            'provider' => Provider::class,
+            'article' => Article::class,
+            default => Event::class,
+        };
+    }
+
     public function index(): View
     {
         $favorites = Auth::user()->favorites()
@@ -31,11 +41,7 @@ class VisitorFavoriteController extends Controller
             'id' => ['required', 'integer'],
         ]);
 
-        $modelClass = match ($data['type']) {
-            'provider' => Provider::class,
-            'article' => Article::class,
-            default => Event::class,
-        };
+        $modelClass = self::modelFor($data['type']);
 
         $target = $modelClass::findOrFail($data['id']);
         $user = Auth::user();
@@ -64,11 +70,7 @@ class VisitorFavoriteController extends Controller
             'type' => ['required', 'in:provider,article,event'],
             'id' => ['required', 'integer'],
         ]);
-        $modelClass = match ($data['type']) {
-            'provider' => Provider::class,
-            'article' => Article::class,
-            default => Event::class,
-        };
+        $modelClass = self::modelFor($data['type']);
         if (! $modelClass::whereKey($data['id'])->exists()) {
             return response()->json(['message' => __('Contenu introuvable.'), 'errors' => ['id' => [__('Contenu introuvable.')]]], 422);
         }

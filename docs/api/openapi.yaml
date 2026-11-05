@@ -61,6 +61,8 @@ tags:
     description: Planificateur d'itinéraire — même moteur que la page /mon-sejour du site.
   - name: Annuaire
     description: Les 7 secteurs de l'annuaire et leurs établissements — mêmes listes que les pages de chaque secteur du site.
+  - name: Favoris
+    description: Établissements, articles et événements mis en favori — les mêmes que sur le site.
   - name: Réservation
     description: Réserver un hébergement — disponibilité, devis, réservation et paiement (mêmes règles que la page de l'hébergement).
   - name: Assistant
@@ -1585,6 +1587,122 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /favorites:
+    get:
+      tags: [Favoris]
+      operationId: listFavorites
+      summary: Mes favoris
+      description: Établissements (prestataires), articles et événements mis en favori — les mêmes que le cœur des cartes du site ; les plus récents d'abord ; un contenu retiré du site n'est pas listé.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: type, in: query, schema: { type: string, enum: [provider, article, event] } }
+      responses:
+        '200':
+          description: Favoris.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Favorite' } }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags: [Favoris]
+      operationId: addFavorite
+      summary: Ajouter aux favoris
+      description: Sans effet si le contenu y est déjà.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, id]
+              properties:
+                type: { type: string, enum: [provider, article, event] }
+                id: { type: integer }
+      responses:
+        '201':
+          description: Dans les favoris.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FavoriteState' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          description: Type inconnu ou contenu introuvable.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /favorites/ids:
+    get:
+      tags: [Favoris]
+      operationId: getFavoriteIds
+      summary: Identifiants des favoris par type
+      description: Pour afficher l'état des cœurs sans charger toute la liste.
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: Identifiants.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [provider, article, event]
+                    properties:
+                      provider: { type: array, items: { type: integer } }
+                      article: { type: array, items: { type: integer } }
+                      event: { type: array, items: { type: integer } }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /favorites/{type}/{id}:
+    delete:
+      tags: [Favoris]
+      operationId: removeFavorite
+      summary: Retirer des favoris
+      description: Sans effet si le contenu n'y est pas.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: type, in: path, required: true, schema: { type: string, enum: [provider, article, event] } }
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Hors des favoris.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FavoriteState' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /assistant/messages:
     post:
       tags: [Assistant]
@@ -2625,6 +2743,28 @@ components:
         next_url: { type: [string, 'null'], format: uri, description: "Paiement à faire ou à reprendre : fiche d'enregistrement, puis paiement (page signée du site)." }
         confirmation_url: { type: [string, 'null'], format: uri, description: Page de confirmation (acompte payé). }
         created_at: { type: [string, 'null'], format: date-time }
+
+    Favorite:
+      type: object
+      additionalProperties: false
+      required: [type, id, title, subtitle, image, path, web_url, created_at]
+      properties:
+        type: { type: string, enum: [provider, article, event] }
+        id: { type: integer, description: Identifiant du contenu (prestataire, article, événement). }
+        title: { type: string, description: "Prestataire : nom de son établissement (ou de l'artiste)." }
+        subtitle: { type: [string, 'null'], description: "Ville, date de l'événement ou temps de lecture." }
+        image: { type: [string, 'null'], format: uri }
+        path: { type: [string, 'null'], description: Chemin de la fiche (navigation dans l'application). }
+        web_url: { type: string, format: uri }
+        created_at: { type: [string, 'null'], format: date-time }
+
+    FavoriteState:
+      type: object
+      additionalProperties: false
+      required: [favorited, message]
+      properties:
+        favorited: { type: boolean }
+        message: { type: string }
 
     EstablishmentCard:
       type: object
