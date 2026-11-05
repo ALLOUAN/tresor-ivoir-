@@ -35,6 +35,14 @@ return [
         ],
     ],
     
+    // Notifications push de l'application mobile (Firebase Cloud Messaging, API HTTP v1). Désactivées tant que
+    // FCM_CREDENTIALS (chemin du fichier JSON du compte de service Firebase) n'est pas renseigné.
+    'fcm' => [
+        'credentials' => env('FCM_CREDENTIALS'),
+        'oauth_url' => env('FCM_OAUTH_URL', 'https://oauth2.googleapis.com/token'),
+        'base_url' => env('FCM_BASE_URL', 'https://fcm.googleapis.com'),
+    ],
+
     'cynetpay' => [
         'api_key'      => env('CYNETPAY_API_KEY'),
         'api_password' => env('CYNETPAY_API_PASSWORD'),

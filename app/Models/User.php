@@ -103,6 +103,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(VisitorFavorite::class);
     }
 
+    /** Appareils (application mobile) qui reçoivent les notifications push du membre. */
+    public function deviceTokens(): HasMany
+    {
+        return $this->hasMany(DeviceToken::class);
+    }
+
     public function sentProviderConversationMessages(): HasMany
     {
         return $this->hasMany(ProviderConversationMessage::class, 'sender_id');

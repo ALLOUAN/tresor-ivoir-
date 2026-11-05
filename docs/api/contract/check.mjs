@@ -377,6 +377,13 @@ if (withAuth) {
     console.log('  · aucun établissement relié à un prestataire : envoi non contrôlé');
   }
 
+  console.log('\nNotifications (jeton push)');
+  const push = `contrat-${Date.now()}-0123456789abcdefghij`;
+  await call('PUT /devices sans compte → 201', 'PUT', '/devices', { body: { token: push, platform: 'android', locale: 'fr' }, expect: 201 });
+  await call('PUT /devices connecté → 200', 'PUT', '/devices', { token: t1, body: { token: push, platform: 'android' }, expect: 200 });
+  await call('PUT /devices plateforme inconnue → 422', 'PUT', '/devices', { body: { token: push, platform: 'windows' }, expect: 422 });
+  await call('POST /devices/unregister', 'POST', '/devices/unregister', { body: { token: push }, expect: 200 });
+
   console.log('\nFavoris');
   const ev = (await call('GET /events (pour un favori)', 'GET', '/events', { url: '/events?per_page=1', expect: 200 })).json?.data?.[0];
   if (ev) {

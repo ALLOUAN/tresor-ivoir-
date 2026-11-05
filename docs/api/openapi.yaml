@@ -65,6 +65,8 @@ tags:
     description: Établissements, articles et événements mis en favori — les mêmes que sur le site.
   - name: Recherche
     description: Recherche globale — établissements de tout l'annuaire, événements et articles, avec suggestions pendant la saisie.
+  - name: Notifications
+    description: Jetons de notification push (Firebase Cloud Messaging) des installations de l'application.
   - name: Réservation
     description: Réserver un hébergement — disponibilité, devis, réservation et paiement (mêmes règles que la page de l'hébergement).
   - name: Assistant
@@ -1798,6 +1800,81 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /devices:
+    put:
+      tags: [Notifications]
+      operationId: registerDevice
+      summary: Enregistrer le jeton push de l'installation
+      description: |
+        Au lancement, à la connexion, à la déconnexion et quand Firebase renouvelle le jeton. Jeton Sanctum facultatif :
+        connecté, l'appareil reçoit les alertes du membre ; sans jeton, il n'est rattaché à personne. Le jeton push n'est
+        jamais renvoyé. 201 à la première inscription, 200 ensuite. Limité à 30 appels par minute.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, platform]
+              properties:
+                token: { type: string, minLength: 20, maxLength: 512 }
+                platform: { type: string, enum: [android, ios] }
+                locale: { type: [string, 'null'], maxLength: 8 }
+                app_version: { type: [string, 'null'], maxLength: 32 }
+      responses:
+        '200':
+          description: Jeton mis à jour.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceState' }
+        '201':
+          description: Jeton enregistré.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceState' }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /devices/unregister:
+    post:
+      tags: [Notifications]
+      operationId: unregisterDevice
+      summary: Oublier le jeton push de l'installation
+      description: Notifications désactivées sur l'appareil. Sans effet si le jeton est inconnu.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string, maxLength: 512 }
+      responses:
+        '200':
+          description: Jeton oublié.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [registered]
+                    properties:
+                      registered: { type: boolean, const: false }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /assistant/messages:
     post:
       tags: [Assistant]
@@ -2891,6 +2968,19 @@ components:
             event: { type: integer, minimum: 0 }
             article: { type: integer, minimum: 0 }
         type: { type: [string, 'null'], enum: [establishment, event, article, null] }
+
+    DeviceState:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [registered, linked]
+          properties:
+            registered: { type: boolean }
+            linked: { type: boolean, description: "Rattaché au membre connecté (ses alertes arrivent sur cet appareil)." }
 
     EstablishmentCard:
       type: object
