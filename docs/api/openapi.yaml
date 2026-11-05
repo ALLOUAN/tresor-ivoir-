@@ -1322,6 +1322,122 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /stays/{slug}/bookings:
+    post:
+      tags: [Réservation]
+      operationId: createStayBooking
+      summary: Réserver une chambre (acompte à payer)
+      description: |
+        Crée la réservation en attente de paiement de l'acompte, avec les règles de la page de l'hébergement (prix du
+        serveur, disponibilité vérifiée sous verrou, code promo, acompte). Compte confirmé exigé. Étape suivante :
+        next_url (fiche d'enregistrement, puis paiement CinetPay — Mobile Money ou carte — sur les pages signées du site).
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [room, check_in, check_out, rooms, guests, full_name, email]
+              properties:
+                room: { type: string, description: booking_key de la chambre. }
+                check_in: { type: string, format: date }
+                check_out: { type: string, format: date }
+                rooms: { type: integer, minimum: 1, maximum: 20 }
+                guests: { type: integer, minimum: 1, maximum: 50 }
+                full_name: { type: string, maxLength: 255 }
+                email: { type: string, format: email }
+                phone: { type: [string, 'null'], maxLength: 50 }
+                message: { type: [string, 'null'], maxLength: 2000 }
+                promo_code: { type: [string, 'null'], maxLength: 30 }
+      responses:
+        '201':
+          description: Réservation créée, acompte à payer.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Booking' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Adresse e-mail non confirmée.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Champs invalides, ou réservation impossible (plus disponible, fermée, code promo refusé…) — message seul.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /bookings/{id}:
+    get:
+      tags: [Réservation]
+      operationId: getBooking
+      summary: Une réservation du membre
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Réservation.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Booking' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /bookings/{id}/payment/verify:
+    post:
+      tags: [Réservation]
+      operationId: verifyBookingPayment
+      summary: Vérifier le paiement de l'acompte
+      description: |
+        Au retour du paiement : le serveur demande à CinetPay l'état du dernier paiement et l'enregistre (même traitement
+        que le webhook) ; l'application ne déclare jamais elle-même un paiement réussi.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Réservation.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Booking' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /assistant/messages:
     post:
       tags: [Assistant]
@@ -2318,6 +2434,48 @@ components:
             properties:
               date: { type: string, format: date }
               price: { type: integer }
+
+    Booking:
+      type: object
+      additionalProperties: false
+      required: [id, status, payment_status, stay, room, check_in, check_out, nights, rooms, guests, total, deposit, balance, promo_discount, currency, cancellation, next_url, confirmation_url, created_at]
+      properties:
+        id: { type: integer }
+        status: { type: string, enum: [new, confirmed, cancelled] }
+        payment_status: { type: [string, 'null'], enum: [unpaid, pending, deposit_paid, failed, refunded, null] }
+        stay:
+          type: object
+          additionalProperties: false
+          required: [name, slug, path, city, image]
+          properties:
+            name: { type: string }
+            slug: { type: [string, 'null'] }
+            path: { type: [string, 'null'] }
+            city: { type: [string, 'null'] }
+            image: { type: [string, 'null'], format: uri }
+        room: { type: string }
+        check_in: { type: string, format: date }
+        check_out: { type: string, format: date }
+        nights: { type: integer }
+        rooms: { type: integer }
+        guests: { type: integer }
+        total: { type: integer }
+        deposit: { type: integer }
+        balance: { type: integer }
+        promo_discount: { type: integer }
+        currency: { type: string, const: XOF }
+        cancellation:
+          type: object
+          additionalProperties: false
+          required: [free_days, free_until, can_cancel, refund_if_cancelled_now]
+          properties:
+            free_days: { type: integer }
+            free_until: { type: [string, 'null'], format: date }
+            can_cancel: { type: boolean }
+            refund_if_cancelled_now: { type: integer }
+        next_url: { type: [string, 'null'], format: uri, description: "Paiement à faire ou à reprendre : fiche d'enregistrement, puis paiement (page signée du site)." }
+        confirmation_url: { type: [string, 'null'], format: uri, description: Page de confirmation (acompte payé). }
+        created_at: { type: [string, 'null'], format: date-time }
 
     EstablishmentCard:
       type: object

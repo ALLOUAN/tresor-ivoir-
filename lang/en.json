@@ -2844,5 +2844,11 @@
     "Jusqu'à :n personnes": "Up to :n people",
     "Jusqu'à :n passagers": "Up to :n passengers",
     "Autres": "Other",
-    "Cet établissement ne reçoit pas encore d'avis.": "This business doesn't accept reviews yet."
+    "Cet établissement ne reçoit pas encore d'avis.": "This business doesn't accept reviews yet.",
+    "Confirmez d'abord votre adresse e-mail pour réserver.": "Please confirm your email address before booking.",
+    "Ces dates ne sont plus disponibles pour cette chambre. Merci de choisir d'autres dates.": "These dates are no longer available for this room. Please choose other dates.",
+    "L'établissement a fermé cette chambre à la vente sur une partie de ces dates. Merci de choisir d'autres dates.": "The property has closed this room for sale on some of these dates. Please choose other dates.",
+    "Cette chambre n'est pas réservable en ligne : son tarif n'est pas défini.": "This room can't be booked online: its rate isn't set.",
+    "Impossible de calculer le montant de l'acompte pour cette chambre.": "The deposit for this room can't be calculated.",
+    "Cette chambre n'est pas réservable en ligne.": "This room can't be booked online."
 }

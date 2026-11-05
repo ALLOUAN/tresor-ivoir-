@@ -231,6 +231,9 @@ if (hotel) {
   }
   await call('GET /stays/{slug}/availability chambre inconnue → 404', 'GET', '/stays/{slug}/availability', { url: `/stays/${hotel.slug}/availability?room=inconnue`, expect: 404 });
 }
+await call('POST /stays/{slug}/bookings sans jeton → 401', 'POST', '/stays/{slug}/bookings', { url: '/stays/inconnu/bookings', body: {}, expect: 401 });
+await call('GET /bookings/{id} sans jeton → 401', 'GET', '/bookings/{id}', { url: '/bookings/1', expect: 401 });
+await call('POST /bookings/{id}/payment/verify sans jeton → 401', 'POST', '/bookings/{id}/payment/verify', { url: '/bookings/1/payment/verify', expect: 401 });
 await call('GET /sectors/hotels/filters?rating=2 → 422', 'GET', '/sectors/{slug}/filters', { url: '/sectors/hotels/filters?rating=2', expect: 422 });
 await call('GET /sectors/restaurants/establishments?price=low → 422', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/restaurants/establishments?price=low', expect: 422 });
 await call('GET /sectors/inconnu/filters → 404', 'GET', '/sectors/{slug}/filters', { url: '/sectors/inconnu/filters', expect: 404 });
@@ -339,6 +342,13 @@ if (withAuth) {
   } else {
     console.log('  · aucun établissement relié à un prestataire : envoi non contrôlé');
   }
+
+  console.log('\nRéservation (compte non confirmé)');
+  await call('POST /stays/{slug}/bookings compte non confirmé → 403', 'POST', '/stays/{slug}/bookings', {
+    url: '/stays/sofitel-abidjan-hotel-ivoire/bookings', token: t1, expect: 403,
+    body: { room: 'Chambre Supérieure', check_in: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), check_out: new Date(Date.now() + 32 * 86400000).toISOString().slice(0, 10), rooms: 1, guests: 2, full_name: 'Contrôle API', email: 'controle@exemple.ci' },
+  });
+  await call('GET /bookings/{id} d\'un autre → 404', 'GET', '/bookings/{id}', { url: '/bookings/999999', token: t1, expect: 404 });
 
   console.log('\nMon séjour (calcul enregistré)');
   const city = (await call('GET /trips/options (ville pour le calcul)', 'GET', '/trips/options', { expect: 200 })).json?.data?.cities?.[0];
