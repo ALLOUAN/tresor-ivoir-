@@ -63,6 +63,8 @@ tags:
     description: Les 7 secteurs de l'annuaire et leurs établissements — mêmes listes que les pages de chaque secteur du site.
   - name: Favoris
     description: Établissements, articles et événements mis en favori — les mêmes que sur le site.
+  - name: Recherche
+    description: Recherche globale — établissements de tout l'annuaire, événements et articles, avec suggestions pendant la saisie.
   - name: Réservation
     description: Réserver un hébergement — disponibilité, devis, réservation et paiement (mêmes règles que la page de l'hébergement).
   - name: Assistant
@@ -1703,6 +1705,99 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /search/suggestions:
+    get:
+      tags: [Recherche]
+      operationId: searchSuggestions
+      summary: Suggestions pendant la saisie
+      description: |
+        Au plus 8 suggestions, regroupées par type : établissements (4), événements (2), articles (2) ; les places
+        laissées libres par un type vont aux suivants. Établissements dont le nom commence par le texte en tête.
+        Insensible aux accents et à la casse. Liste vide sous 2 caractères. Limité à 120 appels par minute.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+      responses:
+        '200':
+          description: Suggestions.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { type: array, maxItems: 8, items: { $ref: '#/components/schemas/SearchSuggestion' } }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /search:
+    get:
+      tags: [Recherche]
+      operationId: search
+      summary: Résultats de la recherche
+      description: |
+        Sans `type` : une section par type (établissements, événements, articles) avec le nombre trouvé et les 4 premiers
+        résultats. Avec `type` : ce type, page par page. Événements : à venir ou en cours d'abord, puis passés.
+        `search` : texte cherché, type choisi, nombre de résultats en tout et par type. Limité à 60 appels par minute.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 100 } }
+        - { name: type, in: query, schema: { type: string, enum: [establishment, event, article] } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: Résultats regroupés par type, ou page d'un type.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    required: [data, search]
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [type, total, items]
+                          properties:
+                            type: { type: string, enum: [establishment, event, article] }
+                            total: { type: integer, minimum: 0 }
+                            items:
+                              type: array
+                              maxItems: 4
+                              items:
+                                anyOf:
+                                  - $ref: '#/components/schemas/Establishment'
+                                  - $ref: '#/components/schemas/EventSummary'
+                                  - $ref: '#/components/schemas/ArticleSummary'
+                      search: { $ref: '#/components/schemas/SearchInfo' }
+                  - allOf:
+                      - $ref: '#/components/schemas/PaginatedEnvelope'
+                      - type: object
+                        required: [search]
+                        properties:
+                          data:
+                            type: array
+                            items:
+                              anyOf:
+                                - $ref: '#/components/schemas/Establishment'
+                                - $ref: '#/components/schemas/EventSummary'
+                                - $ref: '#/components/schemas/ArticleSummary'
+                          search: { $ref: '#/components/schemas/SearchInfo' }
+        '422':
+          description: Texte absent, de moins de 2 caractères, ou type inconnu.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /assistant/messages:
     post:
       tags: [Assistant]
@@ -2523,7 +2618,7 @@ components:
           required: [intro, days]
           properties:
             intro: { type: string }
-            days: { type: array, items: { type: string }, description: Un texte par jour, dans l'ordre de plan.days. }
+            days: { type: array, items: { type: string }, description: "Un texte par jour, dans l'ordre de plan.days." }
 
     Establishment:
       description: Établissement d'une liste (données de la carte).
@@ -2538,7 +2633,7 @@ components:
           required: [photos, summary, description, facilities, address, latitude, longitude, phone, phone_e164, whatsapp_url, rating_details, latest_reviews]
           properties:
             photos: { type: array, items: { type: string, format: uri }, description: "Galerie dans l'ordre, puis couverture (artiste : portrait, atelier, œuvres)." }
-            summary: { type: [string, 'null'], description: Accroche, texte brut. }
+            summary: { type: [string, 'null'], description: "Accroche, texte brut." }
             description: { type: [string, 'null'], description: "Présentation complète, texte brut (paragraphes séparés par une ligne vide)." }
             facilities:
               type: array
@@ -2609,7 +2704,7 @@ components:
             additionalProperties: false
             required: [name, items]
             properties:
-              name: { type: [string, 'null'], description: Catégorie traduite ; null sans regroupement (chambres, œuvres). }
+              name: { type: [string, 'null'], description: "Catégorie traduite ; null sans regroupement (chambres, œuvres)." }
               items:
                 type: array
                 items:
@@ -2673,7 +2768,7 @@ components:
         unavailable_reason: { type: [string, 'null'] }
         nights: { type: integer }
         subtotal: { type: integer }
-        discount: { type: integer, description: Remise automatique (long séjour, dernière minute). }
+        discount: { type: integer, description: "Remise automatique (long séjour, dernière minute)." }
         discount_label: { type: [string, 'null'] }
         promo_discount: { type: integer }
         promo_label: { type: [string, 'null'] }
@@ -2750,7 +2845,7 @@ components:
       required: [type, id, title, subtitle, image, path, web_url, created_at]
       properties:
         type: { type: string, enum: [provider, article, event] }
-        id: { type: integer, description: Identifiant du contenu (prestataire, article, événement). }
+        id: { type: integer, description: "Identifiant du contenu (prestataire, article, événement)." }
         title: { type: string, description: "Prestataire : nom de son établissement (ou de l'artiste)." }
         subtitle: { type: [string, 'null'], description: "Ville, date de l'événement ou temps de lecture." }
         image: { type: [string, 'null'], format: uri }
@@ -2766,6 +2861,37 @@ components:
         favorited: { type: boolean }
         message: { type: string }
 
+    SearchSuggestion:
+      type: object
+      additionalProperties: false
+      required: [type, id, title, subtitle, image, sector, path, web_url]
+      properties:
+        type: { type: string, enum: [establishment, event, article] }
+        id: { type: integer, description: "Identifiant dans son type ; établissement : unique dans son secteur seulement." }
+        title: { type: string }
+        subtitle: { type: [string, 'null'], description: "Établissement : secteur · ville ; événement : date · ville ; article : rubrique." }
+        image: { type: [string, 'null'], format: uri }
+        sector: { type: [string, 'null'], description: Secteur de l'annuaire (établissement). }
+        path: { type: [string, 'null'], description: Chemin de la fiche (navigation dans l'application). }
+        web_url: { type: string, format: uri }
+
+    SearchInfo:
+      type: object
+      additionalProperties: false
+      required: [query, total, counts, type]
+      properties:
+        query: { type: string, description: "Texte cherché, espaces superflus retirés." }
+        total: { type: integer, minimum: 0 }
+        counts:
+          type: object
+          additionalProperties: false
+          required: [establishment, event, article]
+          properties:
+            establishment: { type: integer, minimum: 0 }
+            event: { type: integer, minimum: 0 }
+            article: { type: integer, minimum: 0 }
+        type: { type: [string, 'null'], enum: [establishment, event, article, null] }
+
     EstablishmentCard:
       type: object
       required: [id, slug, sector, name, badge, description, city, location, image, photo_count, stars, price_from, currency, rating, reviews,
@@ -2776,7 +2902,7 @@ components:
         sector: { type: string }
         name: { type: string }
         badge: { type: [string, 'null'], description: "Type d'hébergement (Hôtel, Maison d'hôtes…)." }
-        description: { type: [string, 'null'], description: Description courte, texte brut. }
+        description: { type: [string, 'null'], description: "Description courte, texte brut." }
         city: { type: [string, 'null'] }
         location: { type: [string, 'null'], description: « Ville · Région ». }
         image: { type: [string, 'null'], format: uri }
@@ -2815,7 +2941,7 @@ components:
               n: { type: integer }
               title: { type: string }
               url: { type: string, format: uri, description: Fiche ou page du site (ou lieu Google Maps). }
-              type: { type: string, description: Type de contenu, ou « Google Maps ». }
+              type: { type: string, description: "Type de contenu, ou « Google Maps »." }
               image: { type: [string, 'null'] }
               maps: { type: boolean, description: Lieu Google Maps (hors catalogue). }
         handoff: { type: boolean, description: Proposer de contacter l'équipe. }
@@ -2861,7 +2987,7 @@ components:
             travelers: { type: integer }
             interests: { type: array, items: { type: string } }
             pace: { type: string, enum: [calme, modere, soutenu] }
-        warnings: { type: array, items: { type: string }, description: Avertissements (budget dépassé, prix manquants…). }
+        warnings: { type: array, items: { type: string }, description: "Avertissements (budget dépassé, prix manquants…)." }
         days: { type: array, items: { $ref: '#/components/schemas/TripDay' } }
         summary:
           type: object

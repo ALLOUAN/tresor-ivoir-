@@ -44,12 +44,12 @@ class DirectoryController extends Controller
     {
         $en = app()->getLocale() === 'en';
         $sectors = ProviderCategory::where('is_active', true)->whereNull('parent_id')->orderBy('sort_order')->get()
-            ->filter(fn (ProviderCategory $c) => $this->listing($c->slug) !== null)
+            ->filter(fn (ProviderCategory $c) => self::listing($c->slug) !== null)
             ->map(fn (ProviderCategory $c) => [
                 'slug' => $c->slug,
                 'name' => $en && $c->name_en ? $c->name_en : $c->name_fr,
                 'icon' => self::ICONS[$c->slug] ?? 'directory',
-                'count' => $this->listing($c->slug)->count(),
+                'count' => self::listing($c->slug)->count(),
             ])
             ->values();
 
@@ -225,7 +225,7 @@ class DirectoryController extends Controller
     private function sectorListing(string $slug): Builder
     {
         $active = ProviderCategory::where('is_active', true)->whereNull('parent_id')->where('slug', $slug)->exists();
-        $query = $active ? $this->listing($slug) : null;
+        $query = $active ? self::listing($slug) : null;
         abort_if($query === null, 404);
 
         return $query;
@@ -258,8 +258,8 @@ class DirectoryController extends Controller
         return $price !== null && ($min === null || $price >= $min) && ($max === null || $price < $max);
     }
 
-    /** Requête de la liste d'un secteur, ou null si le secteur n'a pas de liste dans l'application. */
-    private function listing(string $slug): ?Builder
+    /** Requête de la liste d'un secteur, ou null si le secteur n'a pas de liste dans l'application (partagée avec la recherche). */
+    public static function listing(string $slug): ?Builder
     {
         if ($slug === self::ART) {
             return ArtistProfile::query()

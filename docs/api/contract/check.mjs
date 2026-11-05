@@ -53,16 +53,31 @@ function validatorFor(pointer) {
   return validators.get(pointer);
 }
 
-/** Toutes les parties d'un schéma (allOf aplati ; pour oneOf/anyOf, la branche qui correspond au type). */
+/**
+ * Toutes les parties d'un schéma (allOf aplati ; pour oneOf/anyOf, la branche qui correspond le mieux à la donnée :
+ * null pour null, sinon, pour un objet, celle qui documente le plus de ses champs et à laquelle il en manque le moins).
+ */
 function parts(schema, data) {
   schema = deref(schema);
   if (!schema) return [];
   const out = [schema, ...(schema.allOf ?? []).flatMap((s) => parts(s, data))];
   for (const key of ['oneOf', 'anyOf']) {
-    const branch = (schema[key] ?? []).map(deref).find((b) => b.type !== 'null' || data === null);
+    const branches = (schema[key] ?? []).map(deref).filter((b) => (b.type === 'null') === (data === null));
+    const branch = branches.length > 1 && data && typeof data === 'object' && !Array.isArray(data)
+      ? branches.map((b) => [b, fit(b, data)]).reduce((best, cur) => (cur[1] > best[1] ? cur : best))[0]
+      : branches[0];
     if (branch) out.push(...parts(branch, data));
   }
   return out;
+}
+
+/** Adéquation d'une branche à un objet : champs documentés présents, moins les champs exigés absents. */
+function fit(branch, data) {
+  const ps = parts(branch, data);
+  const known = new Set(ps.flatMap((p) => Object.keys(p.properties ?? {})));
+  const required = new Set(ps.flatMap((p) => p.required ?? []));
+  const keys = Object.keys(data);
+  return keys.filter((k) => known.has(k)).length - [...required].filter((k) => !(k in data)).length * 2;
 }
 
 /** Champs présents dans la réponse mais absents de la documentation. */
@@ -243,6 +258,16 @@ await call('GET /sectors/restaurants/establishments?price=low → 422', 'GET', '
 await call('GET /sectors/inconnu/filters → 404', 'GET', '/sectors/{slug}/filters', { url: '/sectors/inconnu/filters', expect: 404 });
 await call('GET /sectors/inconnu/establishments → 404', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/inconnu/establishments', expect: 404 });
 await call('GET /sectors/hotels/establishments?per_page=99 → 422', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/hotels/establishments?per_page=99', expect: 422 });
+
+console.log('\nRecherche');
+await call('GET /search/suggestions', 'GET', '/search/suggestions', { url: '/search/suggestions?q=abidjan', expect: 200 });
+await call('GET /search/suggestions (1 caractère : vide)', 'GET', '/search/suggestions', { url: '/search/suggestions?q=a', expect: 200 });
+await call('GET /search (regroupé)', 'GET', '/search', { url: '/search?q=abidjan', expect: 200 });
+for (const type of ['establishment', 'event', 'article']) {
+  await call(`GET /search?type=${type}`, 'GET', '/search', { url: `/search?q=abidjan&type=${type}&per_page=2`, expect: 200 });
+}
+await call('GET /search (1 caractère) → 422', 'GET', '/search', { url: '/search?q=a', expect: 422 });
+await call('GET /search?type=photo → 422', 'GET', '/search', { url: '/search?q=abidjan&type=photo', expect: 422 });
 
 console.log('\nAssistant');
 // Une question réussie est journalisée (ai_chat_logs) : elle n'est posée qu'avec --auth (base jetable).
