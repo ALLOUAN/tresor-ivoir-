@@ -278,6 +278,8 @@ if (cat) await call(`GET /events?categorie=${cat}`, 'GET', '/events', { url: `/e
 
 console.log('\nCompte — accès refusés et validation');
 await call('GET /auth/me sans jeton → 401', 'GET', '/auth/me', { expect: 401 });
+await call('PUT /auth/me sans jeton → 401', 'PUT', '/auth/me', { body: {}, expect: 401 });
+await call('PUT /auth/password sans jeton → 401', 'PUT', '/auth/password', { body: {}, expect: 401 });
 await call('GET /auth/me jeton faux → 401', 'GET', '/auth/me', { token: '1|faux', expect: 401 });
 await call('POST /auth/logout sans jeton → 401', 'POST', '/auth/logout', { expect: 401 });
 await call('POST /auth/token/refresh sans jeton → 401', 'POST', '/auth/token/refresh', { expect: 401 });
@@ -315,6 +317,9 @@ if (withAuth) {
   await call('POST /auth/logout (appareil 2)', 'POST', '/auth/logout', { token: t2, expect: 200 });
   await call('GET /auth/me jeton déconnecté → 401', 'GET', '/auth/me', { token: t2, expect: 401 });
   await call('GET /auth/me appareil 1 toujours connecté', 'GET', '/auth/me', { token: t1, expect: 200 });
+  await call('PUT /auth/me', 'PUT', '/auth/me', { token: t1, body: { first_name: 'Contrôle', last_name: 'API', email, phone: '0708091011', locale: 'fr' }, expect: 200 });
+  await call('PUT /auth/me e-mail invalide → 422', 'PUT', '/auth/me', { token: t1, body: { first_name: 'Contrôle', last_name: 'API', email: 'faux' }, expect: 422 });
+  await call('PUT /auth/password mot de passe actuel faux → 422', 'PUT', '/auth/password', { token: t1, body: { current_password: 'faux-faux', new_password: 'Nouveau-2026!', new_password_confirmation: 'Nouveau-2026!' }, expect: 422 });
 
   console.log('\nPour vous (compte)');
   await call('GET /preferences', 'GET', '/preferences', { token: t1, expect: 200 });

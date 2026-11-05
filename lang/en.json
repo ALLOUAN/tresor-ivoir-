@@ -2852,5 +2852,7 @@
     "Impossible de calculer le montant de l'acompte pour cette chambre.": "The deposit for this room can't be calculated.",
     "Cette chambre n'est pas réservable en ligne.": "This room can't be booked online.",
     "Réservation annulée. Votre acompte de :amount FCFA vous sera remboursé.": "Booking cancelled. Your deposit of :amount FCFA will be refunded.",
-    "Réservation annulée. L'annulation intervient hors du délai d'annulation gratuite : l'acompte n'est pas remboursable.": "Booking cancelled. The cancellation is outside the free cancellation period: the deposit is not refundable."
+    "Réservation annulée. L'annulation intervient hors du délai d'annulation gratuite : l'acompte n'est pas remboursable.": "Booking cancelled. The cancellation is outside the free cancellation period: the deposit is not refundable.",
+    "Mot de passe modifié.": "Password changed.",
+    "Mot de passe actuel incorrect.": "Current password is incorrect."
 }

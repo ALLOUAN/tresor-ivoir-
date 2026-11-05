@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -26,30 +27,15 @@ class VisitorProfileController extends Controller
 
         $this->sanitizeEmptyUploads($request, ['avatar']);
 
-        $data = $request->validate([
-            'first_name' => ['required', 'string', 'max:100'],
-            'last_name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:20'],
+        $data = $request->validate(self::identityRules($user) + [
             'locale' => ['required', 'in:fr,en'],
-            'current_password' => ['nullable', 'required_with:new_password'],
-            'new_password' => ['nullable', 'confirmed', Password::min(8)],
-        ]);
+        ] + self::passwordRules());
 
-        $passwordChanged = false;
-        if (! empty($data['new_password'])) {
-            if (! Hash::check((string) $data['current_password'], (string) $user->password_hash)) {
-                return back()->withErrors([
-                    'current_password' => 'Mot de passe actuel incorrect.',
-                ])->withInput();
-            }
-
-            $user->password_hash = (string) $data['new_password'];
-            $passwordChanged = true;
+        if (! self::passwordMatches($user, $data)) {
+            return back()->withErrors([
+                'current_password' => 'Mot de passe actuel incorrect.',
+            ])->withInput();
         }
-
-        $emailChanged = mb_strtolower((string) $data['email']) !== mb_strtolower((string) $user->email);
-        $phoneChanged = ($data['phone'] ?: null) !== $user->phone;
 
         if ($this->hasUsableUploadedFile($request, 'avatar')) {
             $this->assertValidImage($request->file('avatar'), 'avatar', 3072);
@@ -57,11 +43,61 @@ class VisitorProfileController extends Controller
             $user->avatar_url = $this->storeUploadedFile($request->file('avatar'), 'avatars', 'user-'.$user->id);
         }
 
-        $user->first_name = $data['first_name'];
-        $user->last_name = $data['last_name'];
-        $user->email = mb_strtolower((string) $data['email']);
-        $user->phone = $data['phone'] ?: null;
-        $user->locale = $data['locale'];
+        self::save($user, $data, $request);
+
+        return back()->with('success', __('Profil mis à jour avec succès.'));
+    }
+
+    /** Identité modifiable par le visiteur — partagé avec l'application (Api\V1\Auth\ProfileController). */
+    public static function identityRules(User $user): array
+    {
+        return [
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:20'],
+        ];
+    }
+
+    /** Changement de mot de passe : actuel exigé avec le nouveau (8 caractères au moins, confirmé). */
+    public static function passwordRules(): array
+    {
+        return [
+            'current_password' => ['nullable', 'required_with:new_password'],
+            'new_password' => ['nullable', 'confirmed', Password::min(8)],
+        ];
+    }
+
+    /** Pas de nouveau mot de passe demandé, ou mot de passe actuel exact. */
+    public static function passwordMatches(User $user, array $data): bool
+    {
+        return empty($data['new_password']) || Hash::check((string) ($data['current_password'] ?? ''), (string) $user->password_hash);
+    }
+
+    /**
+     * Enregistre l'identité (et la langue, le mot de passe s'ils sont fournis) et journalise les changements sensibles
+     * (mot de passe, e-mail, téléphone). Le mot de passe actuel doit avoir été vérifié (passwordMatches).
+     */
+    public static function save(User $user, array $data, Request $request): void
+    {
+        $passwordChanged = false;
+        if (! empty($data['new_password'])) {
+            $user->password_hash = (string) $data['new_password'];
+            $passwordChanged = true;
+        }
+
+        $emailChanged = array_key_exists('email', $data) && mb_strtolower((string) $data['email']) !== mb_strtolower((string) $user->email);
+        $phoneChanged = array_key_exists('phone', $data) && ($data['phone'] ?: null) !== $user->phone;
+
+        if (array_key_exists('first_name', $data)) {
+            $user->first_name = $data['first_name'];
+            $user->last_name = $data['last_name'];
+            $user->email = mb_strtolower((string) $data['email']);
+            $user->phone = $data['phone'] ?: null;
+        }
+        if (! empty($data['locale'])) {
+            $user->locale = $data['locale'];
+        }
         $user->save();
 
         if ($passwordChanged) {
@@ -73,8 +109,6 @@ class VisitorProfileController extends Controller
         if ($phoneChanged) {
             \App\Services\AccountSecurityEventLogger::log($user, \App\Models\AccountSecurityEvent::TYPE_PHONE_CHANGED, $request);
         }
-
-        return back()->with('success', __('Profil mis à jour avec succès.'));
     }
 
     // ── HELPERS UPLOAD (mêmes garde-fous que LoginBackgroundImageController) ──

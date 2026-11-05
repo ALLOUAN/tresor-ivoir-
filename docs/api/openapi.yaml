@@ -232,6 +232,78 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+    put:
+      tags: [Compte]
+      operationId: updateMe
+      summary: Modifier son profil
+      description: Prénom, nom, e-mail (unique, enregistré en minuscules), téléphone, langue — mêmes règles que « Mon profil » du site ; changements d'e-mail et de téléphone journalisés.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [first_name, last_name, email]
+              properties:
+                first_name: { type: string, maxLength: 100 }
+                last_name: { type: string, maxLength: 100 }
+                email: { type: string, format: email, maxLength: 255 }
+                phone: { type: [string, 'null'], maxLength: 20 }
+                locale: { type: [string, 'null'], enum: [fr, en, null], description: "Absente : inchangée." }
+      responses:
+        '200':
+          description: Profil mis à jour.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, message]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+                  message: { type: string }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/password:
+    put:
+      tags: [Compte]
+      operationId: changePassword
+      summary: Changer le mot de passe
+      description: Mot de passe actuel exigé ; nouveau mot de passe de 8 caractères au moins, confirmé (mêmes règles que le site). L'appareil reste connecté ; le changement est journalisé.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, new_password, new_password_confirmation]
+              properties:
+                current_password: { type: string }
+                new_password: { type: string, minLength: 8 }
+                new_password_confirmation: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/Message'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /auth/logout:
     post:
       tags: [Compte]
