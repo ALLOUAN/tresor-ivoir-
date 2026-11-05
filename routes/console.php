@@ -23,6 +23,9 @@ Schedule::command('providers:response-stats')->dailyAt('04:30')->withoutOverlapp
 Schedule::command('payouts:auto-transfer')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('art:release-pending')->dailyAt('06:30');
 Schedule::command('tours:process')->dailyAt('07:00')->withoutOverlapping();
+// Alertes des membres de l'application (notifications push et espace du site).
+Schedule::command('alerts:send nearby-events')->dailyAt('09:00')->withoutOverlapping();
+Schedule::command('alerts:send suggestions')->weeklyOn(6, '10:00')->withoutOverlapping();
 Schedule::command('leisure:waitlist')->everyTenMinutes()->withoutOverlapping();
 // Comptes clients / prestataires jamais confirmés par e-mail : supprimés 30 jours après leur création (sans activité).
 // Audience du site : lignes journalières anonymes conservées 400 jours.

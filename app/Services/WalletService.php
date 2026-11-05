@@ -129,6 +129,13 @@ class WalletService
                 route('provider.reservations.show', $reservation),
             ));
         }
+
+        // Voyageur avec un compte : alerte dans son espace et sur ses appareils (application mobile).
+        try {
+            app(\App\Services\Alerts\MemberAlerts::class)->bookingConfirmed($reservation);
+        } catch (\Throwable $e) {
+            report($e); // une alerte ne doit jamais bloquer la confirmation d'un paiement
+        }
     }
 
     /**

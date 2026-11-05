@@ -2854,5 +2854,12 @@
     "Réservation annulée. Votre acompte de :amount FCFA vous sera remboursé.": "Booking cancelled. Your deposit of :amount FCFA will be refunded.",
     "Réservation annulée. L'annulation intervient hors du délai d'annulation gratuite : l'acompte n'est pas remboursable.": "Booking cancelled. The cancellation is outside the free cancellation period: the deposit is not refundable.",
     "Mot de passe modifié.": "Password changed.",
-    "Mot de passe actuel incorrect.": "Current password is incorrect."
+    "Mot de passe actuel incorrect.": "Current password is incorrect.",
+    ":place, du :from au :to : votre acompte est bien reçu.": ":place, :from to :to: your deposit has been received.",
+    "Pendant votre séjour à :city": "During your stay in :city",
+    "Près de chez vous, à :city": "Near you, in :city",
+    ":title — :date.": ":title — :date.",
+    "De nouvelles idées pour vous": "New ideas for you",
+    ":title et 1 autre suggestion choisie selon vos goûts.": ":title and 1 other suggestion picked for your tastes.",
+    ":title et :count autres suggestions choisies selon vos goûts.": ":title and :count other suggestions picked for your tastes."
 }
