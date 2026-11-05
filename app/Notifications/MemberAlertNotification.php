@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Models\NotificationPreference;
+use App\Models\User;
 use App\Notifications\Channels\PushChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -29,7 +31,10 @@ class MemberAlertNotification extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['database', PushChannel::class];
+        // L'alerte reste dans l'espace du membre ; la notification push suit ses réglages (type coupé : pas de push).
+        $push = ! $notifiable instanceof User || NotificationPreference::allows($notifiable, $this->type);
+
+        return $push ? ['database', PushChannel::class] : ['database'];
     }
 
     public function toArray(object $notifiable): array

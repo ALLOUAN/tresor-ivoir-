@@ -136,6 +136,20 @@ class MemberAlertsTest extends TestCase
         $this->assertSame(2, app(MemberAlerts::class)->nearbyEvents(), 'au plus deux par passage');
     }
 
+    public function test_switched_off_alert_types_are_not_sent(): void
+    {
+        $this->withDevice($this->member);
+        DB::table('ai_profiles')->insert(['user_id' => $this->member->id, 'interests' => '[]', 'home_city_id' => $this->abidjan->id, 'created_at' => now(), 'updated_at' => now()]);
+        $this->event('Nuit de l\'Ivoire', 'Abidjan', 2);
+        \App\Models\NotificationPreference::change($this->member, ['nearby_event' => false]);
+
+        $this->assertSame(0, app(MemberAlerts::class)->nearbyEvents());
+        $this->assertSame(0, DB::table('member_alerts')->count(), 'rien de noté : l\'alerte partira si le membre la réactive');
+
+        \App\Models\NotificationPreference::change($this->member, ['nearby_event' => true]);
+        $this->assertSame(1, app(MemberAlerts::class)->nearbyEvents());
+    }
+
     public function test_new_suggestions_weekly_when_at_least_two_are_new(): void
     {
         $this->withDevice($this->member);

@@ -66,7 +66,7 @@ tags:
   - name: Recherche
     description: Recherche globale — établissements de tout l'annuaire, événements et articles, avec suggestions pendant la saisie.
   - name: Notifications
-    description: Jetons de notification push (Firebase Cloud Messaging) des installations de l'application.
+    description: Notifications push (jetons des appareils), centre de notifications du membre et réglages par type d'alerte.
   - name: Réservation
     description: Réserver un hébergement — disponibilité, devis, réservation et paiement (mêmes règles que la page de l'hébergement).
   - name: Assistant
@@ -1875,6 +1875,154 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      summary: Centre de notifications
+      description: |
+        Les notifications du membre, les plus récentes d'abord (20 par page) : alertes (réservation confirmée, événement à
+        proximité, nouvelles suggestions) et messages du site — les mêmes que « Notifications » de son espace.
+        `meta.unread` : nombre de non lues.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/Page'
+      responses:
+        '200':
+          description: Notifications.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/NotificationItem' } }
+                  meta:
+                    type: object
+                    additionalProperties: false
+                    required: [current_page, last_page, per_page, total, unread]
+                    properties:
+                      current_page: { type: integer, minimum: 1 }
+                      last_page: { type: integer, minimum: 1 }
+                      per_page: { type: integer, minimum: 1 }
+                      total: { type: integer, minimum: 0 }
+                      unread: { type: integer, minimum: 0 }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /notifications/read-all:
+    post:
+      tags: [Notifications]
+      operationId: readAllNotifications
+      summary: Tout marquer comme lu
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: Plus rien de non lu.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [unread]
+                    properties:
+                      unread: { type: integer, const: 0 }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      operationId: readNotification
+      summary: Marquer une notification comme lue
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Notification lue.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/NotificationItem' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /notification-settings:
+    get:
+      tags: [Notifications]
+      operationId: getNotificationSettings
+      summary: Réglages des alertes
+      description: Chaque type d'alerte et s'il est activé (tous le sont par défaut).
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: Réglages.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationSettings' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    put:
+      tags: [Notifications]
+      operationId: updateNotificationSettings
+      summary: Modifier les réglages des alertes
+      description: |
+        Types non cités inchangés. Réservations coupées : l'alerte reste dans le centre de notifications, sans notification
+        push. Événements à proximité ou suggestions coupés : ces alertes ne sont plus envoyées.
+      security:
+        - sanctum: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                booking: { type: boolean }
+                nearby_event: { type: boolean }
+                suggestions: { type: boolean }
+      responses:
+        '200':
+          description: Réglages enregistrés.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationSettings' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /assistant/messages:
     post:
       tags: [Assistant]
@@ -2981,6 +3129,34 @@ components:
           properties:
             registered: { type: boolean }
             linked: { type: boolean, description: "Rattaché au membre connecté (ses alertes arrivent sur cet appareil)." }
+
+    NotificationItem:
+      type: object
+      additionalProperties: false
+      required: [id, type, title, message, path, url, read, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [booking, nearby_event, suggestions, system] }
+        title: { type: string }
+        message: { type: string }
+        path: { type: [string, 'null'], description: "Écran de l'application, sinon chemin de la page du site." }
+        url: { type: [string, 'null'], format: uri }
+        read: { type: boolean }
+        created_at: { type: [string, 'null'], format: date-time }
+
+    NotificationSettings:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [booking, nearby_event, suggestions]
+          properties:
+            booking: { type: boolean, description: Réservation confirmée. }
+            nearby_event: { type: boolean, description: "Événement dans votre ville ou pendant un séjour enregistré." }
+            suggestions: { type: boolean, description: Nouvelles suggestions « Pour vous ». }
 
     EstablishmentCard:
       type: object

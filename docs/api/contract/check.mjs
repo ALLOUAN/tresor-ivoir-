@@ -383,6 +383,13 @@ if (withAuth) {
   await call('PUT /devices connecté → 200', 'PUT', '/devices', { token: t1, body: { token: push, platform: 'android' }, expect: 200 });
   await call('PUT /devices plateforme inconnue → 422', 'PUT', '/devices', { body: { token: push, platform: 'windows' }, expect: 422 });
   await call('POST /devices/unregister', 'POST', '/devices/unregister', { body: { token: push }, expect: 200 });
+  await call('GET /notifications sans jeton → 401', 'GET', '/notifications', { expect: 401 });
+  await call('GET /notifications', 'GET', '/notifications', { token: t1, expect: 200 });
+  await call('POST /notifications/read-all', 'POST', '/notifications/read-all', { token: t1, expect: 200 });
+  await call('POST /notifications/{id}/read inconnue → 404', 'POST', '/notifications/{id}/read', { url: '/notifications/00000000-0000-4000-8000-000000000000/read', token: t1, expect: 404 });
+  await call('GET /notification-settings', 'GET', '/notification-settings', { token: t1, expect: 200 });
+  await call('PUT /notification-settings', 'PUT', '/notification-settings', { token: t1, body: { suggestions: false }, expect: 200 });
+  await call('PUT /notification-settings invalide → 422', 'PUT', '/notification-settings', { token: t1, body: { booking: 'oui' }, expect: 422 });
 
   console.log('\nFavoris');
   const ev = (await call('GET /events (pour un favori)', 'GET', '/events', { url: '/events?per_page=1', expect: 200 })).json?.data?.[0];

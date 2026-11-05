@@ -4,6 +4,7 @@ namespace App\Services\Alerts;
 
 use App\Http\Controllers\Api\V1\RecommendationController;
 use App\Models\Event;
+use App\Models\NotificationPreference;
 use App\Models\Reservation;
 use App\Models\TripPlan;
 use App\Models\User;
@@ -31,6 +32,9 @@ class MemberAlerts
     public const NEARBY_EVENT = 'nearby_event';
 
     public const SUGGESTIONS = 'suggestions';
+
+    /** Types d'alertes, dans l'ordre des réglages. */
+    public const TYPES = [self::BOOKING, self::NEARBY_EVENT, self::SUGGESTIONS];
 
     /** Événements annoncés au plus, par membre et par passage. */
     public const EVENTS_PER_RUN = 2;
@@ -79,7 +83,7 @@ class MemberAlerts
         $byCity = $events->groupBy(fn (Event $e) => self::fold($e->city));
         $sent = 0;
 
-        foreach ($this->appMembers() as $user) {
+        foreach ($this->appMembers(self::NEARBY_EVENT) as $user) {
             $count = 0;
             foreach ($this->placesOf($user, $now) as $place) {
                 foreach ($byCity->get(self::fold($place['city']), collect()) as $event) {
@@ -116,7 +120,7 @@ class MemberAlerts
         $now ??= now();
         $sent = 0;
 
-        foreach ($this->appMembers() as $user) {
+        foreach ($this->appMembers(self::SUGGESTIONS) as $user) {
             $previous = DB::table('member_alerts')->where('user_id', $user->id)->where('kind', self::SUGGESTIONS)->orderByDesc('id')->limit(6)->get();
             if ($previous->isNotEmpty() && Carbon::parse($previous->first()->created_at)->gt($now->copy()->subDays(7))) {
                 continue; // au plus une alerte par semaine
@@ -181,10 +185,10 @@ class MemberAlerts
         return $places;
     }
 
-    /** Membres qui utilisent l'application (au moins un appareil enregistré). @return Collection<int, User> */
-    private function appMembers(): Collection
+    /** Membres qui utilisent l'application (au moins un appareil) et n'ont pas coupé ce type d'alerte. @return Collection<int, User> */
+    private function appMembers(string $type): Collection
     {
-        return User::whereHas('deviceTokens')->orderBy('id')->get();
+        return User::whereHas('deviceTokens')->orderBy('id')->get()->filter(fn (User $u) => NotificationPreference::allows($u, $type))->values();
     }
 
     /** Note l'alerte ; false si elle a déjà été envoyée (même membre, même sujet). */
