@@ -347,6 +347,16 @@ for (const slug of siteSlugs) await call(`GET /tourist-sites/${slug}`, 'GET', '/
 await call('GET /tourist-cities/inexistante → 404', 'GET', '/tourist-cities/{slug}', { url: '/tourist-cities/ville-inexistante', expect: 404 });
 await call('GET /tourist-sites/inexistant → 404', 'GET', '/tourist-sites/{slug}', { url: '/tourist-sites/site-inexistant', expect: 404 });
 
+console.log('\nCultures — peuples, page d\'un peuple');
+const cdomains = await call('GET /cultural-domains', 'GET', '/cultural-domains', { expect: 200 });
+const cpeoples = await call('GET /cultural-peoples', 'GET', '/cultural-peoples', { expect: 200 });
+const cdom = cdomains.json?.data?.[0]?.slug;
+if (cdom) await call(`GET /cultural-peoples?domaine=${cdom}`, 'GET', '/cultural-peoples', { url: `/cultural-peoples?domaine=${cdom}&zone=Nord`, expect: 200 });
+for (const p of cpeoples.json?.data ?? []) {
+  await call(`GET /cultural-peoples/${p.slug}`, 'GET', '/cultural-peoples/{slug}', { url: `/cultural-peoples/${encodeURIComponent(p.slug)}`, lang: p.id % 2 ? 'en' : 'fr', expect: 200 });
+}
+await call('GET /cultural-peoples/inexistant → 404', 'GET', '/cultural-peoples/{slug}', { url: '/cultural-peoples/peuple-inexistant', expect: 404 });
+
 console.log('\nCompte — accès refusés et validation');
 await call('GET /auth/me sans jeton → 401', 'GET', '/auth/me', { expect: 401 });
 await call('PUT /auth/me sans jeton → 401', 'PUT', '/auth/me', { body: {}, expect: 401 });

@@ -70,7 +70,7 @@ tags:
   - name: Notifications
     description: Notifications push (jetons des appareils), centre de notifications du membre et réglages par type d'alerte.
   - name: Culture
-    description: Patrimoine culturel — audioguides des éléments culturels (page /elements-culturels du site).
+    description: Patrimoine culturel — peuples (pages /cultures), domaines et audioguides des éléments culturels.
   - name: QR codes
     description: QR codes imprimés par l'administration (plaques, affiches) — où ils mènent quand l'application les scanne.
   - name: Réservation
@@ -2170,6 +2170,79 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /cultural-domains:
+    get:
+      tags: [Culture]
+      operationId: listCulturalDomains
+      summary: Domaines culturels
+      description: Domaines racines actifs (Masques, Musique…), dans l'ordre d'affichage — filtre de la liste des peuples.
+      responses:
+        '200':
+          description: Domaines.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/CulturalDomain' } }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /cultural-peoples:
+    get:
+      tags: [Culture]
+      operationId: listCulturalPeoples
+      summary: Peuples de Côte d'Ivoire
+      description: |
+        Tous les peuples actifs (non paginé), mis en avant d'abord — page /cultures du site. `domaine` : peuples cités par
+        un élément culturel de ce domaine ou de ses sous-domaines ; `zone` : libellé de la zone (« Nord »…).
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: domaine, in: query, schema: { type: string, maxLength: 120 }, example: masques-arts-sacres }
+        - { name: zone, in: query, schema: { type: string, maxLength: 60 }, example: Ouest }
+      responses:
+        '200':
+          description: Peuples.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/CulturalPeople' } }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /cultural-peoples/{slug}:
+    get:
+      tags: [Culture]
+      operationId: getCulturalPeople
+      summary: Page d'un peuple
+      description: Présentation, histoire, repères, bannières, sources, éléments culturels (avec le rôle du peuple) et autres peuples — page /cultures/{slug}.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string }, example: baoule }
+      responses:
+        '200':
+          description: Page du peuple.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/CulturalPeopleDetail' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /audio-guides:
     get:
       tags: [Culture]
@@ -3558,6 +3631,97 @@ components:
                   value: { type: string }
             sources: { type: array, items: { $ref: '#/components/schemas/TouristSource' } }
             related: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/TouristSite' } }
+      unevaluatedProperties: false
+
+    CulturalDomain:
+      type: object
+      required: [id, slug, name, color, image]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        color: { type: [string, 'null'], description: Couleur hexadécimale. }
+        image: { type: [string, 'null'], format: uri }
+
+    CulturalPeople:
+      type: object
+      required: [id, slug, name, zone, zone_key, language_family, language, population, cultural_capital, image, is_featured, web_url]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        zone: { type: [string, 'null'], description: Zone saisie (« Nord »…). }
+        zone_key: { type: [string, 'null'], enum: [north, south, east, west, centre, null], description: Clé stable de la zone (regroupement et traduction). }
+        language_family: { type: [string, 'null'], examples: ['Kwa (Akan)'] }
+        language: { type: [string, 'null'] }
+        population: { type: [integer, 'null'], minimum: 0 }
+        cultural_capital: { type: [string, 'null'], description: Ville de référence. }
+        image: { type: [string, 'null'], format: uri }
+        is_featured: { type: boolean }
+        web_url: { type: string, format: uri }
+
+    CulturalElement:
+      type: object
+      required: [id, slug, name, short_description, image, domain, unesco_status, is_featured, web_url]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        short_description: { type: [string, 'null'], description: Texte simple (balises retirées). }
+        image: { type: [string, 'null'], format: uri }
+        domain:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [slug, name, color]
+              properties:
+                slug: { type: string }
+                name: { type: string }
+                color: { type: [string, 'null'] }
+            - { type: 'null' }
+        unesco_status: { type: [string, 'null'] }
+        is_featured: { type: boolean }
+        web_url: { type: string, format: uri }
+
+    CulturalPeopleDetail:
+      allOf:
+        - $ref: '#/components/schemas/CulturalPeople'
+        - type: object
+          required: [description, history, facts, banners, sources, domains, elements, others]
+          properties:
+            description: { type: [string, 'null'] }
+            history: { type: [string, 'null'] }
+            facts:
+              type: array
+              description: Repères (« Grand groupe », « Grande fête »…).
+              items:
+                type: object
+                additionalProperties: false
+                required: [label, value]
+                properties:
+                  label: { type: [string, 'null'] }
+                  value: { type: string }
+            banners: { type: array, items: { type: string, format: uri } }
+            sources: { type: array, items: { $ref: '#/components/schemas/TouristSource' } }
+            domains:
+              type: array
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/CulturalDomain'
+                  - type: object
+                    required: [elements_count]
+                    properties:
+                      elements_count: { type: integer, minimum: 1 }
+            elements:
+              type: array
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/CulturalElement'
+                  - type: object
+                    required: [role]
+                    properties:
+                      role: { type: [string, 'null'], description: "Rôle du peuple (« peuple d'origine »…)." }
+            others: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/CulturalPeople' } }
       unevaluatedProperties: false
 
     EstablishmentCard:
