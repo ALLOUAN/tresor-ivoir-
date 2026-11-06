@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1\Culture;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\CulturalDomainResource;
+use App\Http\Resources\Api\V1\CulturalElementDetailResource;
+use App\Http\Resources\Api\V1\CulturalElementResource;
 use App\Http\Resources\Api\V1\CulturalPeopleDetailResource;
 use App\Http\Resources\Api\V1\CulturalPeopleResource;
 use App\Models\CulturalDomain;
@@ -69,5 +71,49 @@ class CultureController extends Controller
             ->orderByDesc('is_featured')->orderBy('sort_order')->limit(4)->get();
 
         return new CulturalPeopleDetailResource($people, $elements, $others);
+    }
+
+    /**
+     * GET /api/v1/cultural-elements?domaine=slug&q=texte&page=&per_page= — éléments culturels actifs, mis en avant
+     * d'abord ; domaine : ce domaine et ses sous-domaines.
+     */
+    public function elements(Request $request): AnonymousResourceCollection
+    {
+        $v = $request->validate([
+            'domaine' => ['nullable', 'string', 'max:120'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        $query = CulturalElement::with('domain')->where('is_active', 1);
+        if (! empty($v['domaine'])) {
+            $domain = CulturalDomain::where('slug', $v['domaine'])->where('is_active', 1)->first();
+            $query->whereIn('domain_id', $domain ? $domain->children()->pluck('id')->push($domain->id) : [0]);
+        }
+        if (! empty($v['q'])) {
+            $term = $v['q'];
+            $query->where(fn ($w) => $w->where('name', 'like', "%{$term}%")->orWhere('short_description', 'like', "%{$term}%"));
+        }
+
+        return CulturalElementResource::collection(
+            $query->orderByDesc('is_featured')->orderBy('sort_order')->orderBy('name')->paginate($v['per_page'] ?? 20)->withQueryString()
+        );
+    }
+
+    /**
+     * GET /api/v1/cultural-elements/{slug} — page d'un élément (comme le site : consultation comptée), avec ses
+     * peuples, ses villes et 4 éléments du même domaine.
+     */
+    public function element(string $slug): CulturalElementDetailResource
+    {
+        $element = CulturalElement::with(['domain', 'media'])->where('slug', $slug)->where('is_active', 1)->firstOrFail();
+        $element->incrementViews();
+
+        $peoples = $element->peoples->where('is_active', true)->values();
+        $cities = $element->cities->where('is_active', true)->values()->each(fn ($c) => $c->loadCount(['sites' => fn ($q) => $q->where('is_active', 1)]));
+        $related = CulturalElement::with('domain')->where('domain_id', $element->domain_id)->where('id', '!=', $element->id)
+            ->where('is_active', 1)->orderByDesc('is_featured')->orderBy('sort_order')->limit(4)->get();
+
+        return new CulturalElementDetailResource($element, $peoples, $cities, $related);
     }
 }

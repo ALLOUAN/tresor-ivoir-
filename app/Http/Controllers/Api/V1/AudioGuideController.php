@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\Api\V1\Concerns\FormatsValues;
+use App\Http\Resources\Api\V1\AudioGuideResource;
 use App\Models\CulturalElementMedia;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,8 +14,6 @@ use Illuminate\Http\Request;
  */
 class AudioGuideController extends Controller
 {
-    use FormatsValues;
-
     /** GET /api/v1/audio-guides?page=&per_page= — éléments mis en avant d'abord, puis dans l'ordre du site. */
     public function index(Request $request): JsonResponse
     {
@@ -39,31 +37,8 @@ class AudioGuideController extends Controller
             ->withQueryString();
 
         return response()->json([
-            'data' => collect($page->items())->map(fn (CulturalElementMedia $m) => $this->item($m))->values(),
+            'data' => AudioGuideResource::collection(collect($page->items()))->resolve($request),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total()],
         ]);
-    }
-
-    /** @return array<string, mixed> */
-    private function item(CulturalElementMedia $m): array
-    {
-        $e = $m->element;
-        $web = route('cultural.element', $e->slug);
-
-        return [
-            'id' => $m->id,
-            'title' => trim((string) $m->caption) !== '' ? trim($m->caption) : $e->name,
-            'audio_url' => $this->absoluteUrl($m->url),
-            'duration' => $m->duree_secondes ? (int) $m->duree_secondes : null,
-            'element' => [
-                'id' => $e->id,
-                'name' => $e->name,
-                'summary' => $e->localized('short_description') ? trim(strip_tags($e->localized('short_description'))) : null,
-                'domain' => $e->domain?->name,
-                'image' => $this->absoluteUrl($m->thumbnail_url ?: ($e->cover_image ?: $e->thumbnail)),
-                'web_url' => $web,
-                'path' => parse_url($web, PHP_URL_PATH),
-            ],
-        ];
     }
 }

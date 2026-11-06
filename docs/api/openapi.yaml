@@ -2243,6 +2243,59 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /cultural-elements:
+    get:
+      tags: [Culture]
+      operationId: listCulturalElements
+      summary: Éléments culturels
+      description: Éléments actifs (masques, danses, plats…), mis en avant d'abord, page par page. `domaine` comprend ses sous-domaines.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: domaine, in: query, schema: { type: string, maxLength: 120 }, example: masques-arts-sacres }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, example: masque }
+        - $ref: '#/components/parameters/Page'
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Une page d'éléments.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedEnvelope'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/CulturalElement' } }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /cultural-elements/{slug}:
+    get:
+      tags: [Culture]
+      operationId: getCulturalElement
+      summary: Page d'un élément culturel
+      description: Page /elements-culturels/{slug} ; la consultation est comptée. Élément désactivé → 404.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string }, example: balafon-senoufo }
+      responses:
+        '200':
+          description: Page de l'élément.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/CulturalElementDetail' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /audio-guides:
     get:
       tags: [Culture]
@@ -3722,6 +3775,71 @@ components:
                     properties:
                       role: { type: [string, 'null'], description: "Rôle du peuple (« peuple d'origine »…)." }
             others: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/CulturalPeople' } }
+      unevaluatedProperties: false
+
+    CulturalElementDetail:
+      allOf:
+        - $ref: '#/components/schemas/CulturalElement'
+        - type: object
+          required: [description, origin, risk, website, best_periods, practical_info, photos, videos, audio_guides, peoples, cities, sources, related]
+          properties:
+            description: { type: [string, 'null'], description: Texte simple ; à défaut la description courte. }
+            origin: { type: [string, 'null'], description: Origine historique. }
+            risk:
+              type: [string, 'null']
+              enum: [stable, vulnerable, endangered, extinct, null]
+              description: Niveau de sauvegarde.
+            website: { type: [string, 'null'], format: uri }
+            best_periods:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [label, month]
+                properties:
+                  label: { type: string, description: Libellé saisi (en français). }
+                  month: { type: [integer, 'null'], minimum: 1, maximum: 12, description: Mois (1 = janvier) ; null si ce n'est pas un mois. }
+            practical_info:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [label, value]
+                properties:
+                  label: { type: [string, 'null'] }
+                  value: { type: string }
+            photos:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [url, caption]
+                properties:
+                  url: { type: string, format: uri }
+                  caption: { type: [string, 'null'] }
+            videos:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [url, thumbnail, caption]
+                properties:
+                  url: { type: string, format: uri }
+                  thumbnail: { type: [string, 'null'], format: uri }
+                  caption: { type: [string, 'null'] }
+            audio_guides: { type: array, items: { $ref: '#/components/schemas/AudioGuide' }, description: Même forme que /audio-guides. }
+            peoples:
+              type: array
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/CulturalPeople'
+                  - type: object
+                    required: [role]
+                    properties:
+                      role: { type: [string, 'null'] }
+            cities: { type: array, items: { $ref: '#/components/schemas/TouristCity' }, description: Villes touristiques où le découvrir. }
+            sources: { type: array, items: { $ref: '#/components/schemas/TouristSource' } }
+            related: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/CulturalElement' } }
       unevaluatedProperties: false
 
     EstablishmentCard:

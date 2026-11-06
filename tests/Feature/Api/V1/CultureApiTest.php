@@ -86,4 +86,54 @@ class CultureApiTest extends TestCase
         $this->getJson('/api/v1/cultural-peoples/dan')->assertJsonPath('data.elements.1.role', null)->assertJsonPath('data.banners', []);
         $this->getJson('/api/v1/cultural-peoples/cache')->assertNotFound();
     }
+
+    public function test_elements_list_by_domain_and_search_paginated(): void
+    {
+        $this->getJson('/api/v1/cultural-elements')->assertOk()
+            ->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('data.0.slug', 'masque-goli')
+            ->assertJsonPath('data.0.short_description', 'Un trésor');
+        $this->assertSame(['masque-goli', 'masque-gu'], array_column($this->getJson('/api/v1/cultural-elements?domaine=masques')->json('data'), 'slug'), 'sous-domaines compris');
+        $this->assertSame(['kedjenou'], array_column($this->getJson('/api/v1/cultural-elements?q=kedj')->json('data'), 'slug'));
+        $this->getJson('/api/v1/cultural-elements?domaine=inconnu')->assertJsonPath('meta.total', 0);
+        $this->getJson('/api/v1/cultural-elements?per_page=1')->assertJsonPath('meta.last_page', 3);
+        $this->getJson('/api/v1/cultural-elements?per_page=99')->assertStatus(422);
+    }
+
+    public function test_element_page_with_safeguard_periods_media_peoples_cities_and_related(): void
+    {
+        $man = \App\Models\TouristCity::create(['name' => 'Man', 'slug' => 'man', 'is_active' => true]);
+        $closed = \App\Models\TouristCity::create(['name' => 'Fermée', 'slug' => 'fermee', 'is_active' => false]);
+        $goli = CulturalElement::where('slug', 'masque-goli')->first();
+        $goli->update([
+            'description' => '<p>Masque <b>sacré</b> baoulé.</p>', 'origine_historique' => 'Venu des Wan.', 'niveau_risque' => 'vulnerable',
+            'unesco_status' => ' ', 'meilleure_periode' => ['Décembre', 'Pâques', ''], 'city_ids' => [$man->id, $closed->id],
+            'practical_info' => [['label' => 'Occasions', 'value' => 'Funérailles'], ['label' => 'Vide', 'value' => '']],
+            'sources' => [['label' => 'Musée', 'url' => 'https://musee.ci']],
+        ]);
+        \App\Models\CulturalElementMedia::create(['element_id' => $goli->id, 'type' => 'photo', 'url' => '/storage/goli.jpg', 'caption' => 'Goli', 'sort_order' => 1]);
+        \App\Models\CulturalElementMedia::create(['element_id' => $goli->id, 'type' => 'audio', 'url' => '/storage/goli.mp3', 'caption' => 'Chant du Goli', 'duree_secondes' => 80]);
+
+        $this->getJson('/api/v1/cultural-elements/masque-goli', ['Accept-Language' => 'fr'])->assertOk()
+            ->assertJsonPath('data.description', 'Masque sacré baoulé.')
+            ->assertJsonPath('data.origin', 'Venu des Wan.')
+            ->assertJsonPath('data.risk', 'vulnerable')
+            ->assertJsonPath('data.unesco_status', null)
+            ->assertJsonPath('data.best_periods', [['label' => 'Décembre', 'month' => 12], ['label' => 'Pâques', 'month' => null]])
+            ->assertJsonPath('data.practical_info', [['label' => 'Occasions', 'value' => 'Funérailles']])
+            ->assertJsonPath('data.photos.0.caption', 'Goli')
+            ->assertJsonPath('data.audio_guides.0.title', 'Chant du Goli')
+            ->assertJsonPath('data.audio_guides.0.duration', 80)
+            ->assertJsonPath('data.audio_guides.0.element.path', '/elements-culturels/masque-goli')
+            ->assertJsonPath('data.peoples.0.slug', 'baoule')
+            ->assertJsonPath('data.peoples.0.role', "peuple d'origine")
+            ->assertJsonPath('data.cities.0.slug', 'man')
+            ->assertJsonCount(1, 'data.cities')
+            ->assertJsonPath('data.sources.0.url', 'https://musee.ci')
+            ->assertJsonCount(0, 'data.related', 'seul élément du sous-domaine');
+        $this->assertSame(1, CulturalElement::where('slug', 'masque-goli')->value('views_count'));
+
+        $this->getJson('/api/v1/cultural-elements/brouillon')->assertNotFound();
+        $this->getJson('/api/v1/audio-guides')->assertOk()->assertJsonPath('data.0.title', 'Chant du Goli');
+    }
 }

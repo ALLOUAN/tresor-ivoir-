@@ -355,6 +355,17 @@ if (cdom) await call(`GET /cultural-peoples?domaine=${cdom}`, 'GET', '/cultural-
 for (const p of cpeoples.json?.data ?? []) {
   await call(`GET /cultural-peoples/${p.slug}`, 'GET', '/cultural-peoples/{slug}', { url: `/cultural-peoples/${encodeURIComponent(p.slug)}`, lang: p.id % 2 ? 'en' : 'fr', expect: 200 });
 }
+const elementSlugs = [];
+for (let page = 1; page <= 5; page++) {
+  const r = await call(`GET /cultural-elements page ${page}`, 'GET', '/cultural-elements', { url: `/cultural-elements?per_page=50&page=${page}`, expect: 200 });
+  elementSlugs.push(...(r.json?.data ?? []).map((e) => e.slug));
+  if (!r.json?.links?.next) break;
+}
+if (cdom) await call(`GET /cultural-elements?domaine=${cdom}`, 'GET', '/cultural-elements', { url: `/cultural-elements?domaine=${cdom}&q=a`, expect: 200 });
+await call('GET /cultural-elements?per_page=99 → 422', 'GET', '/cultural-elements', { url: '/cultural-elements?per_page=99', expect: 422 });
+// Pages des éléments : les 25 premières (assez pour couvrir les cas, sans dépasser la limite d'appels).
+for (const slug of elementSlugs.slice(0, 25)) await call(`GET /cultural-elements/${slug}`, 'GET', '/cultural-elements/{slug}', { url: `/cultural-elements/${encodeURIComponent(slug)}`, expect: 200 });
+await call('GET /cultural-elements/inexistant → 404', 'GET', '/cultural-elements/{slug}', { url: '/cultural-elements/element-inexistant', expect: 404 });
 await call('GET /cultural-peoples/inexistant → 404', 'GET', '/cultural-peoples/{slug}', { url: '/cultural-peoples/peuple-inexistant', expect: 404 });
 
 console.log('\nCompte — accès refusés et validation');
