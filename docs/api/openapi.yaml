@@ -53,6 +53,8 @@ tags:
     description: Écran d'accueil et sélection « Pour vous » (moteur de recommandation).
   - name: Événements
     description: Agenda culturel — mêmes règles que la page /evenements du site.
+  - name: Tourisme
+    description: Villes touristiques, page d'une ville et fiches des sites (pages /tourisme du site).
   - name: Pour vous
     description: Questionnaire de préférences et données de personnalisation du moteur de recommandation.
   - name: Autour de moi
@@ -675,6 +677,104 @@ paths:
                               type: integer
                               minimum: 0
                               description: Événements publiés à venir ou en cours.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /tourist-categories:
+    get:
+      tags: [Tourisme]
+      operationId: listTouristCategories
+      summary: Catégories touristiques
+      description: Catégories actives (Plages, Parcs…), dans l'ordre d'affichage — filtre de la liste des villes.
+      responses:
+        '200':
+          description: Catégories.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/TouristCategory' } }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /tourist-cities:
+    get:
+      tags: [Tourisme]
+      operationId: listTouristCities
+      summary: Villes touristiques
+      description: |
+        Toutes les villes actives (une quarantaine, non paginé), mises en avant d'abord — page /tourisme du site.
+        `categorie` : villes qui ont un site ou un hébergement de cette catégorie ; `q` : nom, région ou district.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: categorie, in: query, schema: { type: string, maxLength: 120 }, example: plages-lagunes }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, example: Man }
+      responses:
+        '200':
+          description: Villes.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/TouristCity' } }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /tourist-cities/{slug}:
+    get:
+      tags: [Tourisme]
+      operationId: getTouristCity
+      summary: Page d'une ville touristique
+      description: Présentation, bannières, catégories présentes, tous les sites et les 6 premiers hébergements — page /tourisme/{ville}.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string }, example: man }
+      responses:
+        '200':
+          description: Page de la ville.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/TouristCityDetail' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /tourist-sites/{slug}:
+    get:
+      tags: [Tourisme]
+      operationId: getTouristSite
+      summary: Fiche d'un site touristique
+      description: Page /sites-touristiques/{slug} ; la consultation est comptée. Site ou ville désactivés → 404.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string }, example: cascades-man }
+      responses:
+        '200':
+          description: Fiche du site.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/TouristSiteDetail' }
+        '404':
+          $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
@@ -3318,6 +3418,147 @@ components:
             image: { type: [string, 'null'], format: uri }
             web_url: { type: string, format: uri }
             path: { type: string }
+
+    TouristCategory:
+      type: object
+      required: [id, slug, name, color, image]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        color: { type: [string, 'null'], description: Couleur hexadécimale. }
+        image: { type: [string, 'null'], format: uri }
+
+    TouristSource:
+      type: object
+      additionalProperties: false
+      required: [label, url]
+      properties:
+        label: { type: string }
+        url: { type: [string, 'null'], format: uri }
+
+    TouristCity:
+      type: object
+      required: [id, slug, name, district, region, image, is_featured, sites_count, latitude, longitude, web_url]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        district: { type: [string, 'null'] }
+        region: { type: [string, 'null'], description: Région administrative. }
+        image: { type: [string, 'null'], format: uri }
+        is_featured: { type: boolean }
+        sites_count: { type: integer, minimum: 0, description: Sites actifs. }
+        latitude: { type: [number, 'null'] }
+        longitude: { type: [number, 'null'] }
+        web_url: { type: string, format: uri }
+
+    TouristCityDetail:
+      allOf:
+        - $ref: '#/components/schemas/TouristCity'
+        - type: object
+          required: [description, banners, website, sources, categories, sites, accommodations, accommodations_count]
+          properties:
+            description: { type: [string, 'null'], description: Texte simple (pas de HTML). }
+            banners: { type: array, items: { type: string, format: uri }, description: "Bannière principale puis les suivantes ; à défaut, la miniature." }
+            website: { type: [string, 'null'], format: uri }
+            sources: { type: array, items: { $ref: '#/components/schemas/TouristSource' } }
+            categories:
+              type: array
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/TouristCategory'
+                  - type: object
+                    required: [sites_count, accommodations_count]
+                    properties:
+                      sites_count: { type: integer, minimum: 0 }
+                      accommodations_count: { type: integer, minimum: 0 }
+            sites: { type: array, items: { $ref: '#/components/schemas/TouristSite' } }
+            accommodations: { type: array, maxItems: 6, items: { $ref: '#/components/schemas/Establishment' } }
+            accommodations_count: { type: integer, minimum: 0 }
+      unevaluatedProperties: false
+
+    TouristSite:
+      type: object
+      required: [id, slug, name, short_description, image, category, city, is_featured, entrance_fee, latitude, longitude, web_url]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        short_description: { type: [string, 'null'] }
+        image: { type: [string, 'null'], format: uri }
+        category:
+          oneOf:
+            - { type: object, additionalProperties: false, required: [slug, name], properties: { slug: { type: string }, name: { type: string } } }
+            - { type: 'null' }
+        city:
+          oneOf:
+            - { type: object, additionalProperties: false, required: [slug, name], properties: { slug: { type: string }, name: { type: string } } }
+            - { type: 'null' }
+        is_featured: { type: boolean }
+        entrance_fee: { type: [string, 'null'], description: "Texte libre (« 500 FCFA », « Gratuit »)." }
+        latitude: { type: [number, 'null'] }
+        longitude: { type: [number, 'null'] }
+        web_url: { type: string, format: uri }
+
+    TouristSiteDetail:
+      allOf:
+        - $ref: '#/components/schemas/TouristSite'
+        - type: object
+          required: [description, photos, website, email, phone, phone_e164, whatsapp_url, location, access, schedules, practical_info, sources, related]
+          properties:
+            description: { type: [string, 'null'], description: Texte simple ; à défaut la description courte. }
+            photos:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [url, caption]
+                properties:
+                  url: { type: string, format: uri }
+                  caption: { type: [string, 'null'] }
+            website: { type: [string, 'null'], format: uri }
+            email: { type: [string, 'null'] }
+            phone: { type: [string, 'null'] }
+            phone_e164: { type: [string, 'null'] }
+            whatsapp_url: { type: [string, 'null'], format: uri, description: Mobiles seulement. }
+            location:
+              type: object
+              additionalProperties: false
+              required: [departement, sous_prefecture, localite, landmark, distance_from_center_km, altitude_m, area_ha]
+              properties:
+                departement: { type: [string, 'null'] }
+                sous_prefecture: { type: [string, 'null'] }
+                localite: { type: [string, 'null'] }
+                landmark: { type: [string, 'null'], description: Point de repère. }
+                distance_from_center_km: { type: [number, 'null'] }
+                altitude_m: { type: [integer, 'null'] }
+                area_ha: { type: [number, 'null'] }
+            access: { type: [string, 'null'], description: "Comment s'y rendre (texte sur plusieurs lignes)." }
+            schedules:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [day, day_index, closed, opens, closes]
+                properties:
+                  day: { type: string, description: Libellé saisi (en français). }
+                  day_index: { type: [integer, 'null'], minimum: 0, maximum: 7, description: "0 = tous les jours, 1 = lundi … 7 = dimanche ; null si libellé inconnu." }
+                  closed: { type: boolean }
+                  opens: { type: [string, 'null'], examples: ['08:00'] }
+                  closes: { type: [string, 'null'], examples: ['17:00'] }
+            practical_info:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [label, value]
+                properties:
+                  label: { type: [string, 'null'] }
+                  value: { type: string }
+            sources: { type: array, items: { $ref: '#/components/schemas/TouristSource' } }
+            related: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/TouristSite' } }
+      unevaluatedProperties: false
 
     EstablishmentCard:
       type: object

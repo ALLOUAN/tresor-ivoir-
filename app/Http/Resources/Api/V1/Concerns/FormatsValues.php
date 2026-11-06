@@ -22,6 +22,12 @@ trait FormatsValues
         return $date?->format(DATE_ATOM);
     }
 
+    /** Texte saisi : espaces de bord retirés ; vide → null (l'application n'affiche pas de bloc vide). */
+    protected function cleanText(mixed $value): ?string
+    {
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
     protected function decimal(mixed $value): ?float
     {
         return $value === null || $value === '' ? null : (float) $value;

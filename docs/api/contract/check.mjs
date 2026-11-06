@@ -331,6 +331,22 @@ const cats = await call('GET /event-categories', 'GET', '/event-categories', { e
 const cat = cats.json?.data?.[0]?.slug;
 if (cat) await call(`GET /events?categorie=${cat}`, 'GET', '/events', { url: `/events?periode=all&categorie=${cat}`, expect: 200 });
 
+console.log('\nTourisme — villes, pages des villes, fiches des sites');
+const tcats = await call('GET /tourist-categories', 'GET', '/tourist-categories', { expect: 200 });
+const tcities = await call('GET /tourist-cities', 'GET', '/tourist-cities', { expect: 200 });
+const tcat = tcats.json?.data?.[0]?.slug;
+if (tcat) await call(`GET /tourist-cities?categorie=${tcat}`, 'GET', '/tourist-cities', { url: `/tourist-cities?categorie=${tcat}`, expect: 200 });
+await call('GET /tourist-cities?q=… (anglais)', 'GET', '/tourist-cities', { url: '/tourist-cities?q=a', lang: 'en', expect: 200 });
+const siteSlugs = [];
+for (const [i, c] of (tcities.json?.data ?? []).entries()) {
+  const r = await call(`GET /tourist-cities/${c.slug}`, 'GET', '/tourist-cities/{slug}', { url: `/tourist-cities/${encodeURIComponent(c.slug)}`, expect: 200 });
+  // Fiches : les sites des 3 premières villes (assez pour couvrir les cas, sans dépasser la limite d'appels).
+  if (i < 3) siteSlugs.push(...(r.json?.data?.sites ?? []).map((s) => s.slug));
+}
+for (const slug of siteSlugs) await call(`GET /tourist-sites/${slug}`, 'GET', '/tourist-sites/{slug}', { url: `/tourist-sites/${encodeURIComponent(slug)}`, expect: 200 });
+await call('GET /tourist-cities/inexistante → 404', 'GET', '/tourist-cities/{slug}', { url: '/tourist-cities/ville-inexistante', expect: 404 });
+await call('GET /tourist-sites/inexistant → 404', 'GET', '/tourist-sites/{slug}', { url: '/tourist-sites/site-inexistant', expect: 404 });
+
 console.log('\nCompte — accès refusés et validation');
 await call('GET /auth/me sans jeton → 401', 'GET', '/auth/me', { expect: 401 });
 await call('PUT /auth/me sans jeton → 401', 'PUT', '/auth/me', { body: {}, expect: 401 });
