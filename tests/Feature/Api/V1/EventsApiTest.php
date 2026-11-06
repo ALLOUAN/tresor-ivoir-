@@ -85,4 +85,34 @@ class EventsApiTest extends TestCase
         $this->withHeader('Accept-Language', 'fr')->getJson('/api/v1/events/brouillon')->assertStatus(404)->assertJsonPath('message', 'Ressource introuvable.');
         $this->getJson('/api/v1/events/inconnu')->assertStatus(404);
     }
+
+    public function test_date_range_keeps_events_taking_place_at_least_partly_in_it(): void
+    {
+        Carbon::setTestNow('2026-11-06 10:00:00');
+        $this->event('Concert du samedi', '2026-11-07 20:00:00');                      // dans le week-end
+        $this->event('Festival de la semaine', '2026-11-04 09:00:00', '2026-11-08 18:00:00'); // déborde sur le week-end
+        $this->event('Expo de décembre', '2026-12-01 09:00:00', '2026-12-20 18:00:00');
+        $this->event('Marché du lundi', '2026-11-09 08:00:00');
+
+        $week = fn (string $q) => array_column($this->getJson('/api/v1/events?'.$q)->assertOk()->json('data'), 'title');
+        $this->assertSame(['Festival de la semaine', 'Concert du samedi'], $week('du=2026-11-07&au=2026-11-08'));
+        $this->assertSame(['Expo de décembre'], $week('du=2026-12-15'), 'sans fin : tout ce qui finit après');
+        $this->assertSame(['Festival de la semaine', 'Concert du samedi'], $week('au=2026-11-08'));
+        $this->getJson('/api/v1/events?du=2026-11-08&au=2026-11-07')->assertUnprocessable()->assertJsonValidationErrors('au');
+        $this->getJson('/api/v1/events?du=07/11/2026')->assertUnprocessable()->assertJsonValidationErrors('du');
+    }
+
+    public function test_cities_of_the_period_with_their_count(): void
+    {
+        Carbon::setTestNow('2026-11-06 10:00:00');
+        $this->event('A', '2026-11-20 20:00:00', null, ['city' => 'Grand-Bassam']);
+        $this->event('B', '2026-11-21 20:00:00');
+        $this->event('C', '2026-11-22 20:00:00');
+        $this->event('Passé', '2026-10-01 20:00:00', null, ['city' => 'Man']);
+        $this->event('Brouillon', '2026-11-22 20:00:00', null, ['city' => 'Korhogo', 'status' => 'draft']);
+
+        $this->getJson('/api/v1/event-cities')->assertOk()->assertExactJson(['data' => [['name' => 'Abidjan', 'count' => 2], ['name' => 'Grand-Bassam', 'count' => 1]]]);
+        $this->assertSame(['Man'], array_column($this->getJson('/api/v1/event-cities?periode=past')->json('data'), 'name'));
+        $this->assertCount(3, $this->getJson('/api/v1/event-cities?periode=all')->json('data'));
+    }
 }

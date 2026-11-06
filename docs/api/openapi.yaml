@@ -522,7 +522,7 @@ paths:
       tags: [Événements]
       operationId: listEvents
       summary: Agenda des événements
-      description: Événements publiés, triés par date, filtrables par période, catégorie, ville et texte.
+      description: Événements publiés, triés par date, filtrables par période, catégorie, ville, dates et texte.
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
         - name: periode
@@ -553,6 +553,16 @@ paths:
           schema:
             type: string
             maxLength: 100
+        - name: du
+          in: query
+          description: "Premier jour : événements qui ont lieu, au moins en partie, à partir de ce jour."
+          schema: { type: string, format: date }
+          example: '2026-11-07'
+        - name: au
+          in: query
+          description: "Dernier jour (au plus tôt le premier) : événements qui commencent au plus tard ce jour."
+          schema: { type: string, format: date }
+          example: '2026-11-08'
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
       responses:
@@ -600,6 +610,38 @@ paths:
                     $ref: '#/components/schemas/EventDetail'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /event-cities:
+    get:
+      tags: [Événements]
+      operationId: listEventCities
+      summary: Villes des événements
+      description: Villes où ont lieu des événements publiés de la période, avec leur nombre (filtre « Ville » de l'agenda).
+      parameters:
+        - { name: periode, in: query, schema: { type: string, enum: [upcoming, past, all], default: upcoming } }
+      responses:
+        '200':
+          description: Villes, par ordre alphabétique.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [name, count]
+                      properties:
+                        name: { type: string }
+                        count: { type: integer, minimum: 1 }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
 

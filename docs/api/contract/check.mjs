@@ -324,6 +324,9 @@ for (let page = 1; page <= 10; page++) {
 for (const slug of slugs) await call(`GET /events/${slug}`, 'GET', '/events/{slug}', { url: `/events/${encodeURIComponent(slug)}`, expect: 200 });
 await call('GET /events/inexistant → 404', 'GET', '/events/{slug}', { url: '/events/ce-slug-n-existe-pas', expect: 404 });
 
+await call('GET /event-cities', 'GET', '/event-cities', { url: '/event-cities?periode=all', expect: 200 });
+await call('GET /events?du=&au= (dates)', 'GET', '/events', { url: '/events?periode=all&du=2026-01-01&au=2026-12-31', expect: 200 });
+await call('GET /events au avant du → 422', 'GET', '/events', { url: '/events?du=2026-12-31&au=2026-01-01', expect: 422 });
 const cats = await call('GET /event-categories', 'GET', '/event-categories', { expect: 200 });
 const cat = cats.json?.data?.[0]?.slug;
 if (cat) await call(`GET /events?categorie=${cat}`, 'GET', '/events', { url: `/events?periode=all&categorie=${cat}`, expect: 200 });

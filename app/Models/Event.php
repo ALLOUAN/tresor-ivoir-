@@ -60,6 +60,25 @@ class Event extends Model
      * À venir ou en cours : pas encore terminé. Fin = ends_at, ou à défaut la fin du jour de début
      * (un événement commencé ce matin reste affiché jusqu'au soir).
      */
+    /**
+     * Événements qui ont lieu, au moins en partie, entre [$from] et [$to] (journées comprises ; une borne absente est
+     * ouverte). Un événement sans fin dure sa journée de début.
+     */
+    public function scopeOverlapping(\Illuminate\Database\Eloquent\Builder $q, ?\DateTimeInterface $from, ?\DateTimeInterface $to): \Illuminate\Database\Eloquent\Builder
+    {
+        if ($from) {
+            $start = \Illuminate\Support\Carbon::instance($from)->startOfDay();
+            $q->where(fn ($w) => $w
+                ->where(fn ($x) => $x->whereNotNull('ends_at')->where('ends_at', '>=', $start))
+                ->orWhere(fn ($x) => $x->whereNull('ends_at')->where('starts_at', '>=', $start)));
+        }
+        if ($to) {
+            $q->where('starts_at', '<=', \Illuminate\Support\Carbon::instance($to)->endOfDay());
+        }
+
+        return $q;
+    }
+
     public function scopeNotFinished(\Illuminate\Database\Eloquent\Builder $q): \Illuminate\Database\Eloquent\Builder
     {
         return $q->where(fn ($w) => $w

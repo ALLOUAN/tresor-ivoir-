@@ -8,3 +8,4 @@ use Illuminate\Support\Facades\Route;
 Route::get('events', [EventController::class, 'index'])->name('events.index');
 Route::get('events/{slug}', [EventController::class, 'show'])->name('events.show');
 Route::get('event-categories', [EventCategoryController::class, 'index'])->name('event-categories.index');
+Route::get('event-cities', [EventController::class, 'cities'])->name('event-cities.index');
