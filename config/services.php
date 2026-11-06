@@ -43,6 +43,14 @@ return [
         'base_url' => env('FCM_BASE_URL', 'https://fcm.googleapis.com'),
     ],
 
+    // Application Android (Android App Links : /.well-known/assetlinks.json). Empreintes SHA-256 des certificats qui
+    // signent l'application, séparées par des virgules : clé de publication par défaut ; avec la signature par Google
+    // Play, ajouter l'empreinte affichée dans la Play Console (Intégrité de l'application).
+    'android' => [
+        'package' => env('ANDROID_APP_PACKAGE', 'ci.tresorsivoire.app'),
+        'sha256_fingerprints' => env('ANDROID_APP_SHA256', '51:18:FE:6A:B8:53:A8:4E:29:93:D6:C2:A8:2D:A5:97:17:F8:F1:C3:13:27:5A:75:8A:CE:6A:58:20:9F:42:D1'),
+    ],
+
     'cynetpay' => [
         'api_key'      => env('CYNETPAY_API_KEY'),
         'api_password' => env('CYNETPAY_API_PASSWORD'),

@@ -2,13 +2,17 @@
 
 use App\Http\Controllers\Admin\QrLinkManagementController;
 use App\Http\Controllers\QrOpenController;
+use App\Http\Controllers\WellKnownController;
 use App\Http\Middleware\LogAdminActions;
 use Illuminate\Support\Facades\Route;
 
 /*
-| QR codes imprimés (tâche M7) : lien court public et gestion par l'administration. Chargé par bootstrap/app.php
-| avec les routes web.
+| Liens de l'application mobile, chargés par bootstrap/app.php avec les routes web :
+| - QR codes imprimés (tâche M7) : lien court public et gestion par l'administration ;
+| - Android App Links (tâche M8) : les liens du site s'ouvrent dans l'application installée.
 */
+
+Route::get('/.well-known/assetlinks.json', [WellKnownController::class, 'assetLinks'])->name('well-known.assetlinks');
 
 Route::get('/q/{code}', QrOpenController::class)->where('code', '[A-Za-z0-9]{4,16}')->middleware('throttle:120,1')->name('qr.open');
 
