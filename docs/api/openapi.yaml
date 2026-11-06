@@ -69,6 +69,8 @@ tags:
     description: Notifications push (jetons des appareils), centre de notifications du membre et réglages par type d'alerte.
   - name: Culture
     description: Patrimoine culturel — audioguides des éléments culturels (page /elements-culturels du site).
+  - name: QR codes
+    description: QR codes imprimés par l'administration (plaques, affiches) — où ils mènent quand l'application les scanne.
   - name: Réservation
     description: Réserver un hébergement — disponibilité, devis, réservation et paiement (mêmes règles que la page de l'hébergement).
   - name: Assistant
@@ -2059,6 +2061,44 @@ paths:
                       total: { type: integer, minimum: 0 }
         '422':
           $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /qr/{code}:
+    get:
+      tags: [QR codes]
+      operationId: resolveQrCode
+      summary: Où mène un QR code
+      description: |
+        Code imprimé (lien court /q/{code} du site), insensible à la casse. Renvoie le contenu visé : chemin de l'écran
+        de l'application (`path`) et page du site. La lecture est comptée (statistiques de l'administration). 404 si le
+        code est inconnu, désactivé, ou si le contenu a été retiré du site.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: code, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9]{4,16}$' } }
+      responses:
+        '200':
+          description: Contenu visé.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [code, label, type, title, path, web_url]
+                    properties:
+                      code: { type: string }
+                      label: { type: string, description: Nom imprimé sous le QR code. }
+                      type: { type: string, enum: [cultural_element, establishment, event, article, page] }
+                      title: { type: string }
+                      path: { type: string }
+                      web_url: { type: string, format: uri }
+        '404':
+          $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
 

@@ -492,6 +492,11 @@
                     <span class="nav-row-icon"><i class="fas fa-rectangle-ad"></i></span>
                     <span>Bannières publicitaires</span>
                 </a>
+                <a href="{{ route('admin.qr-codes.index') }}"
+                   class="nav-row {{ request()->routeIs('admin.qr-codes.*') ? 'is-active' : '' }}">
+                    <span class="nav-row-icon"><i class="fas fa-qrcode"></i></span>
+                    <span>QR codes</span>
+                </a>
                 <a href="{{ route('admin.homepage-bubbles.index') }}"
                    class="nav-row {{ request()->routeIs('admin.homepage-bubbles.*') ? 'is-active' : '' }}">
                     <span class="nav-row-icon"><i class="fas fa-circle-dot"></i></span>

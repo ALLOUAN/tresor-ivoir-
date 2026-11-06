@@ -107,7 +107,23 @@ const exercised = new Set();
 let failures = 0;
 let passes = 0;
 
+// L'API limite à 120 appels par minute et par adresse IP (routes publiques) : la vérification, qui en fait près de
+// 200, se met en pause avant de dépasser 110 par minute — sinon les derniers contrôles échoueraient en 429.
+const sent = [];
+async function respectRateLimit() {
+  const now = Date.now();
+  while (sent.length && now - sent[0] > 60_000) sent.shift();
+  if (sent.length >= 110) {
+    const wait = 60_000 - (now - sent[0]) + 500;
+    console.log(`  · pause de ${Math.ceil(wait / 1000)} s (limite de l'API : 120 appels par minute)`);
+    await new Promise((r) => setTimeout(r, wait));
+    sent.length = 0;
+  }
+  sent.push(Date.now());
+}
+
 async function call(label, method, path, { url = path, body, token, lang, headers: extra = {}, expect }) {
+  await respectRateLimit();
   const headers = { Accept: 'application/json', 'Accept-Language': lang ?? 'fr', ...extra };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -262,6 +278,11 @@ await call('GET /sectors/hotels/establishments?per_page=99 → 422', 'GET', '/se
 console.log('\nCulture');
 await call('GET /audio-guides', 'GET', '/audio-guides', { url: '/audio-guides?per_page=5', expect: 200 });
 await call('GET /audio-guides?per_page=99 → 422', 'GET', '/audio-guides', { url: '/audio-guides?per_page=99', expect: 422 });
+
+console.log('\nQR codes');
+await call('GET /qr/{code} inconnu → 404', 'GET', '/qr/{code}', { url: '/qr/ZZZZ9999', expect: 404 });
+// Code d'essai de la base jetable (TEST2345 → élément culturel), casse indifférente.
+await call('GET /qr/{code}', 'GET', '/qr/{code}', { url: '/qr/test2345', expect: 200 });
 
 console.log('\nRecherche');
 await call('GET /search/suggestions', 'GET', '/search/suggestions', { url: '/search/suggestions?q=abidjan', expect: 200 });
