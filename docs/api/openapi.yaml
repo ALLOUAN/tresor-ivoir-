@@ -67,6 +67,8 @@ tags:
     description: Recherche globale — établissements de tout l'annuaire, événements et articles, avec suggestions pendant la saisie.
   - name: Notifications
     description: Notifications push (jetons des appareils), centre de notifications du membre et réglages par type d'alerte.
+  - name: Culture
+    description: Patrimoine culturel — audioguides des éléments culturels (page /elements-culturels du site).
   - name: Réservation
     description: Réserver un hébergement — disponibilité, devis, réservation et paiement (mêmes règles que la page de l'hébergement).
   - name: Assistant
@@ -2023,6 +2025,43 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /audio-guides:
+    get:
+      tags: [Culture]
+      operationId: listAudioGuides
+      summary: Audioguides
+      description: |
+        Enregistrements audio des éléments culturels actifs (onglet « Audio » de leur page sur le site) : éléments mis
+        en avant d'abord, puis dans l'ordre du site. Titre : légende de l'enregistrement, sinon nom de l'élément.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: Page d'audioguides.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/AudioGuide' } }
+                  meta:
+                    type: object
+                    additionalProperties: false
+                    required: [current_page, last_page, per_page, total]
+                    properties:
+                      current_page: { type: integer, minimum: 1 }
+                      last_page: { type: integer, minimum: 1 }
+                      per_page: { type: integer, minimum: 1 }
+                      total: { type: integer, minimum: 0 }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /assistant/messages:
     post:
       tags: [Assistant]
@@ -3157,6 +3196,28 @@ components:
             booking: { type: boolean, description: Réservation confirmée. }
             nearby_event: { type: boolean, description: "Événement dans votre ville ou pendant un séjour enregistré." }
             suggestions: { type: boolean, description: Nouvelles suggestions « Pour vous ». }
+
+    AudioGuide:
+      type: object
+      additionalProperties: false
+      required: [id, title, audio_url, duration, element]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        audio_url: { type: string, format: uri }
+        duration: { type: [integer, 'null'], description: "Durée en secondes, si elle est connue." }
+        element:
+          type: object
+          additionalProperties: false
+          required: [id, name, summary, domain, image, web_url, path]
+          properties:
+            id: { type: integer }
+            name: { type: string }
+            summary: { type: [string, 'null'], description: "Accroche, texte brut." }
+            domain: { type: [string, 'null'] }
+            image: { type: [string, 'null'], format: uri }
+            web_url: { type: string, format: uri }
+            path: { type: string }
 
     EstablishmentCard:
       type: object

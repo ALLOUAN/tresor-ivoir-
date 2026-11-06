@@ -259,6 +259,10 @@ await call('GET /sectors/inconnu/filters → 404', 'GET', '/sectors/{slug}/filte
 await call('GET /sectors/inconnu/establishments → 404', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/inconnu/establishments', expect: 404 });
 await call('GET /sectors/hotels/establishments?per_page=99 → 422', 'GET', '/sectors/{slug}/establishments', { url: '/sectors/hotels/establishments?per_page=99', expect: 422 });
 
+console.log('\nCulture');
+await call('GET /audio-guides', 'GET', '/audio-guides', { url: '/audio-guides?per_page=5', expect: 200 });
+await call('GET /audio-guides?per_page=99 → 422', 'GET', '/audio-guides', { url: '/audio-guides?per_page=99', expect: 422 });
+
 console.log('\nRecherche');
 await call('GET /search/suggestions', 'GET', '/search/suggestions', { url: '/search/suggestions?q=abidjan', expect: 200 });
 await call('GET /search/suggestions (1 caractère : vide)', 'GET', '/search/suggestions', { url: '/search/suggestions?q=a', expect: 200 });
