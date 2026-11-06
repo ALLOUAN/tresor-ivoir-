@@ -74,11 +74,13 @@ class EventsApiTest extends TestCase
     public function test_detail_and_unknown_or_draft_event_return_404(): void
     {
         Carbon::setTestNow('2026-10-27 15:00:00');
-        $this->event('Festival des Masques', '2026-11-10 09:00:00', '2026-11-12 20:00:00', ['organizer_name' => 'Ville de Man', 'latitude' => 7.41, 'longitude' => -7.55]);
+        $this->event('Festival des Masques', '2026-11-10 09:00:00', '2026-11-12 20:00:00', ['organizer_name' => 'Ville de Man', 'organizer_phone' => '07 07 07 07 07', 'latitude' => 7.41, 'longitude' => -7.55]);
         $this->event('Brouillon', '2026-11-05 10:00:00', null, ['status' => 'draft']);
 
         $this->getJson('/api/v1/events/festival-des-masques')->assertOk()
             ->assertJsonPath('data.organizer.name', 'Ville de Man')
+            ->assertJsonPath('data.organizer.phone_e164', '+2250707070707')
+            ->assertJsonPath('data.organizer.whatsapp_url', 'https://wa.me/2250707070707')
             ->assertJsonPath('data.latitude', 7.41)
             ->assertJsonStructure(['data' => ['description_html', 'photos', 'videos', 'program']]);
 

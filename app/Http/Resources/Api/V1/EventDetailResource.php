@@ -9,6 +9,8 @@ class EventDetailResource extends EventResource
 {
     public function toArray(Request $request): array
     {
+        $contact = $this->phoneContact($this->organizer_phone);
+
         return [
             ...parent::toArray($request),
             'description_html' => $this->localized('description'),
@@ -28,10 +30,13 @@ class EventDetailResource extends EventResource
             'registration_deadline' => $this->isoDate($this->registration_deadline),
             'is_recurring' => (bool) $this->is_recurring,
             'program' => $this->program ?: [],
+            // Organisateur : à contacter pour réserver quand il n'y a pas de billetterie en ligne.
             'organizer' => [
                 'name' => $this->organizer_name,
                 'phone' => $this->organizer_phone,
                 'email' => $this->organizer_email,
+                'phone_e164' => $contact['phone_e164'],
+                'whatsapp_url' => $contact['whatsapp_url'],
             ],
             'provider' => $this->whenLoaded('provider', fn () => $this->provider ? [
                 'id' => $this->provider->id,

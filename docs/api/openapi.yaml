@@ -2827,11 +2827,18 @@ components:
                 $ref: '#/components/schemas/ProgramStep'
             organizer:
               type: object
-              required: [name, phone, email]
+              required: [name, phone, email, phone_e164, whatsapp_url]
               properties:
                 name: { type: [string, 'null'] }
                 phone: { type: [string, 'null'] }
                 email: { type: [string, 'null'] }
+                phone_e164:
+                  type: [string, 'null']
+                  description: Numéro international pour l'appel (null si illisible).
+                whatsapp_url:
+                  type: [string, 'null']
+                  format: uri
+                  description: "Lien WhatsApp, pour un mobile seulement (comme les établissements)."
             provider:
               description: Prestataire de la plateforme qui organise l'événement, s'il y en a un.
               oneOf:
