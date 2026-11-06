@@ -4,6 +4,7 @@ namespace Tests\Feature\Api\V1;
 
 use App\Models\Event;
 use App\Models\EventCategory;
+use App\Models\TouristCity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -108,6 +109,11 @@ class EventsApiTest extends TestCase
         $this->getJson('/api/v1/events/ce-matin')->assertJsonPath('data.status', 'ongoing');
         $this->getJson('/api/v1/events/fini')->assertJsonPath('data.status', 'past')->assertJsonPath('data.registration_open', false);
         $this->getJson('/api/v1/events/archive')->assertOk()->assertJsonPath('data.status', 'past');
+        // Ville touristique du même nom (seulement si elle est active).
+        TouristCity::create(['name' => 'Abidjan', 'slug' => 'abidjan', 'is_active' => true]);
+        $this->getJson('/api/v1/events/a-venir')->assertJsonPath('data.tourist_city', ['slug' => 'abidjan', 'name' => 'Abidjan', 'sites_count' => 0]);
+        TouristCity::where('slug', 'abidjan')->update(['is_active' => false]);
+        $this->getJson('/api/v1/events/a-venir')->assertJsonPath('data.tourist_city', null);
         $this->getJson('/api/v1/events/annule')->assertOk()->assertJsonPath('data.status', 'cancelled')->assertJsonPath('data.registration_open', false)
             ->assertJsonPath('data.on_website', false);
 

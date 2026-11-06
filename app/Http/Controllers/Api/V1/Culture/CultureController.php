@@ -74,7 +74,7 @@ class CultureController extends Controller
     }
 
     /**
-     * GET /api/v1/cultural-elements?domaine=slug&q=texte&page=&per_page= — éléments culturels actifs, mis en avant
+     * GET /api/v1/cultural-elements?domaine=slug&q=texte&ville=man&page=&per_page= — éléments culturels actifs, mis en avant
      * d'abord ; domaine : ce domaine et ses sous-domaines.
      */
     public function elements(Request $request): AnonymousResourceCollection
@@ -82,10 +82,16 @@ class CultureController extends Controller
         $v = $request->validate([
             'domaine' => ['nullable', 'string', 'max:120'],
             'q' => ['nullable', 'string', 'max:100'],
+            'ville' => ['nullable', 'string', 'max:120'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
 
         $query = CulturalElement::with('domain')->where('is_active', 1);
+        // ville : éléments à découvrir dans cette ville touristique (slug), comme « Où le découvrir » de leur page.
+        if (! empty($v['ville'])) {
+            $cityId = \App\Models\TouristCity::where('slug', $v['ville'])->where('is_active', 1)->value('id');
+            $cityId ? $query->whereJsonContains('city_ids', $cityId) : $query->whereRaw('1 = 0');
+        }
         if (! empty($v['domaine'])) {
             $domain = CulturalDomain::where('slug', $v['domaine'])->where('is_active', 1)->first();
             $query->whereIn('domain_id', $domain ? $domain->children()->pluck('id')->push($domain->id) : [0]);

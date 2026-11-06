@@ -362,6 +362,7 @@ for (let page = 1; page <= 5; page++) {
   if (!r.json?.links?.next) break;
 }
 if (cdom) await call(`GET /cultural-elements?domaine=${cdom}`, 'GET', '/cultural-elements', { url: `/cultural-elements?domaine=${cdom}&q=a`, expect: 200 });
+await call('GET /cultural-elements?ville=man', 'GET', '/cultural-elements', { url: '/cultural-elements?ville=man', expect: 200 });
 await call('GET /cultural-elements?per_page=99 → 422', 'GET', '/cultural-elements', { url: '/cultural-elements?per_page=99', expect: 422 });
 // Pages des éléments : les 25 premières (assez pour couvrir les cas, sans dépasser la limite d'appels).
 for (const slug of elementSlugs.slice(0, 25)) await call(`GET /cultural-elements/${slug}`, 'GET', '/cultural-elements/{slug}', { url: `/cultural-elements/${encodeURIComponent(slug)}`, expect: 200 });

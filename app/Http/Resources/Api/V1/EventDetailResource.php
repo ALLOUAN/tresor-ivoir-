@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Models\TouristCity;
 use Illuminate\Http\Request;
 
 /** Fiche complète d'un événement (liste + description, lieu, organisateur, programme, médias). */
@@ -30,6 +31,8 @@ class EventDetailResource extends EventResource
             'registration_deadline' => $this->isoDate($this->registration_deadline),
             'is_recurring' => (bool) $this->is_recurring,
             'program' => $this->program ?: [],
+            // Ville touristique du même nom (page /tourisme/{ville}) : « Découvrir la ville », sites à voir autour.
+            'tourist_city' => $this->touristCity(),
             // Organisateur : à contacter pour réserver quand il n'y a pas de billetterie en ligne.
             'organizer' => [
                 'name' => $this->organizer_name,
@@ -46,5 +49,17 @@ class EventDetailResource extends EventResource
             'photos' => MediaResource::collection($this->whenLoaded('media', fn () => $this->media->where('type', 'image')->sortBy('sort_order')->values())),
             'videos' => MediaResource::collection($this->whenLoaded('media', fn () => $this->media->where('type', 'video')->sortBy('sort_order')->values())),
         ];
+    }
+
+    /** @return array{slug: string, name: string, sites_count: int}|null */
+    private function touristCity(): ?array
+    {
+        if (blank($this->city)) {
+            return null;
+        }
+        $city = TouristCity::where('is_active', 1)->where('name', trim($this->city))
+            ->withCount(['sites' => fn ($q) => $q->where('is_active', 1)])->first();
+
+        return $city ? ['slug' => $city->slug, 'name' => $city->name, 'sites_count' => (int) $city->sites_count] : null;
     }
 }

@@ -2253,6 +2253,7 @@ paths:
         - $ref: '#/components/parameters/AcceptLanguage'
         - { name: domaine, in: query, schema: { type: string, maxLength: 120 }, example: masques-arts-sacres }
         - { name: q, in: query, schema: { type: string, maxLength: 100 }, example: masque }
+        - { name: ville, in: query, description: "Éléments à découvrir dans cette ville touristique (slug).", schema: { type: string, maxLength: 120 }, example: man }
         - $ref: '#/components/parameters/Page'
         - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
       responses:
@@ -3020,7 +3021,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/EventSummary'
         - type: object
-          required: [description_html, latitude, longitude, status, registration_open, on_website, is_recurring, program, organizer, photos, videos]
+          required: [description_html, latitude, longitude, status, registration_open, on_website, tourist_city, is_recurring, program, organizer, photos, videos]
           properties:
             description_html:
               type: [string, 'null']
@@ -3035,6 +3036,17 @@ components:
             registration_open:
               type: boolean
               description: Inscriptions ou billets encore possibles (ni annulé ni terminé, date limite non passée).
+            tourist_city:
+              description: Ville touristique du même nom (page /tourisme/{ville}), s'il y en a une d'active.
+              oneOf:
+                - type: object
+                  additionalProperties: false
+                  required: [slug, name, sites_count]
+                  properties:
+                    slug: { type: string }
+                    name: { type: string }
+                    sites_count: { type: integer, minimum: 0 }
+                - { type: 'null' }
             on_website:
               type: boolean
               description: La fiche du site (web_url) existe — faux pour un événement annulé ou archivé.

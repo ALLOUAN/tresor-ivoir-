@@ -133,6 +133,10 @@ class CultureApiTest extends TestCase
             ->assertJsonCount(0, 'data.related', 'seul élément du sous-domaine');
         $this->assertSame(1, CulturalElement::where('slug', 'masque-goli')->value('views_count'));
 
+        // Éléments d'une ville touristique (filtre de sa page) ; ville fermée ou inconnue : aucun.
+        $this->assertSame(['masque-goli'], array_column($this->getJson('/api/v1/cultural-elements?ville=man')->json('data'), 'slug'));
+        $this->getJson('/api/v1/cultural-elements?ville=fermee')->assertJsonPath('meta.total', 0);
+        $this->getJson('/api/v1/cultural-elements?ville=inconnue')->assertJsonPath('meta.total', 0);
         $this->getJson('/api/v1/cultural-elements/brouillon')->assertNotFound();
         $this->getJson('/api/v1/audio-guides')->assertOk()->assertJsonPath('data.0.title', 'Chant du Goli');
     }
