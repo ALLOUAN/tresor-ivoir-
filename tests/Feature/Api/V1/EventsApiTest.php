@@ -86,6 +86,33 @@ class EventsApiTest extends TestCase
         $this->getJson('/api/v1/events/inconnu')->assertStatus(404);
     }
 
+    public function test_detail_status_and_registration_for_each_case(): void
+    {
+        Carbon::setTestNow('2026-10-27 15:00:00');
+        $this->event('A venir', '2026-11-10 09:00:00', null, ['audience' => 'Tout public', 'capacity' => 300, 'registration_deadline' => '2026-11-05 23:59:00']);
+        $this->event('Inscriptions closes', '2026-11-10 09:00:00', null, ['registration_deadline' => '2026-10-20 23:59:00']);
+        $this->event('En cours', '2026-10-25 09:00:00', '2026-10-29 18:00:00');
+        $this->event('Ce matin', '2026-10-27 09:00:00');
+        $this->event('Fini', '2026-10-10 09:00:00', '2026-10-12 18:00:00');
+        $this->event('Archive', '2026-11-20 09:00:00', null, ['status' => 'past']);
+        $this->event('Annule', '2026-11-15 09:00:00', null, ['status' => 'cancelled']);
+
+        $this->getJson('/api/v1/events/a-venir')->assertOk()
+            ->assertJsonPath('data.status', 'upcoming')->assertJsonPath('data.registration_open', true)
+            ->assertJsonPath('data.audience', 'Tout public')->assertJsonPath('data.capacity', 300)
+            ->assertJsonPath('data.on_website', true);
+        $this->getJson('/api/v1/events/inscriptions-closes')->assertJsonPath('data.status', 'upcoming')->assertJsonPath('data.registration_open', false);
+        $this->getJson('/api/v1/events/en-cours')->assertJsonPath('data.status', 'ongoing')->assertJsonPath('data.registration_open', true);
+        $this->getJson('/api/v1/events/ce-matin')->assertJsonPath('data.status', 'ongoing');
+        $this->getJson('/api/v1/events/fini')->assertJsonPath('data.status', 'past')->assertJsonPath('data.registration_open', false);
+        $this->getJson('/api/v1/events/archive')->assertOk()->assertJsonPath('data.status', 'past');
+        $this->getJson('/api/v1/events/annule')->assertOk()->assertJsonPath('data.status', 'cancelled')->assertJsonPath('data.registration_open', false)
+            ->assertJsonPath('data.on_website', false);
+
+        // Les listes ne montrent toujours que les événements publiés.
+        $this->getJson('/api/v1/events?periode=all')->assertJsonPath('meta.total', 5);
+    }
+
     public function test_date_range_keeps_events_taking_place_at_least_partly_in_it(): void
     {
         Carbon::setTestNow('2026-11-06 10:00:00');

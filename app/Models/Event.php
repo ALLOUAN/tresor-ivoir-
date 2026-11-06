@@ -152,6 +152,24 @@ class Event extends Model
         return ! empty($this->program);
     }
 
+    /**
+     * État vu par le public : cancelled (annulé), past (archivé ou terminé — même règle que scopeFinished),
+     * ongoing (commencé, pas fini), upcoming.
+     */
+    public function publicStatus(): string
+    {
+        $now = now();
+        if ($this->status === 'cancelled') {
+            return 'cancelled';
+        }
+        $finished = $this->ends_at ? $this->ends_at->lt($now) : $this->starts_at->lt($now->copy()->startOfDay());
+        if ($this->status === 'past' || $finished) {
+            return 'past';
+        }
+
+        return $this->starts_at->lte($now) ? 'ongoing' : 'upcoming';
+    }
+
     public function isUpcoming(): bool
     {
         return $this->starts_at->isFuture() && $this->status === 'published';

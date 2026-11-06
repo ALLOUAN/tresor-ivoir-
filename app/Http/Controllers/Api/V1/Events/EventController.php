@@ -72,13 +72,16 @@ class EventController extends Controller
         return response()->json(['data' => $cities]);
     }
 
-    /** GET /api/v1/events/{slug} */
+    /**
+     * GET /api/v1/events/{slug} — fiche d'un événement publié, et aussi d'un événement annulé ou archivé (un lien
+     * partagé ou un favori montre alors « Annulé » / « Terminé » au lieu d'une page introuvable). Brouillon : 404.
+     */
     public function show(string $slug): EventDetailResource
     {
         $event = Event::query()
             ->with(['category', 'provider', 'media'])
             ->where('slug', $slug)
-            ->where('status', 'published')
+            ->whereIn('status', ['published', 'cancelled', 'past'])
             ->firstOrFail();
 
         return EventDetailResource::make($event);

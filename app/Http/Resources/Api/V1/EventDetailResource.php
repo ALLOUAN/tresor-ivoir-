@@ -15,6 +15,13 @@ class EventDetailResource extends EventResource
             'address' => $this->address,
             'latitude' => $this->decimal($this->latitude),
             'longitude' => $this->decimal($this->longitude),
+            // État pour la personne : upcoming | ongoing | past | cancelled.
+            'status' => $this->publicStatus(),
+            // Inscriptions possibles : ni annulé ni terminé, et date limite (si elle existe) pas dépassée.
+            'registration_open' => ! in_array($this->publicStatus(), ['cancelled', 'past'], true)
+                && ($this->registration_deadline === null || $this->registration_deadline->isFuture()),
+            // La fiche du site (web_url) n'existe que pour un événement publié : sinon ni partage ni « Ouvrir sur le site ».
+            'on_website' => $this->status === 'published',
             'audience' => $this->audience,
             'ticket_url' => $this->ticket_url,
             'capacity' => $this->capacity,

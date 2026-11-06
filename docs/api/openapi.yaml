@@ -589,6 +589,7 @@ paths:
       tags: [Événements]
       operationId: getEvent
       summary: Fiche d'un événement
+      description: Événement publié, annulé ou archivé (champ status). Un brouillon répond 404.
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
         - name: slug
@@ -2793,7 +2794,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/EventSummary'
         - type: object
-          required: [description_html, latitude, longitude, is_recurring, program, organizer, photos, videos]
+          required: [description_html, latitude, longitude, status, registration_open, on_website, is_recurring, program, organizer, photos, videos]
           properties:
             description_html:
               type: [string, 'null']
@@ -2801,6 +2802,16 @@ components:
             address: { type: [string, 'null'] }
             latitude: { type: [number, 'null'], minimum: -90, maximum: 90 }
             longitude: { type: [number, 'null'], minimum: -180, maximum: 180 }
+            status:
+              type: string
+              enum: [upcoming, ongoing, past, cancelled]
+              description: État pour le public — à venir, en cours, terminé (ou archivé), annulé.
+            registration_open:
+              type: boolean
+              description: Inscriptions ou billets encore possibles (ni annulé ni terminé, date limite non passée).
+            on_website:
+              type: boolean
+              description: La fiche du site (web_url) existe — faux pour un événement annulé ou archivé.
             audience:
               type: [string, 'null']
               description: Public visé (texte libre, ex. « Tout public »).
