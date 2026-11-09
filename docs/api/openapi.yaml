@@ -3349,6 +3349,40 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /provider/stats:
+    get:
+      tags: [Espace prestataire]
+      operationId: getProviderStats
+      summary: Statistiques de la fiche
+      description: "Fréquentation pour tous ; analyse avancée selon le forfait (Silver : prévision 30 jours, 3 suggestions ; Gold : 90 jours, réservations, toutes les suggestions), pour le propriétaire seulement."
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: period, in: query, schema: { type: integer, enum: [7, 30, 90], default: 30 } }
+      responses:
+        '200':
+          description: Statistiques.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ProviderStats' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Compte sans fiche prestataire.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /provider/reservations:
     get:
       tags: [Espace prestataire]
@@ -5599,6 +5633,132 @@ components:
             dropoff_location: { type: [string, 'null'] }
             commission_xof: { type: [integer, 'null'] }
             can_respond: { type: boolean }
+
+    ProviderStats:
+      type: object
+      additionalProperties: false
+      required: [provider, plan, period, totals, previous, chart, insights]
+      properties:
+        provider: { type: string }
+        plan:
+          type: object
+          additionalProperties: false
+          required: [name, level, rank]
+          properties:
+            name: { type: [string, 'null'], description: "Forfait actif (null : aucun)." }
+            level: { type: string, enum: [basic, advanced, full] }
+            rank: { type: integer, minimum: 1, maximum: 3 }
+        period: { type: integer, enum: [7, 30, 90] }
+        totals:
+          type: object
+          additionalProperties: false
+          required: [views, clicks_phone, clicks_website, clicks_direction, new_reviews, search_appearances]
+          properties:
+            views: { type: integer }
+            clicks_phone: { type: integer }
+            clicks_website: { type: integer }
+            clicks_direction: { type: integer }
+            new_reviews: { type: integer }
+            search_appearances: { type: integer }
+        previous:
+          type: object
+          additionalProperties: false
+          required: [views, clicks_phone, clicks_website]
+          properties:
+            views: { type: integer }
+            clicks_phone: { type: integer }
+            clicks_website: { type: integer }
+        chart:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [date, views, clicks]
+            properties:
+              date: { type: string, format: date }
+              views: { type: integer }
+              clicks: { type: integer }
+        insights:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [completeness, forecast, bookings, benchmark, advice, advice_total]
+              properties:
+                completeness: { type: integer, minimum: 0, maximum: 100 }
+                forecast:
+                  type: object
+                  additionalProperties: false
+                  required: [status, message, confidence, simulated, points]
+                  properties:
+                    status: { type: string }
+                    message: { type: [string, 'null'] }
+                    confidence: { type: [string, 'null'] }
+                    simulated: { type: boolean }
+                    points:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: false
+                        required: [date, value, low, high]
+                        properties:
+                          date: { type: string, format: date }
+                          value: { type: number }
+                          low: { type: number }
+                          high: { type: number }
+                bookings:
+                  oneOf:
+                    - type: object
+                      additionalProperties: false
+                      required: [status, message, weeks]
+                      properties:
+                        status: { type: string }
+                        message: { type: [string, 'null'] }
+                        weeks:
+                          type: array
+                          items:
+                            type: object
+                            additionalProperties: false
+                            required: [from, value, low, high]
+                            properties:
+                              from: { type: string, format: date }
+                              value: { type: number }
+                              low: { type: number }
+                              high: { type: number }
+                    - { type: 'null' }
+                benchmark:
+                  type: object
+                  additionalProperties: false
+                  required: [scope, scope_label, peers, rows]
+                  properties:
+                    scope: { type: string }
+                    scope_label: { type: string }
+                    peers: { type: integer }
+                    rows:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: false
+                        required: [label, unit, mine, median, top_quartile, percentile]
+                        properties:
+                          label: { type: string }
+                          unit: { type: string }
+                          mine: { type: number }
+                          median: { type: number }
+                          top_quartile: { type: [number, 'null'], description: Forfait Gold. }
+                          percentile: { type: [integer, 'null'] }
+                advice:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [impact, title, evidence, action]
+                    properties:
+                      impact: { type: string }
+                      title: { type: string }
+                      evidence: { type: string }
+                      action: { type: string }
+                advice_total: { type: integer }
+            - { type: 'null' }
 
     EstablishmentCard:
       type: object
