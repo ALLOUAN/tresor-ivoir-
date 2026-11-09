@@ -431,6 +431,11 @@ for (const [m, p] of [['GET', '/provider/reservations'], ['GET', '/provider/book
 await call('GET /provider/stats sans jeton → 401', 'GET', '/provider/stats', { expect: 401 });
 await call('POST /provider/reservations/{id}/status sans jeton → 401', 'POST', '/provider/reservations/{id}/status', { url: '/provider/reservations/1/status', body: {}, expect: 401 });
 await call('POST /provider/booking-requests/{id}/respond sans jeton → 401', 'POST', '/provider/booking-requests/{id}/respond', { url: '/provider/booking-requests/1/respond', body: {}, expect: 401 });
+// Centre d'information (R10).
+const infoPages = await call('GET /information-pages', 'GET', '/information-pages', { expect: 200 });
+for (const p of infoPages.json?.data ?? []) await call(`GET /information-pages/${p.slug}`, 'GET', '/information-pages/{slug}', { url: `/information-pages/${encodeURIComponent(p.slug)}`, expect: 200 });
+await call('GET /information-pages/inexistante → 404', 'GET', '/information-pages/{slug}', { url: '/information-pages/page-inexistante', expect: 404 });
+await call('POST /contact champs manquants → 422', 'POST', '/contact', { body: {}, expect: 422 });
 await call('GET /art-certificates mauvais code → 404', 'GET', '/art-certificates/{order}/{code}', { url: '/art-certificates/1/000000000000', expect: 404 });
 
 console.log('\nCompte — accès refusés et validation');

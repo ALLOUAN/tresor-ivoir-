@@ -65,6 +65,8 @@ tags:
     description: Forfaits multi-prestations (page /offres-groupees) et demandes de réservation du membre.
   - name: Espace prestataire
     description: Réservations et demandes reçues, confirmation ou refus, statistiques (propriétaire de la fiche et membres de son équipe).
+  - name: Informations
+    description: FAQ, guide, pages légales et formulaire de contact.
   - name: Pour vous
     description: Questionnaire de préférences et données de personnalisation du moteur de recommandation.
   - name: Autour de moi
@@ -3633,6 +3635,109 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           description: Champs invalides ou demande ayant déjà reçu une réponse.
+
+  /information-pages:
+    get:
+      tags: [Informations]
+      operationId: listInformationPages
+      summary: Pages d'information
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Titres, dans l'ordre du site.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [slug, title]
+                      properties:
+                        slug: { type: string }
+                        title: { type: string }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /information-pages/{slug}:
+    get:
+      tags: [Informations]
+      operationId: getInformationPage
+      summary: Une page d'information
+      description: Contenu HTML ; les questions (details / summary) sont séparées dans faq.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Page.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [slug, title, html, faq, web_url]
+                    properties:
+                      slug: { type: string }
+                      title: { type: string }
+                      html: { type: string }
+                      faq:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [question, answer_html]
+                          properties:
+                            question: { type: string }
+                            answer_html: { type: string }
+                      web_url: { type: string, format: uri }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /contact:
+    post:
+      tags: [Informations]
+      operationId: sendContactMessage
+      summary: Écrire à l'équipe
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, subject, message]
+              properties:
+                name: { type: string, maxLength: 255 }
+                email: { type: string, format: email, maxLength: 255 }
+                subject: { type: string, maxLength: 255 }
+                message: { type: string, maxLength: 5000 }
+      responses:
+        '201':
+          $ref: '#/components/responses/Message'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          description: Aucune adresse de réception configurée.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /audio-guides:
     get:
