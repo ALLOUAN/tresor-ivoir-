@@ -5,10 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Artwork;
 use App\Models\ArtworkOrder;
 use App\Models\User;
-use App\Notifications\VisitorSystemNotification;
+use App\Services\ArtPurchasePayments;
 use App\Services\ArtworkPricingService;
 use App\Services\CinetPayService;
-use App\Services\WalletService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -257,20 +256,10 @@ class ArtworkPurchaseController extends Controller
 
             return redirect()->route('visitor.art-orders.index')->with('success', __('Paiement confirmé ! Merci pour votre achat.'));
         }
-        if (! $cinetPay->isConfigured()) {
-            return back()->withInput()->withErrors(['checkout' => __('Le paiement en ligne n\'est pas encore disponible : payez avec votre solde.')], 'art');
-        }
-        $amount = $sales->dueNow($order);
-        $result = $cinetPay->initPayment([
-            'amount' => $amount, 'designation' => 'Œuvre — '.$order->artwork?->title,
-            'client_first_name' => $user->first_name, 'client_last_name' => $user->last_name, 'client_email' => $user->email,
-            'success_url' => route('art.purchase.return'), 'failed_url' => route('art.purchase.return'), 'notify_url' => route('art.purchase.webhook'),
-        ]);
+        $result = app(ArtPurchasePayments::class)->startCinetPay($order, $user);
         if (! $result['success']) {
-            return back()->withInput()->withErrors(['checkout' => $result['message'] ?? __('Erreur lors de l\'initialisation du paiement.')], 'art');
+            return back()->withInput()->withErrors(['checkout' => $result['message']], 'art');
         }
-        $order->update(['gateway' => 'cinetpay', 'gateway_txn_id' => $result['merchant_transaction_id'],
-            'pending_installment' => $order->payment_plan === 'layaway' ? $order->nextInstallment()['n'] : null]);
         session(['pending_artwork_order_id' => $order->id]);
 
         return redirect()->away($result['payment_url']);
@@ -278,10 +267,7 @@ class ArtworkPurchaseController extends Controller
 
     private function settleInstallment(ArtworkOrder $order): void
     {
-        $sales = app(\App\Services\ArtSalesService::class);
-        if ($sales->settleInstallment($order, (int) $order->pending_installment)) {
-            $sales->completeLayaway($order);
-        }
+        app(ArtPurchasePayments::class)->settleInstallment($order);
     }
 
     // ── Helpers privés ────────────────────────────────────────────────────────
@@ -359,84 +345,9 @@ class ArtworkPurchaseController extends Controller
         ]);
     }
 
-    /**
-     * Le paiement CinetPay a, à ce stade, déjà réellement abouti (vérifié par
-     * checkPaymentStatus avant l'appel à cette méthode) — l'argent est encaissé quoi
-     * qu'il arrive. La seule question ici est donc l'état du stock, jamais si l'argent
-     * doit être pris ou non. Si le stock est déjà épuisé (survente — deux acheteurs
-     * quasi simultanés sur une pièce unique), la commande est marquée STATUS_OVERSOLD
-     * plutôt que STATUS_PAID : jamais silencieusement confondue avec une vente
-     * normale à expédier, l'argent reste crédité normalement (artiste + commission)
-     * pour que le remboursement manuel admin existant (recordManualRefundForArtworkOrder)
-     * puisse le reprendre sans logique financière nouvelle, et les admins actifs sont
-     * notifiés immédiatement.
-     */
+    /** Paiement confirmé par CinetPay : finalisation partagée avec l'application (stock, survente, notifications). */
     private function completePurchase(ArtworkOrder $order, string $token): void
     {
-        DB::transaction(function () use ($order, $token) {
-            $order = ArtworkOrder::whereKey($order->id)->lockForUpdate()->firstOrFail();
-            if ($order->status !== ArtworkOrder::STATUS_PENDING_PAYMENT) {
-                return; // déjà traité (webhook + retour navigateur concurrents)
-            }
-
-            $artwork = Artwork::whereKey($order->artwork_id)->lockForUpdate()->first();
-            if ($order->artwork_edition_id) {
-                // Édition limitée : le tirage a son propre stock, l'original n'est pas touché.
-                $edition = \App\Models\ArtworkEdition::whereKey($order->artwork_edition_id)->lockForUpdate()->first();
-                $oversold = ! $edition || $edition->remaining() < 1;
-            } else {
-                $oversold = ! $artwork || $artwork->stock_quantity <= 0;
-                if (! $oversold) {
-                    $artwork->decrement('stock_quantity');
-                    if ($artwork->fresh()->stock_quantity <= 0) {
-                        $artwork->update(['status' => Artwork::STATUS_SOLD]);
-                    }
-                }
-            }
-
-            $order->update([
-                'status' => $oversold ? ArtworkOrder::STATUS_OVERSOLD : ArtworkOrder::STATUS_PAID,
-                'paid_at' => now(),
-                'gateway_txn_id' => $token,
-            ]);
-
-            app(WalletService::class)->creditSaleForArtworkOrder($order);
-            if (! $oversold) {
-                app(\App\Services\ArtSalesService::class)->onPaid($order);
-            }
-
-            if ($order->buyer_user_id && ($buyer = User::find($order->buyer_user_id))) {
-                $buyer->notify($oversold
-                    ? new VisitorSystemNotification(
-                        'Paiement reçu — pièce indisponible',
-                        'Votre paiement pour "'.($artwork->title ?? $order->artwork?->title).'" a bien été reçu, mais cette pièce en exemplaire unique vient d\'être vendue à un autre acheteur. Notre équipe va procéder à votre remboursement.',
-                        route('visitor.art-orders.index'),
-                    )
-                    : new VisitorSystemNotification(
-                        'Commande confirmée',
-                        'Votre achat de "'.($artwork->title ?? $order->artwork?->title).'" est confirmé.',
-                        route('visitor.art-orders.index'),
-                    ));
-            }
-
-            $artistUser = $order->provider?->user;
-            if ($artistUser && ! $oversold) {
-                $artistUser->notify(new VisitorSystemNotification(
-                    'Nouvelle vente',
-                    'Vous avez vendu "'.($artwork->title ?? $order->artwork?->title).'" pour '.number_format((int) $order->artist_net_amount_xof, 0, ',', ' ').' XOF.',
-                    route('provider.art-orders.show', $order),
-                ));
-            }
-
-            if ($oversold) {
-                foreach (User::where('role', 'admin')->where('is_active', true)->get() as $admin) {
-                    $admin->notify(new VisitorSystemNotification(
-                        'Survente détectée — remboursement à traiter',
-                        'La commande '.$order->reference.' ("'.($artwork->title ?? $order->artwork?->title).'") a été payée alors que le stock était déjà épuisé. Remboursement manuel nécessaire.',
-                        route('admin.art-orders.show', $order),
-                    ));
-                }
-            }
-        });
+        app(ArtPurchasePayments::class)->complete($order, $token);
     }
 }

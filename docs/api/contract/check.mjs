@@ -409,6 +409,16 @@ await call('GET /artworks?tri=prix_desc&budget=luxury', 'GET', '/artworks', { ur
 await call('GET /artworks?budget=zzz → 422', 'GET', '/artworks', { url: '/artworks?budget=zzz', expect: 422 });
 for (const a of (artworks.json?.data ?? []).slice(0, 10)) await call(`GET /artworks/${a.slug}`, 'GET', '/artworks/{slug}', { url: `/artworks/${encodeURIComponent(a.slug)}`, expect: 200 });
 await call('GET /artworks/inexistante → 404', 'GET', '/artworks/{slug}', { url: '/artworks/oeuvre-inexistante', expect: 404 });
+// Achat d'une œuvre (R5) : devis public ; commande et suivi réservés au membre.
+for (const a of (artworks.json?.data ?? []).filter((x) => x.status === 'available').slice(0, 3)) {
+  await call(`GET /artworks/${a.slug}/quote`, 'GET', '/artworks/{slug}/quote', { url: `/artworks/${encodeURIComponent(a.slug)}/quote?delivery_mode=pickup`, expect: 200 });
+}
+await call('GET /artworks/{slug}/quote livraison inconnue → 422', 'GET', '/artworks/{slug}/quote', { url: '/artworks/oeuvre-inexistante/quote?delivery_mode=mars', expect: 422 });
+await call('POST /artworks/{slug}/orders sans jeton → 401', 'POST', '/artworks/{slug}/orders', { url: '/artworks/oeuvre/orders', body: {}, expect: 401 });
+await call('GET /art-orders sans jeton → 401', 'GET', '/art-orders', { expect: 401 });
+await call('GET /art-orders/{id} sans jeton → 401', 'GET', '/art-orders/{id}', { url: '/art-orders/1', expect: 401 });
+await call('POST /art-orders/{id}/pay sans jeton → 401', 'POST', '/art-orders/{id}/pay', { url: '/art-orders/1/pay', body: {}, expect: 401 });
+await call('POST /art-orders/{id}/payment/verify sans jeton → 401', 'POST', '/art-orders/{id}/payment/verify', { url: '/art-orders/1/payment/verify', expect: 401 });
 await call('GET /art-certificates mauvais code → 404', 'GET', '/art-certificates/{order}/{code}', { url: '/art-certificates/1/000000000000', expect: 404 });
 
 console.log('\nCompte — accès refusés et validation');
@@ -517,6 +527,13 @@ if (withAuth) {
   await call('GET /bookings (compte)', 'GET', '/bookings', { url: '/bookings', token: t1, expect: 200 });
   await call('POST /bookings/{id}/cancel d\'un autre → 404', 'POST', '/bookings/{id}/cancel', { url: '/bookings/999999/cancel', token: t1, expect: 404 });
   await call('GET /bookings/{id} d\'un autre → 404', 'GET', '/bookings/{id}', { url: '/bookings/999999', token: t1, expect: 404 });
+  await call('GET /art-orders (compte)', 'GET', '/art-orders', { token: t1, expect: 200 });
+  await call('GET /art-orders/{id} d\'un autre → 404', 'GET', '/art-orders/{id}', { url: '/art-orders/999999', token: t1, expect: 404 });
+  await call('POST /art-orders/{id}/payment/verify d\'un autre → 404', 'POST', '/art-orders/{id}/payment/verify', { url: '/art-orders/999999/payment/verify', token: t1, expect: 404 });
+  const buyable = (artworks.json?.data ?? []).find((x) => x.status === 'available');
+  if (buyable) {
+    await call('POST /artworks/{slug}/orders champs manquants → 422', 'POST', '/artworks/{slug}/orders', { url: `/artworks/${encodeURIComponent(buyable.slug)}/orders`, token: t1, body: {}, expect: 422 });
+  }
 
   console.log('\nMon séjour (calcul enregistré)');
   const city = (await call('GET /trips/options (ville pour le calcul)', 'GET', '/trips/options', { expect: 200 })).json?.data?.cities?.[0];

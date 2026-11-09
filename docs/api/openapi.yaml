@@ -2827,6 +2827,242 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /artworks/{slug}/quote:
+    get:
+      tags: [Art & Créations]
+      operationId: getArtworkQuote
+      summary: Devis d'achat d'une œuvre
+      description: "Détail du prix (œuvre ou tirage, livraison, assurance), total et, en 3 fois, les échéances (30 % puis 2 versements à 30 et 60 jours)."
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: edition_id, in: query, schema: { type: integer } }
+        - { name: offer_id, in: query, description: "Offre acceptée (lisible par son auteur connecté).", schema: { type: integer } }
+        - { name: delivery_mode, in: query, schema: { type: string, enum: [pickup, abidjan, country], default: pickup } }
+        - { name: insurance, in: query, schema: { type: integer, enum: [0, 1] } }
+        - { name: plan, in: query, schema: { type: string, enum: [full, layaway], default: full } }
+      responses:
+        '200':
+          description: Devis.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [lines, total_xof, delivery_mode, insurance_xof, plan, installments, due_now_xof, wallet_balance_xof, online_payment]
+                    properties:
+                      lines: { type: array, items: { $ref: '#/components/schemas/ArtPriceLine' } }
+                      total_xof: { type: integer }
+                      delivery_mode: { type: string, enum: [pickup, abidjan, country] }
+                      insurance_xof: { type: integer, description: "Jamais pour un retrait à l'atelier." }
+                      plan: { type: string, enum: [full, layaway] }
+                      installments:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [n, amount_xof, due_on]
+                          properties:
+                            n: { type: integer }
+                            amount_xof: { type: integer }
+                            due_on: { type: string, format: date }
+                      due_now_xof: { type: integer, description: Montant à régler maintenant. }
+                      wallet_balance_xof: { type: [integer, 'null'], description: "Solde du portefeuille (membre connecté), sinon null." }
+                      online_payment: { type: boolean, description: Paiement CinetPay disponible. }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: "Champs invalides, ou achat impossible (édition épuisée, original vendu, livraison non proposée, paiement en 3 fois refusé) — message seul."
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /artworks/{slug}/orders:
+    post:
+      tags: [Art & Créations]
+      operationId: createArtOrder
+      summary: Acheter une œuvre
+      description: |
+        Crée la commande (mêmes règles que la page de l'œuvre) et lance le paiement : solde du portefeuille (payé tout de
+        suite) ou CinetPay (payment_url à ouvrir ; la commande reste en attente jusqu'à la vérification par le serveur).
+        Réservé aux comptes visiteurs.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [delivery_mode, payment_method, phone]
+              properties:
+                edition_id: { type: [integer, 'null'] }
+                offer_id: { type: [integer, 'null'] }
+                delivery_mode: { type: string, enum: [pickup, abidjan, country] }
+                delivery_address: { type: [string, 'null'], maxLength: 255, description: "Obligatoire sauf retrait à l'atelier." }
+                delivery_city: { type: [string, 'null'], maxLength: 120 }
+                insurance: { type: boolean }
+                plan: { type: string, enum: [full, layaway] }
+                payment_method: { type: string, enum: [cinetpay, wallet] }
+                phone: { type: string, maxLength: 30 }
+      responses:
+        '201':
+          description: Commande créée.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, payment_url]
+                properties:
+                  data: { $ref: '#/components/schemas/ArtOrder' }
+                  payment_url: { type: [string, 'null'], format: uri, description: "Page de paiement CinetPay à ouvrir (null : payé avec le solde)." }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Compte non visiteur (artiste, administrateur).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: "Champs invalides, achat impossible, solde insuffisant ou paiement en ligne indisponible — message seul."
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /art-orders:
+    get:
+      tags: [Art & Créations]
+      operationId: listArtOrders
+      summary: Mes commandes d'œuvres
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Commandes, les plus récentes d'abord.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/ArtOrder' } }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /art-orders/{id}:
+    get:
+      tags: [Art & Créations]
+      operationId: getArtOrder
+      summary: Une commande d'œuvre
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Commande.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ArtOrder' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /art-orders/{id}/pay:
+    post:
+      tags: [Art & Créations]
+      operationId: payArtOrder
+      summary: Régler le versement dû
+      description: Nouvel essai d'une commande en attente, ou échéance suivante d'un paiement en 3 fois.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment_method]
+              properties:
+                payment_method: { type: string, enum: [cinetpay, wallet] }
+      responses:
+        '200':
+          description: Paiement lancé ou enregistré.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, payment_url]
+                properties:
+                  data: { $ref: '#/components/schemas/ArtOrder' }
+                  payment_url: { type: [string, 'null'], format: uri, description: "Page de paiement CinetPay à ouvrir (null : payé avec le solde)." }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '422':
+          description: "Rien à payer, solde insuffisant ou paiement en ligne indisponible — message seul."
+
+  /art-orders/{id}/payment/verify:
+    post:
+      tags: [Art & Créations]
+      operationId: verifyArtOrderPayment
+      summary: Vérifier le paiement d'une commande d'œuvre
+      description: |
+        Au retour de la page de paiement : le serveur demande à CinetPay l'état du dernier paiement et l'enregistre (même
+        traitement que le webhook) ; l'application ne déclare jamais elle-même un paiement réussi.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Commande.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ArtOrder' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /audio-guides:
     get:
       tags: [Culture]
@@ -4640,6 +4876,84 @@ components:
                 - { type: 'null' }
             others: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/Artwork' } }
       unevaluatedProperties: false
+
+    ArtPriceLine:
+      type: object
+      additionalProperties: false
+      required: [label, amount_xof]
+      properties:
+        label: { type: string }
+        amount_xof: { type: integer }
+
+    ArtOrder:
+      type: object
+      additionalProperties: false
+      required: [id, reference, status, status_label, artwork, artist, edition, lines, total_xof, paid_xof, due_now_xof, payment_plan, installments,
+        can_pay, delivery, certificate, created_at, paid_at]
+      properties:
+        id: { type: integer }
+        reference: { type: string, examples: ['ART-000012'] }
+        status: { type: string, enum: [pending_payment, paid, reserved, shipped, delivered, cancelled, refunded, oversold] }
+        status_label: { type: string }
+        artwork:
+          type: object
+          additionalProperties: false
+          required: [slug, title, image]
+          properties:
+            slug: { type: [string, 'null'] }
+            title: { type: [string, 'null'] }
+            image: { type: [string, 'null'], format: uri }
+        artist: { type: [string, 'null'] }
+        edition:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [label, number, size]
+              properties:
+                label: { type: string }
+                number: { type: [integer, 'null'] }
+                size: { type: [integer, 'null'] }
+            - { type: 'null' }
+        lines: { type: array, items: { $ref: '#/components/schemas/ArtPriceLine' } }
+        total_xof: { type: integer }
+        paid_xof: { type: integer }
+        due_now_xof: { type: integer, description: "À régler maintenant (0 si rien n'est dû)." }
+        payment_plan: { type: string, enum: [full, layaway] }
+        installments:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [n, amount_xof, due_on, paid]
+            properties:
+              n: { type: integer }
+              amount_xof: { type: integer }
+              due_on: { type: [string, 'null'], format: date }
+              paid: { type: boolean }
+        can_pay: { type: boolean }
+        delivery:
+          type: object
+          additionalProperties: false
+          required: [mode, label, address, city, carrier, tracking_number]
+          properties:
+            mode: { type: [string, 'null'], enum: [pickup, abidjan, country, null] }
+            label: { type: [string, 'null'] }
+            address: { type: [string, 'null'] }
+            city: { type: [string, 'null'] }
+            carrier: { type: [string, 'null'] }
+            tracking_number: { type: [string, 'null'] }
+        certificate:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [number, verify_url, pdf_url]
+              properties:
+                number: { type: string }
+                verify_url: { type: string, format: uri }
+                pdf_url: { type: string, format: uri }
+            - { type: 'null' }
+        created_at: { type: [string, 'null'], format: date-time }
+        paid_at: { type: [string, 'null'], format: date-time }
 
     EstablishmentCard:
       type: object
