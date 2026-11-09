@@ -401,6 +401,15 @@ await call('GET /comics?rubrique=educatif', 'GET', '/comics', { url: '/comics?ru
 for (const c of comics.json?.data ?? []) await call(`GET /comics/${c.slug}`, 'GET', '/comics/{slug}', { url: `/comics/${encodeURIComponent(c.slug)}`, expect: 200 });
 await call('GET /comics/inexistante → 404', 'GET', '/comics/{slug}', { url: '/comics/bd-inexistante', expect: 404 });
 await call('GET /films/inexistant → 404', 'GET', '/films/{slug}', { url: '/films/film-inexistant', expect: 404 });
+// Art & Créations (R4).
+await call('GET /artwork-filters', 'GET', '/artwork-filters', { expect: 200 });
+await call('GET /artwork-filters (en)', 'GET', '/artwork-filters', { lang: 'en', expect: 200 });
+const artworks = await call('GET /artworks', 'GET', '/artworks', { expect: 200 });
+await call('GET /artworks?tri=prix_desc&budget=luxury', 'GET', '/artworks', { url: '/artworks?tri=prix_desc&budget=luxury&q=a', expect: 200 });
+await call('GET /artworks?budget=zzz → 422', 'GET', '/artworks', { url: '/artworks?budget=zzz', expect: 422 });
+for (const a of (artworks.json?.data ?? []).slice(0, 10)) await call(`GET /artworks/${a.slug}`, 'GET', '/artworks/{slug}', { url: `/artworks/${encodeURIComponent(a.slug)}`, expect: 200 });
+await call('GET /artworks/inexistante → 404', 'GET', '/artworks/{slug}', { url: '/artworks/oeuvre-inexistante', expect: 404 });
+await call('GET /art-certificates mauvais code → 404', 'GET', '/art-certificates/{order}/{code}', { url: '/art-certificates/1/000000000000', expect: 404 });
 
 console.log('\nCompte — accès refusés et validation');
 await call('GET /auth/me sans jeton → 401', 'GET', '/auth/me', { expect: 401 });

@@ -59,6 +59,8 @@ tags:
     description: Catégories et articles du magazine (page /articles du site).
   - name: Médiathèque
     description: Vidéos, « Cinéma d'Ivoire » et « Les Astuces de Mian » (pages /mediatheque/videos, /cinema-d-ivoire, /astuces-de-mian).
+  - name: Art & Créations
+    description: Œuvres d'artistes (page /art-creations) et vérification des certificats d'authenticité.
   - name: Pour vous
     description: Questionnaire de préférences et données de personnalisation du moteur de recommandation.
   - name: Autour de moi
@@ -2668,6 +2670,163 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /artwork-filters:
+    get:
+      tags: [Art & Créations]
+      operationId: getArtworkFilters
+      summary: Filtres d'Art & Créations
+      description: Catégories actives et tranches de budget, chacune avec son nombre d'œuvres publiées.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Filtres.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [total, categories, budgets, sorts]
+                    properties:
+                      total: { type: integer, minimum: 0 }
+                      categories:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [id, slug, name, count]
+                          properties:
+                            id: { type: integer }
+                            slug: { type: string }
+                            name: { type: string }
+                            count: { type: integer, minimum: 0 }
+                      budgets:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [key, label, count]
+                          properties:
+                            key: { type: string, enum: [low, mid, high, luxury] }
+                            label: { type: string }
+                            count: { type: integer, minimum: 0 }
+                      sorts: { type: array, items: { type: string, enum: [pertinence, prix_asc, prix_desc, populaire] } }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /artworks:
+    get:
+      tags: [Art & Créations]
+      operationId: listArtworks
+      summary: Œuvres d'Art & Créations
+      description: Œuvres publiées, 12 par page, mêmes filtres et tris que la page /art-creations du site.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: q, in: query, description: Titre de l'œuvre., schema: { type: string, maxLength: 100 } }
+        - { name: categorie, in: query, description: "Identifiant de la catégorie (comme le site).", schema: { type: integer } }
+        - { name: budget, in: query, schema: { type: string, enum: [low, mid, high, luxury] } }
+        - { name: tri, in: query, schema: { type: string, enum: [pertinence, prix_asc, prix_desc, populaire], default: pertinence } }
+        - $ref: '#/components/parameters/Page'
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 12 } }
+      responses:
+        '200':
+          description: Une page d'œuvres.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedEnvelope'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/Artwork' } }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /artworks/{slug}:
+    get:
+      tags: [Art & Créations]
+      operationId: getArtwork
+      summary: Fiche d'une œuvre
+      description: "Œuvre publiée ou vendue (consultation comptée) : technique, dimensions, prix, éditions limitées, certificat, achat, livraison, artiste."
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Fiche de l'œuvre.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ArtworkDetail' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /art-certificates/{order}/{code}:
+    get:
+      tags: [Art & Créations]
+      operationId: getArtCertificate
+      summary: Vérifier un certificat d'authenticité
+      description: Lien du QR imprimé sur le certificat. 404 si le code ne correspond pas ou si la commande n'est pas payée.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: order, in: path, required: true, schema: { type: integer } }
+        - { name: code, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Certificat authentique.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [number, artwork, edition, artist, sold_at, web_url]
+                    properties:
+                      number: { type: string, examples: ['TI-ART-000001'] }
+                      artwork:
+                        type: object
+                        additionalProperties: false
+                        required: [title, slug, medium, image]
+                        properties:
+                          title: { type: [string, 'null'] }
+                          slug: { type: [string, 'null'] }
+                          medium: { type: [string, 'null'] }
+                          image: { type: [string, 'null'], format: uri }
+                      edition:
+                        oneOf:
+                          - type: object
+                            additionalProperties: false
+                            required: [label, number, size]
+                            properties:
+                              label: { type: string }
+                              number: { type: [integer, 'null'] }
+                              size: { type: [integer, 'null'] }
+                          - { type: 'null' }
+                      artist: { type: [string, 'null'] }
+                      sold_at: { type: [string, 'null'], format: date }
+                      web_url: { type: string, format: uri }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /audio-guides:
     get:
       tags: [Culture]
@@ -4367,6 +4526,120 @@ components:
         pages_count: { type: integer, minimum: 0 }
         is_featured: { type: boolean }
         web_url: { type: string, format: uri }
+
+    Artwork:
+      type: object
+      required: [id, uuid, slug, title, image, artist, category, medium, dimensions, year, price_xof, editions_from_xof, status, is_featured, web_url]
+      properties:
+        id: { type: integer }
+        uuid: { type: string, format: uuid }
+        slug: { type: string }
+        title: { type: string }
+        image: { type: [string, 'null'], format: uri }
+        artist: { type: [string, 'null'] }
+        category:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [id, name]
+              properties:
+                id: { type: integer }
+                name: { type: string }
+            - { type: 'null' }
+        medium: { type: [string, 'null'], description: Technique et matériaux. }
+        dimensions: { type: [string, 'null'], description: "« 90 × 70 cm » (× profondeur), sinon le texte saisi." }
+        year: { type: [integer, 'null'] }
+        price_xof: { type: integer, minimum: 0 }
+        editions_from_xof: { type: [integer, 'null'], description: Prix du tirage le moins cher. }
+        status: { type: string, enum: [available, sold] }
+        is_featured: { type: boolean }
+        web_url: { type: string, format: uri }
+
+    ArtworkDetail:
+      allOf:
+        - $ref: '#/components/schemas/Artwork'
+        - type: object
+          required: [description, images, size, copies, editions, purchase, certificate, delivery, artist_profile, others]
+          properties:
+            description: { type: [string, 'null'] }
+            images: { type: array, items: { type: string, format: uri } }
+            size:
+              type: object
+              additionalProperties: false
+              required: [width_cm, height_cm, depth_cm, is_large]
+              properties:
+                width_cm: { type: [number, 'null'] }
+                height_cm: { type: [number, 'null'] }
+                depth_cm: { type: [number, 'null'] }
+                is_large: { type: boolean, description: "Plus de 100 cm : supplément de livraison." }
+            copies: { type: integer, minimum: 0, description: Exemplaires de l'original encore en stock. }
+            editions:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [id, label, width_cm, height_cm, price_xof, size, remaining]
+                properties:
+                  id: { type: integer }
+                  label: { type: string }
+                  width_cm: { type: [number, 'null'] }
+                  height_cm: { type: [number, 'null'] }
+                  price_xof: { type: integer }
+                  size: { type: integer }
+                  remaining: { type: integer, minimum: 0 }
+            purchase:
+              type: object
+              additionalProperties: false
+              required: [available, original_available, reserved, accepts_offers, min_offer_xof, layaway_allowed]
+              properties:
+                available: { type: boolean, description: "L'original ou au moins un tirage." }
+                original_available: { type: boolean }
+                reserved: { type: boolean, description: "Original bloqué par un paiement en plusieurs fois." }
+                accepts_offers: { type: boolean }
+                min_offer_xof: { type: [integer, 'null'] }
+                layaway_allowed: { type: boolean }
+            certificate:
+              type: object
+              additionalProperties: false
+              required: [included, number_prefix]
+              properties:
+                included: { type: boolean }
+                number_prefix: { type: string }
+            delivery:
+              type: object
+              additionalProperties: false
+              required: [options, pickup_address, insurance_percent, returns_days]
+              properties:
+                options:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [key, label, fee_xof]
+                    properties:
+                      key: { type: string, enum: [pickup, abidjan, country] }
+                      label: { type: string }
+                      fee_xof: { type: integer, minimum: 0 }
+                pickup_address: { type: [string, 'null'] }
+                insurance_percent: { type: number }
+                returns_days: { type: [integer, 'null'], description: "Retour accepté pendant N jours, sinon null." }
+            artist_profile:
+              oneOf:
+                - type: object
+                  additionalProperties: false
+                  required: [slug, name, city, tagline, bio, photo, accepts_commissions, web_url]
+                  properties:
+                    slug: { type: string }
+                    name: { type: string }
+                    city: { type: [string, 'null'] }
+                    tagline: { type: [string, 'null'] }
+                    bio: { type: [string, 'null'] }
+                    photo: { type: [string, 'null'], format: uri }
+                    accepts_commissions: { type: boolean }
+                    web_url: { type: string, format: uri }
+                - { type: 'null' }
+            others: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/Artwork' } }
+      unevaluatedProperties: false
 
     EstablishmentCard:
       type: object
