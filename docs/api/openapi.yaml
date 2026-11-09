@@ -58,7 +58,7 @@ tags:
   - name: Magazine
     description: Catégories et articles du magazine (page /articles du site).
   - name: Médiathèque
-    description: Vidéos et « Cinéma d'Ivoire » (pages /mediatheque/videos et /cinema-d-ivoire du site).
+    description: Vidéos, « Cinéma d'Ivoire » et « Les Astuces de Mian » (pages /mediatheque/videos, /cinema-d-ivoire, /astuces-de-mian).
   - name: Pour vous
     description: Questionnaire de préférences et données de personnalisation du moteur de recommandation.
   - name: Autour de moi
@@ -2591,6 +2591,83 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /comics:
+    get:
+      tags: [Médiathèque]
+      operationId: listComics
+      summary: BD « Les Astuces de Mian »
+      description: Toutes les BD publiées (non paginé), mises en avant d'abord — page /astuces-de-mian du site.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: rubrique, in: query, schema: { type: string, enum: [educatif, ludique, divertissant] } }
+      responses:
+        '200':
+          description: BD et rubriques.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Comic' } }
+                  meta:
+                    type: object
+                    additionalProperties: false
+                    required: [total, categories]
+                    properties:
+                      total: { type: integer, minimum: 0 }
+                      categories:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [key, label, count]
+                          properties:
+                            key: { type: string }
+                            label: { type: string }
+                            count: { type: integer, minimum: 0 }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /comics/{slug}:
+    get:
+      tags: [Médiathèque]
+      operationId: getComic
+      summary: Lire une BD
+      description: Planches dans l'ordre de lecture (lecture comptée), BD suivante et autres BD.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: BD.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Comic'
+                      - type: object
+                        required: [pages, next, others]
+                        properties:
+                          pages: { type: array, items: { type: string, format: uri } }
+                          next:
+                            oneOf:
+                              - $ref: '#/components/schemas/Comic'
+                              - { type: 'null' }
+                          others: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/Comic' } }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /audio-guides:
     get:
       tags: [Culture]
@@ -4269,6 +4346,27 @@ components:
                   url: { type: [string, 'null'], format: uri }
             related: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/Film' } }
       unevaluatedProperties: false
+
+    Comic:
+      type: object
+      required: [id, slug, title, summary, category, age_label, cover, pages_count, is_featured, web_url]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: [string, 'null'] }
+        category:
+          type: object
+          additionalProperties: false
+          required: [key, label]
+          properties:
+            key: { type: string }
+            label: { type: string }
+        age_label: { type: [string, 'null'], examples: ['Dès 7 ans'] }
+        cover: { type: [string, 'null'], format: uri, description: "La couverture, sinon la première planche." }
+        pages_count: { type: integer, minimum: 0 }
+        is_featured: { type: boolean }
+        web_url: { type: string, format: uri }
 
     EstablishmentCard:
       type: object

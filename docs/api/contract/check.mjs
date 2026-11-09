@@ -396,6 +396,10 @@ const films = await call('GET /films', 'GET', '/films', { expect: 200 });
 await call('GET /films?tri=populaires&type=documentaire', 'GET', '/films', { url: '/films?tri=populaires&type=documentaire&q=a', expect: 200 });
 await call('GET /films?type=serie → 422', 'GET', '/films', { url: '/films?type=serie', expect: 422 });
 for (const fm of (films.json?.data ?? []).slice(0, 10)) await call(`GET /films/${fm.slug}`, 'GET', '/films/{slug}', { url: `/films/${encodeURIComponent(fm.slug)}`, expect: 200 });
+const comics = await call('GET /comics', 'GET', '/comics', { expect: 200 });
+await call('GET /comics?rubrique=educatif', 'GET', '/comics', { url: '/comics?rubrique=educatif', lang: 'en', expect: 200 });
+for (const c of comics.json?.data ?? []) await call(`GET /comics/${c.slug}`, 'GET', '/comics/{slug}', { url: `/comics/${encodeURIComponent(c.slug)}`, expect: 200 });
+await call('GET /comics/inexistante → 404', 'GET', '/comics/{slug}', { url: '/comics/bd-inexistante', expect: 404 });
 await call('GET /films/inexistant → 404', 'GET', '/films/{slug}', { url: '/films/film-inexistant', expect: 404 });
 
 console.log('\nCompte — accès refusés et validation');
