@@ -369,6 +369,15 @@ for (const slug of elementSlugs.slice(0, 25)) await call(`GET /cultural-elements
 await call('GET /cultural-elements/inexistant → 404', 'GET', '/cultural-elements/{slug}', { url: '/cultural-elements/element-inexistant', expect: 404 });
 await call('GET /cultural-peoples/inexistant → 404', 'GET', '/cultural-peoples/{slug}', { url: '/cultural-peoples/peuple-inexistant', expect: 404 });
 
+console.log('\nMagazine — catégories, articles');
+const acats = await call('GET /article-categories', 'GET', '/article-categories', { expect: 200 });
+await call('GET /articles', 'GET', '/articles', { expect: 200 });
+await call('GET /articles (anglais)', 'GET', '/articles', { url: '/articles?per_page=2', lang: 'en', expect: 200 });
+await call('GET /articles?a_la_une=1', 'GET', '/articles', { url: '/articles?a_la_une=1', expect: 200 });
+const acat = acats.json?.data?.[0]?.slug;
+if (acat) await call(`GET /articles?categorie=${acat}`, 'GET', '/articles', { url: `/articles?categorie=${acat}&q=a`, expect: 200 });
+await call('GET /articles?per_page=99 → 422', 'GET', '/articles', { url: '/articles?per_page=99', expect: 422 });
+
 console.log('\nCompte — accès refusés et validation');
 await call('GET /auth/me sans jeton → 401', 'GET', '/auth/me', { expect: 401 });
 await call('PUT /auth/me sans jeton → 401', 'PUT', '/auth/me', { body: {}, expect: 401 });

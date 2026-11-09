@@ -55,6 +55,8 @@ tags:
     description: Agenda culturel — mêmes règles que la page /evenements du site.
   - name: Tourisme
     description: Villes touristiques, page d'une ville et fiches des sites (pages /tourisme du site).
+  - name: Magazine
+    description: Catégories et articles du magazine (page /articles du site).
   - name: Pour vous
     description: Questionnaire de préférences et données de personnalisation du moteur de recommandation.
   - name: Autour de moi
@@ -2294,6 +2296,66 @@ paths:
                   data: { $ref: '#/components/schemas/CulturalElementDetail' }
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /article-categories:
+    get:
+      tags: [Magazine]
+      operationId: listArticleCategories
+      summary: Catégories du magazine
+      description: Catégories actives, dans l'ordre d'affichage, avec leur nombre d'articles visibles.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Catégories.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [slug, name, articles_count]
+                      properties:
+                        slug: { type: string }
+                        name: { type: [string, 'null'] }
+                        articles_count: { type: integer, minimum: 0 }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /articles:
+    get:
+      tags: [Magazine]
+      operationId: listArticles
+      summary: Articles du magazine
+      description: Articles publiés (parutions programmées exclues), les plus récents d'abord, page par page — page /articles du site.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: categorie, in: query, schema: { type: string, maxLength: 120 }, example: gastronomie }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, example: masques }
+        - { name: a_la_une, in: query, description: "1 : seulement les articles choisis par la rédaction.", schema: { type: integer, enum: [0, 1] } }
+        - $ref: '#/components/parameters/Page'
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 12 } }
+      responses:
+        '200':
+          description: Une page d'articles.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedEnvelope'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/ArticleSummary' } }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
