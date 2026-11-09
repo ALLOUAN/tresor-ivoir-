@@ -57,6 +57,8 @@ tags:
     description: Villes touristiques, page d'une ville et fiches des sites (pages /tourisme du site).
   - name: Magazine
     description: Catégories et articles du magazine (page /articles du site).
+  - name: Médiathèque
+    description: Vidéos et « Cinéma d'Ivoire » (pages /mediatheque/videos et /cinema-d-ivoire du site).
   - name: Pour vous
     description: Questionnaire de préférences et données de personnalisation du moteur de recommandation.
   - name: Autour de moi
@@ -2384,6 +2386,211 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /video-categories:
+    get:
+      tags: [Médiathèque]
+      operationId: listVideoCategories
+      summary: Rubriques des vidéos
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Rubriques du site, avec leur nombre de vidéos publiées.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [key, label, count]
+                      properties:
+                        key: { type: string, examples: [culture] }
+                        label: { type: string }
+                        count: { type: integer, minimum: 0 }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /videos:
+    get:
+      tags: [Médiathèque]
+      operationId: listVideos
+      summary: Vidéos de la médiathèque
+      description: Vidéos publiées, mises en avant d'abord, page par page — page /mediatheque/videos du site.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: rubrique, in: query, schema: { type: string, enum: [destinations, gastronomie, culture, aventure, evenements, hebergement] } }
+        - $ref: '#/components/parameters/Page'
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Une page de vidéos.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedEnvelope'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/Video' } }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /videos/{slug}:
+    get:
+      tags: [Médiathèque]
+      operationId: getVideo
+      summary: Une vidéo (lien partagé)
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Vidéo publiée.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Video' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /videos/{slug}/vue:
+    post:
+      tags: [Médiathèque]
+      operationId: countVideoView
+      summary: Compter une lecture
+      description: Appelé quand la lecture démarre dans l'application (une vue de plus, comme sur le site).
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Nombre de vues.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [views]
+                    properties:
+                      views: { type: integer, minimum: 1 }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /film-filters:
+    get:
+      tags: [Médiathèque]
+      operationId: getFilmFilters
+      summary: Filtres de « Cinéma d'Ivoire »
+      parameters:
+        - { name: type, in: query, schema: { type: string, enum: [documentaire, fiction] } }
+      responses:
+        '200':
+          description: Nombres par type ; genres, années et pays présents.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required: [counts, genres, years, countries]
+                    properties:
+                      counts:
+                        type: object
+                        additionalProperties: false
+                        required: [all, documentaire, fiction]
+                        properties:
+                          all: { type: integer, minimum: 0 }
+                          documentaire: { type: integer, minimum: 0 }
+                          fiction: { type: integer, minimum: 0 }
+                      genres: { type: array, items: { type: string } }
+                      years: { type: array, items: { type: integer } }
+                      countries: { type: array, items: { type: string } }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /films:
+    get:
+      tags: [Médiathèque]
+      operationId: listFilms
+      summary: Films de « Cinéma d'Ivoire »
+      description: Films publiés (mis en avant puis récents, ou les plus vus), page par page — page /cinema-d-ivoire du site.
+      parameters:
+        - { name: type, in: query, schema: { type: string, enum: [documentaire, fiction] } }
+        - { name: q, in: query, description: "Titre, réalisateur ou synopsis.", schema: { type: string, maxLength: 100 } }
+        - { name: genre, in: query, schema: { type: string, maxLength: 60 } }
+        - { name: annee, in: query, schema: { type: integer, minimum: 1900, maximum: 2100 } }
+        - { name: pays, in: query, schema: { type: string, maxLength: 80 } }
+        - { name: tri, in: query, schema: { type: string, enum: [recents, populaires], default: recents } }
+        - { name: a_la_une, in: query, schema: { type: integer, enum: [0, 1] } }
+        - $ref: '#/components/parameters/Page'
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 24 } }
+      responses:
+        '200':
+          description: Une page de films.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedEnvelope'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/Film' } }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /films/{slug}:
+    get:
+      tags: [Médiathèque]
+      operationId: getFilm
+      summary: Fiche d'un film
+      description: Page /cinema-d-ivoire/film/{slug} ; la consultation est comptée.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Fiche du film.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/FilmDetail' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /audio-guides:
     get:
       tags: [Culture]
@@ -3961,6 +4168,107 @@ components:
                   name: { type: [string, 'null'] }
             photos: { type: array, items: { $ref: '#/components/schemas/Media' }, description: Galerie (sans la couverture). }
             related: { type: array, maxItems: 3, items: { $ref: '#/components/schemas/ArticleSummary' } }
+
+    Video:
+      type: object
+      additionalProperties: false
+      required: [id, slug, title, description, category, city, source, video_url, external_url, poster, portrait, duration_sec, views, likes, is_featured, web_url, links]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        category:
+          type: object
+          additionalProperties: false
+          required: [key, label]
+          properties:
+            key: { type: string }
+            label: { type: string }
+        city: { type: [string, 'null'] }
+        source: { type: string, enum: [upload, youtube, vimeo] }
+        video_url: { type: [string, 'null'], format: uri, description: "Fichier à lire dans l'application (envoi direct)." }
+        external_url: { type: [string, 'null'], format: uri, description: "Lien YouTube ou Vimeo, à ouvrir dans son application." }
+        poster: { type: [string, 'null'], format: uri }
+        portrait: { type: boolean }
+        duration_sec: { type: [integer, 'null'], minimum: 1 }
+        views: { type: integer, minimum: 0 }
+        likes: { type: integer, minimum: 0 }
+        is_featured: { type: boolean }
+        web_url: { type: string, format: uri }
+        links:
+          type: array
+          description: « Voir et réserver » — fiches liées.
+          items:
+            type: object
+            additionalProperties: false
+            required: [title, type, image, price, url]
+            properties:
+              title: { type: string }
+              type: { type: [string, 'null'] }
+              image: { type: [string, 'null'], format: uri }
+              price: { type: [string, number, 'null'] }
+              url: { type: string, format: uri }
+
+    Film:
+      type: object
+      required: [id, slug, title, kind, kind_label, genre, tagline, year, duration_minutes, country, director, poster, is_featured, is_new, web_url]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        title: { type: string }
+        kind: { type: string, enum: [documentaire, fiction] }
+        kind_label: { type: string }
+        genre: { type: [string, 'null'] }
+        tagline: { type: [string, 'null'] }
+        year: { type: [integer, 'null'] }
+        duration_minutes: { type: [integer, 'null'], minimum: 1 }
+        country: { type: [string, 'null'] }
+        director: { type: [string, 'null'] }
+        poster: { type: [string, 'null'], format: uri }
+        is_featured: { type: boolean }
+        is_new: { type: boolean, description: Publié depuis moins de 30 jours. }
+        web_url: { type: string, format: uri }
+
+    FilmDetail:
+      allOf:
+        - $ref: '#/components/schemas/Film'
+        - type: object
+          required: [synopsis, backdrop, director_bio, director_photo, cast, production, language, awards, trailer, watch_url, watch_label, screenings, related]
+          properties:
+            synopsis: { type: [string, 'null'] }
+            backdrop: { type: [string, 'null'], format: uri }
+            director_bio: { type: [string, 'null'] }
+            director_photo: { type: [string, 'null'], format: uri }
+            cast: { type: [string, 'null'] }
+            production: { type: [string, 'null'] }
+            language: { type: [string, 'null'] }
+            awards: { type: [string, 'null'] }
+            trailer:
+              oneOf:
+                - type: object
+                  additionalProperties: false
+                  required: [provider, url, thumbnail]
+                  properties:
+                    provider: { type: string, enum: [youtube, vimeo] }
+                    url: { type: string, format: uri }
+                    thumbnail: { type: [string, 'null'], format: uri }
+                - { type: 'null' }
+            watch_url: { type: [string, 'null'], format: uri, description: "Route du site qui compte le clic puis mène au lien officiel." }
+            watch_label: { type: [string, 'null'] }
+            screenings:
+              type: array
+              description: Projections à venir.
+              items:
+                type: object
+                additionalProperties: false
+                required: [date, place, url]
+                properties:
+                  date: { type: string, description: "« AAAA-MM-JJ HH:MM » tel que saisi." }
+                  place: { type: [string, 'null'] }
+                  url: { type: [string, 'null'], format: uri }
+            related: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/Film' } }
+      unevaluatedProperties: false
 
     EstablishmentCard:
       type: object

@@ -381,6 +381,23 @@ for (const art of articlesList.json?.data ?? []) await call(`GET /articles/${art
 await call('GET /articles/inexistant → 404', 'GET', '/articles/{slug}', { url: '/articles/article-inexistant', expect: 404 });
 await call('GET /articles?per_page=99 → 422', 'GET', '/articles', { url: '/articles?per_page=99', expect: 422 });
 
+console.log('\nMédiathèque — vidéos, Cinéma d\'Ivoire');
+await call('GET /video-categories', 'GET', '/video-categories', { expect: 200 });
+const vids = await call('GET /videos', 'GET', '/videos', { expect: 200 });
+await call('GET /videos?rubrique=culture', 'GET', '/videos', { url: '/videos?rubrique=culture', expect: 200 });
+await call('GET /videos?rubrique=inconnue → 422', 'GET', '/videos', { url: '/videos?rubrique=inconnue', expect: 422 });
+for (const v of (vids.json?.data ?? []).slice(0, 10)) await call(`GET /videos/${v.slug}`, 'GET', '/videos/{slug}', { url: `/videos/${encodeURIComponent(v.slug)}`, expect: 200 });
+const vid = vids.json?.data?.[0]?.slug;
+if (vid) await call('POST /videos/{slug}/vue', 'POST', '/videos/{slug}/vue', { url: `/videos/${encodeURIComponent(vid)}/vue`, expect: 200 });
+await call('GET /videos/inexistante → 404', 'GET', '/videos/{slug}', { url: '/videos/video-inexistante', expect: 404 });
+await call('GET /film-filters', 'GET', '/film-filters', { expect: 200 });
+await call('GET /film-filters?type=fiction', 'GET', '/film-filters', { url: '/film-filters?type=fiction', expect: 200 });
+const films = await call('GET /films', 'GET', '/films', { expect: 200 });
+await call('GET /films?tri=populaires&type=documentaire', 'GET', '/films', { url: '/films?tri=populaires&type=documentaire&q=a', expect: 200 });
+await call('GET /films?type=serie → 422', 'GET', '/films', { url: '/films?type=serie', expect: 422 });
+for (const fm of (films.json?.data ?? []).slice(0, 10)) await call(`GET /films/${fm.slug}`, 'GET', '/films/{slug}', { url: `/films/${encodeURIComponent(fm.slug)}`, expect: 200 });
+await call('GET /films/inexistant → 404', 'GET', '/films/{slug}', { url: '/films/film-inexistant', expect: 404 });
+
 console.log('\nCompte — accès refusés et validation');
 await call('GET /auth/me sans jeton → 401', 'GET', '/auth/me', { expect: 401 });
 await call('PUT /auth/me sans jeton → 401', 'PUT', '/auth/me', { body: {}, expect: 401 });
