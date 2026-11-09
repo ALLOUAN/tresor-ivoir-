@@ -426,6 +426,10 @@ for (const b of bundles.json?.data ?? []) await call(`GET /bundles/${b.slug}`, '
 await call('GET /bundles/inexistante → 404', 'GET', '/bundles/{slug}', { url: '/bundles/offre-inexistante', expect: 404 });
 await call('POST /bundles/{slug}/requests sans jeton → 401', 'POST', '/bundles/{slug}/requests', { url: '/bundles/offre/requests', body: {}, expect: 401 });
 await call('GET /booking-requests sans jeton → 401', 'GET', '/booking-requests', { expect: 401 });
+// Espace prestataire (R7).
+for (const [m, p] of [['GET', '/provider/reservations'], ['GET', '/provider/booking-requests']]) await call(`${m} ${p} sans jeton → 401`, m, p, { expect: 401 });
+await call('POST /provider/reservations/{id}/status sans jeton → 401', 'POST', '/provider/reservations/{id}/status', { url: '/provider/reservations/1/status', body: {}, expect: 401 });
+await call('POST /provider/booking-requests/{id}/respond sans jeton → 401', 'POST', '/provider/booking-requests/{id}/respond', { url: '/provider/booking-requests/1/respond', body: {}, expect: 401 });
 await call('GET /art-certificates mauvais code → 404', 'GET', '/art-certificates/{order}/{code}', { url: '/art-certificates/1/000000000000', expect: 404 });
 
 console.log('\nCompte — accès refusés et validation');
@@ -535,6 +539,8 @@ if (withAuth) {
   await call('POST /bookings/{id}/cancel d\'un autre → 404', 'POST', '/bookings/{id}/cancel', { url: '/bookings/999999/cancel', token: t1, expect: 404 });
   await call('GET /bookings/{id} d\'un autre → 404', 'GET', '/bookings/{id}', { url: '/bookings/999999', token: t1, expect: 404 });
   await call('GET /art-orders (compte)', 'GET', '/art-orders', { token: t1, expect: 200 });
+  await call('GET /provider/reservations compte visiteur → 403', 'GET', '/provider/reservations', { token: t1, expect: 403 });
+  await call('GET /provider/booking-requests compte visiteur → 403', 'GET', '/provider/booking-requests', { token: t1, expect: 403 });
   await call('GET /booking-requests (compte)', 'GET', '/booking-requests', { token: t1, expect: 200 });
   await call('GET /booking-requests/{id} d\'un autre → 404', 'GET', '/booking-requests/{id}', { url: '/booking-requests/999999', token: t1, expect: 404 });
   await call('POST /booking-requests/{id}/cancel d\'un autre → 404', 'POST', '/booking-requests/{id}/cancel', { url: '/booking-requests/999999/cancel', token: t1, expect: 404 });

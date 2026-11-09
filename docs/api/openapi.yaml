@@ -63,6 +63,8 @@ tags:
     description: Œuvres d'artistes (page /art-creations) et vérification des certificats d'authenticité.
   - name: Offres groupées
     description: Forfaits multi-prestations (page /offres-groupees) et demandes de réservation du membre.
+  - name: Espace prestataire
+    description: Réservations et demandes reçues, confirmation ou refus, statistiques (propriétaire de la fiche et membres de son équipe).
   - name: Pour vous
     description: Questionnaire de préférences et données de personnalisation du moteur de recommandation.
   - name: Autour de moi
@@ -3347,6 +3349,257 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /provider/reservations:
+    get:
+      tags: [Espace prestataire]
+      operationId: listProviderReservations
+      summary: Réservations reçues
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: status, in: query, schema: { type: string } }
+        - $ref: '#/components/parameters/Page'
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 15 } }
+      responses:
+        '200':
+          description: Une page, avec meta.counts (nombre par statut et total).
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedEnvelope'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/ProviderReservation' } }
+                      meta:
+                        type: object
+                        required: [counts]
+                        properties:
+                          counts:
+                            type: object
+                            required: [total]
+                            properties:
+                              total: { type: integer, minimum: 0 }
+                            additionalProperties: { type: integer, minimum: 0 }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Compte sans fiche prestataire.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+
+  /provider/reservations/{id}:
+    get:
+      tags: [Espace prestataire]
+      operationId: getProviderReservation
+      summary: Une réservation reçue
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Fiche à jour.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ProviderReservation' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Compte sans fiche prestataire.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /provider/reservations/{id}/status:
+    post:
+      tags: [Espace prestataire]
+      operationId: updateProviderReservation
+      summary: Confirmer ou annuler une réservation
+      description: Annulation par l'établissement — client prévenu, acompte payé remboursé en totalité.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [confirmed, cancelled] }
+      responses:
+        '200':
+          description: Fiche à jour.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, message]
+                properties:
+                  data: { $ref: '#/components/schemas/ProviderReservation' }
+                  message: { type: string }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Compte sans fiche prestataire.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Statut invalide ou réservation déjà annulée.
+
+  /provider/booking-requests:
+    get:
+      tags: [Espace prestataire]
+      operationId: listProviderBookingRequests
+      summary: Demandes reçues
+      description: Les nouvelles d'abord, puis par date.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: statut, in: query, schema: { type: string, enum: [new, confirmed, declined, cancelled, expired] } }
+        - $ref: '#/components/parameters/Page'
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Une page, avec meta.counts (nombre par statut et total).
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedEnvelope'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/ProviderBookingRequest' } }
+                      meta:
+                        type: object
+                        required: [counts]
+                        properties:
+                          counts:
+                            type: object
+                            required: [total]
+                            properties:
+                              total: { type: integer, minimum: 0 }
+                            additionalProperties: { type: integer, minimum: 0 }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Compte sans fiche prestataire.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+
+  /provider/booking-requests/{id}:
+    get:
+      tags: [Espace prestataire]
+      operationId: getProviderBookingRequest
+      summary: Une demande reçue
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Fiche à jour.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ProviderBookingRequest' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Compte sans fiche prestataire.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /provider/booking-requests/{id}/respond:
+    post:
+      tags: [Espace prestataire]
+      operationId: respondProviderBookingRequest
+      summary: Confirmer ou refuser une demande
+      description: À la confirmation, amount_xof fixe le montant à payer (code promo déduit, commission calculée). Le client est prévenu.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [confirm, decline] }
+                provider_note: { type: [string, 'null'], maxLength: 500 }
+                amount_xof: { type: [integer, 'null'], minimum: 0, maximum: 50000000 }
+      responses:
+        '200':
+          description: Fiche à jour.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, message]
+                properties:
+                  data: { $ref: '#/components/schemas/ProviderBookingRequest' }
+                  message: { type: string }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Compte sans fiche prestataire.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Champs invalides ou demande ayant déjà reçu une réponse.
+
   /audio-guides:
     get:
       tags: [Culture]
@@ -5265,8 +5518,12 @@ components:
         web_url: { type: string, format: uri }
 
     BookingRequest:
+      allOf:
+        - $ref: '#/components/schemas/BookingRequestFields'
+      unevaluatedProperties: false
+
+    BookingRequestFields:
       type: object
-      additionalProperties: false
       required: [id, reference, type, type_label, title, item_name, bundle_slug, image, organizer, status, status_label, payment_status, payment_label,
         booking_date, booking_time, party_size, unit_label, full_name, phone, message, provider_note, amount_due_xof, promo_code, promo_discount_xof,
         refund_due_xof, can_pay, can_cancel, paid_at, created_at]
@@ -5300,6 +5557,48 @@ components:
         can_cancel: { type: boolean }
         paid_at: { type: [string, 'null'], format: date-time }
         created_at: { type: [string, 'null'], format: date-time }
+
+    ProviderReservation:
+      type: object
+      additionalProperties: false
+      required: [id, reference, status, status_label, payment_status, payment_label, stay, room, check_in, check_out, nights, rooms, guests, full_name, email,
+        phone, message, total_xof, deposit_xof, refund_due_xof, can_confirm, can_cancel, created_at]
+      properties:
+        id: { type: integer }
+        reference: { type: string }
+        status: { type: string }
+        status_label: { type: string }
+        payment_status: { type: [string, 'null'] }
+        payment_label: { type: string }
+        stay: { type: [string, 'null'] }
+        room: { type: [string, 'null'] }
+        check_in: { type: [string, 'null'], format: date }
+        check_out: { type: [string, 'null'], format: date }
+        nights: { type: integer }
+        rooms: { type: integer }
+        guests: { type: integer }
+        full_name: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        phone: { type: [string, 'null'] }
+        message: { type: [string, 'null'] }
+        total_xof: { type: integer }
+        deposit_xof: { type: integer }
+        refund_due_xof: { type: [integer, 'null'] }
+        can_confirm: { type: boolean }
+        can_cancel: { type: boolean }
+        created_at: { type: [string, 'null'], format: date-time }
+
+    ProviderBookingRequest:
+      allOf:
+        - $ref: '#/components/schemas/BookingRequestFields'
+        - type: object
+          required: [email, pickup_location, dropoff_location, commission_xof, can_respond]
+          properties:
+            email: { type: string }
+            pickup_location: { type: [string, 'null'] }
+            dropoff_location: { type: [string, 'null'] }
+            commission_xof: { type: [integer, 'null'] }
+            can_respond: { type: boolean }
 
     EstablishmentCard:
       type: object
