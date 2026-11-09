@@ -419,6 +419,13 @@ await call('GET /art-orders sans jeton → 401', 'GET', '/art-orders', { expect:
 await call('GET /art-orders/{id} sans jeton → 401', 'GET', '/art-orders/{id}', { url: '/art-orders/1', expect: 401 });
 await call('POST /art-orders/{id}/pay sans jeton → 401', 'POST', '/art-orders/{id}/pay', { url: '/art-orders/1/pay', body: {}, expect: 401 });
 await call('POST /art-orders/{id}/payment/verify sans jeton → 401', 'POST', '/art-orders/{id}/payment/verify', { url: '/art-orders/1/payment/verify', expect: 401 });
+// Offres groupées (R6).
+const bundles = await call('GET /bundles', 'GET', '/bundles', { expect: 200 });
+await call('GET /bundles?ville=man (en)', 'GET', '/bundles', { url: '/bundles?ville=man', lang: 'en', expect: 200 });
+for (const b of bundles.json?.data ?? []) await call(`GET /bundles/${b.slug}`, 'GET', '/bundles/{slug}', { url: `/bundles/${encodeURIComponent(b.slug)}`, expect: 200 });
+await call('GET /bundles/inexistante → 404', 'GET', '/bundles/{slug}', { url: '/bundles/offre-inexistante', expect: 404 });
+await call('POST /bundles/{slug}/requests sans jeton → 401', 'POST', '/bundles/{slug}/requests', { url: '/bundles/offre/requests', body: {}, expect: 401 });
+await call('GET /booking-requests sans jeton → 401', 'GET', '/booking-requests', { expect: 401 });
 await call('GET /art-certificates mauvais code → 404', 'GET', '/art-certificates/{order}/{code}', { url: '/art-certificates/1/000000000000', expect: 404 });
 
 console.log('\nCompte — accès refusés et validation');
@@ -528,6 +535,21 @@ if (withAuth) {
   await call('POST /bookings/{id}/cancel d\'un autre → 404', 'POST', '/bookings/{id}/cancel', { url: '/bookings/999999/cancel', token: t1, expect: 404 });
   await call('GET /bookings/{id} d\'un autre → 404', 'GET', '/bookings/{id}', { url: '/bookings/999999', token: t1, expect: 404 });
   await call('GET /art-orders (compte)', 'GET', '/art-orders', { token: t1, expect: 200 });
+  await call('GET /booking-requests (compte)', 'GET', '/booking-requests', { token: t1, expect: 200 });
+  await call('GET /booking-requests/{id} d\'un autre → 404', 'GET', '/booking-requests/{id}', { url: '/booking-requests/999999', token: t1, expect: 404 });
+  await call('POST /booking-requests/{id}/cancel d\'un autre → 404', 'POST', '/booking-requests/{id}/cancel', { url: '/booking-requests/999999/cancel', token: t1, expect: 404 });
+  await call('POST /booking-requests/{id}/payment/verify d\'un autre → 404', 'POST', '/booking-requests/{id}/payment/verify', { url: '/booking-requests/999999/payment/verify', token: t1, expect: 404 });
+  for (const b of (bundles.json?.data ?? []).slice(0, 1)) {
+    const made = await call('POST /bundles/{slug}/requests', 'POST', '/bundles/{slug}/requests', {
+      url: `/bundles/${encodeURIComponent(b.slug)}/requests`, token: t1, expect: 201,
+      body: { booking_date: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), party_size: b.min_people, full_name: 'Contrôle API', email: 'controle@exemple.ci' },
+    });
+    if (made.json?.data?.id) {
+      await call('GET /booking-requests/{id}', 'GET', '/booking-requests/{id}', { url: `/booking-requests/${made.json.data.id}`, token: t1, expect: 200 });
+      await call('POST /booking-requests/{id}/payment/verify', 'POST', '/booking-requests/{id}/payment/verify', { url: `/booking-requests/${made.json.data.id}/payment/verify`, token: t1, expect: 200 });
+      await call('POST /booking-requests/{id}/cancel', 'POST', '/booking-requests/{id}/cancel', { url: `/booking-requests/${made.json.data.id}/cancel`, token: t1, expect: 200 });
+    }
+  }
   await call('GET /art-orders/{id} d\'un autre → 404', 'GET', '/art-orders/{id}', { url: '/art-orders/999999', token: t1, expect: 404 });
   await call('POST /art-orders/{id}/payment/verify d\'un autre → 404', 'POST', '/art-orders/{id}/payment/verify', { url: '/art-orders/999999/payment/verify', token: t1, expect: 404 });
   const buyable = (artworks.json?.data ?? []).find((x) => x.status === 'available');

@@ -3,14 +3,11 @@
 namespace App\Http\Controllers\Provider;
 
 use App\Http\Controllers\Controller;
-use App\Mail\BookingRequestMail;
 use App\Models\BookingRequest;
 use App\Models\Provider;
-use App\Notifications\VisitorSystemNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 /** Demandes de réservation reçues par l'établissement (restaurant, loisir, circuit). */
@@ -57,30 +54,7 @@ class BookingRequestController extends Controller
         }
 
         $confirmed = $validated['decision'] === 'confirm';
-        $bookingRequest->update([
-            'status' => $confirmed ? BookingRequest::STATUS_CONFIRMED : BookingRequest::STATUS_DECLINED,
-            'provider_note' => $validated['provider_note'] ?? null,
-            'answered_at' => now(),
-        ]);
-
-        if ($confirmed) {
-            $gross = (int) ($validated['amount_xof'] ?? 0);
-            $promo = $bookingRequest->promo_code && $gross > 0
-                ? \App\Models\ProviderPromoCode::where('provider_id', $bookingRequest->provider_id)->where('code', $bookingRequest->promo_code)->first()
-                : null;
-            $discount = $promo ? $promo->discountFor($gross) : 0;
-            $bookingRequest->update(['promo_discount_xof' => $discount ?: null]);
-            app(\App\Services\BookingPaymentService::class)->priceBooking($bookingRequest, $gross - $discount);
-            $bookingRequest->refresh();
-        }
-
-        Mail::to($bookingRequest->email)->queue(new BookingRequestMail($bookingRequest, $confirmed ? 'confirmed' : 'declined'));
-        app(\App\Services\TextMessenger::class)->sendLater($bookingRequest->phone, 'Trésors d\'Ivoire : '.$bookingRequest->bookable_name.($confirmed ? ' confirme' : ' ne peut pas accepter').' votre demande du '.$bookingRequest->booking_date->format('d/m').($bookingRequest->booking_time ? ' à '.$bookingRequest->booking_time : '').'.');
-        $bookingRequest->user?->notify(new VisitorSystemNotification(
-            $confirmed ? 'Réservation confirmée' : 'Demande de réservation refusée',
-            $bookingRequest->bookable_name.' — '.$bookingRequest->booking_date->format('d/m/Y').'.',
-            route('visitor.booking-requests.index'),
-        ));
+        app(\App\Services\BookingRequestActions::class)->respond($bookingRequest, $confirmed, $validated['provider_note'] ?? null, (int) ($validated['amount_xof'] ?? 0));
 
         return back()->with('success', $confirmed ? 'Réservation confirmée, le client est prévenu.' : 'Demande refusée, le client est prévenu.');
     }

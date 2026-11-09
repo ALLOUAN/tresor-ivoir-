@@ -39,31 +39,10 @@ class BookingPaymentController extends Controller
             return back()->with('success', __('Paiement effectué depuis votre solde. Merci !'));
         }
 
-        if (! $cinetPay->isConfigured()) {
-            return back()->with('error', __('Le paiement en ligne n\'est pas encore disponible. Réglez directement auprès de l\'établissement.'));
-        }
-
-        $user = Auth::user();
-        $result = $cinetPay->initPayment([
-            'amount' => (int) $bookingRequest->amount_due_xof,
-            'designation' => 'Réservation — '.$bookingRequest->bookable_name,
-            'client_first_name' => $user->first_name,
-            'client_last_name' => $user->last_name,
-            'client_email' => $user->email,
-            'success_url' => route('booking-requests.payment.return'),
-            'failed_url' => route('booking-requests.payment.return'),
-            'notify_url' => route('booking-requests.payment.webhook'),
-        ]);
-
+        $result = app(\App\Services\BookingRequestActions::class)->startCinetPay($bookingRequest, Auth::user());
         if (! $result['success']) {
-            return back()->with('error', $result['message'] ?? __('Erreur lors de l\'initialisation du paiement.'));
+            return back()->with('error', $result['message']);
         }
-
-        $bookingRequest->update([
-            'payment_status' => BookingRequest::PAYMENT_PENDING,
-            'payment_method' => 'cinetpay',
-            'gateway_txn_id' => $result['merchant_transaction_id'],
-        ]);
         session(['pending_booking_id' => $bookingRequest->id]);
 
         return redirect()->away($result['payment_url']);
@@ -139,10 +118,6 @@ class BookingPaymentController extends Controller
 
     private function notifyPaid(BookingRequest $booking): void
     {
-        $booking->provider?->user?->notify(new VisitorSystemNotification(
-            'Réservation payée en ligne',
-            $booking->full_name.' a réglé '.number_format((int) $booking->amount_due_xof, 0, ',', ' ').' FCFA pour '.$booking->reference.' ('.$booking->booking_date->format('d/m/Y').').',
-            route('provider.booking-requests.index'),
-        ));
+        app(\App\Services\BookingRequestActions::class)->notifyPaid($booking);
     }
 }

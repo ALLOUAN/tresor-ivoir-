@@ -6,7 +6,6 @@ use App\Mail\BookingRequestMail;
 use App\Models\BookingRequest;
 use App\Models\Provider;
 use App\Models\TourPackage;
-use App\Notifications\VisitorSystemNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -307,16 +306,7 @@ class BookingRequestController extends Controller
             Mail::to($booking->email)->queue(new BookingRequestMail($booking, 'confirmed'));
         }
 
-        $provider->user?->notify(new VisitorSystemNotification(
-            $autoConfirmed ? 'Nouvelle table réservée (confirmée automatiquement)' : 'Nouvelle demande de réservation',
-            $booking->full_name.' — '.$booking->party_size.' '.$booking->unitLabel().' le '.$booking->booking_date->format('d/m/Y').($itemName ? ' ('.$itemName.')' : '').'.',
-            route('provider.booking-requests.index'),
-        ));
-        $providerEmail = $provider->email ?: $provider->user?->email;
-        if ($providerEmail) {
-            Mail::to($providerEmail)->queue(new BookingRequestMail($booking, 'received'));
-        }
-        app(\App\Services\TextMessenger::class)->sendLater($provider->phone, 'Trésors d\'Ivoire : demande '.$booking->reference.' — '.$booking->full_name.', '.$booking->party_size.' '.$booking->unitLabel().' le '.$booking->booking_date->format('d/m').($booking->booking_time ? ' à '.$booking->booking_time : '').'. Répondez depuis votre espace.');
+        app(\App\Services\BookingRequestActions::class)->notifyReceived($booking, $provider, $autoConfirmed, $itemName);
 
         if ($booking->bookable_type === BookingRequest::TYPE_RESTAURANT_ORDER) {
             // Le panier du restaurant est vidé côté navigateur à l'affichage de ce message.
@@ -344,30 +334,7 @@ class BookingRequestController extends Controller
             return back()->with('error', __('Cette demande ne peut plus être annulée.'));
         }
 
-        $paid = $bookingRequest->payment_status === BookingRequest::PAYMENT_PAID;
-        $bookingRequest->update([
-            'status' => BookingRequest::STATUS_CANCELLED,
-            'cancelled_at' => now(),
-            // Montant payé en ligne : dû au client, la part du prestataire reste en attente.
-            'refund_due_xof' => $paid ? (int) $bookingRequest->amount_due_xof : null,
-        ]);
-        if ($paid) {
-            \Illuminate\Support\Facades\Notification::send(
-                \App\Models\User::query()->where('role', 'admin')->where('is_active', true)->get(),
-                new VisitorSystemNotification('Remboursement à effectuer', 'Demande '.$bookingRequest->reference.' annulée par le client : '.number_format((int) $bookingRequest->amount_due_xof, 0, ',', ' ').' XOF payés en ligne à rembourser.', route('admin.booking-requests.index', ['statut' => 'cancelled']))
-            );
-        }
-
-        $provider = $bookingRequest->provider;
-        $provider?->user?->notify(new VisitorSystemNotification(
-            'Demande de réservation annulée',
-            $bookingRequest->full_name.' a annulé sa demande '.$bookingRequest->reference.' du '.$bookingRequest->booking_date->format('d/m/Y').'.',
-            route('provider.booking-requests.index'),
-        ));
-        $providerEmail = $provider?->email ?: $provider?->user?->email;
-        if ($providerEmail) {
-            Mail::to($providerEmail)->queue(new BookingRequestMail($bookingRequest, 'cancelled'));
-        }
+        $paid = app(\App\Services\BookingRequestActions::class)->cancelByClient($bookingRequest);
 
         return back()->with('success', $paid ? __('Demande annulée. Votre paiement vous sera remboursé.') : __('Demande annulée.'));
     }

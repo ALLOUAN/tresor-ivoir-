@@ -61,6 +61,8 @@ tags:
     description: Vidéos, « Cinéma d'Ivoire » et « Les Astuces de Mian » (pages /mediatheque/videos, /cinema-d-ivoire, /astuces-de-mian).
   - name: Art & Créations
     description: Œuvres d'artistes (page /art-creations) et vérification des certificats d'authenticité.
+  - name: Offres groupées
+    description: Forfaits multi-prestations (page /offres-groupees) et demandes de réservation du membre.
   - name: Pour vous
     description: Questionnaire de préférences et données de personnalisation du moteur de recommandation.
   - name: Autour de moi
@@ -3063,6 +3065,288 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /bundles:
+    get:
+      tags: [Offres groupées]
+      operationId: listBundles
+      summary: Offres groupées
+      description: Offres actives, mises en avant d'abord (non paginé, comme le site).
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: ville, in: query, description: Slug de la ville., schema: { type: string } }
+      responses:
+        '200':
+          description: Offres et villes.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Bundle' } }
+                  meta:
+                    type: object
+                    additionalProperties: false
+                    required: [cities]
+                    properties:
+                      cities:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [slug, name]
+                          properties:
+                            slug: { type: string }
+                            name: { type: string }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /bundles/{slug}:
+    get:
+      tags: [Offres groupées]
+      operationId: getBundle
+      summary: Fiche d'une offre groupée
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Offre.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Bundle'
+                      - type: object
+                        required: [description, highlights, items, organizer, others]
+                        properties:
+                          description: { type: [string, 'null'] }
+                          highlights: { type: array, items: { type: string } }
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              additionalProperties: false
+                              required: [type, label, name, web_url, path]
+                              properties:
+                                type: { type: string }
+                                label: { type: string }
+                                name: { type: string }
+                                web_url: { type: [string, 'null'], format: uri }
+                                path: { type: [string, 'null'] }
+                          organizer: { type: [string, 'null'] }
+                          others: { type: array, maxItems: 3, items: { $ref: '#/components/schemas/Bundle' } }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /bundles/{slug}/requests:
+    post:
+      tags: [Offres groupées]
+      operationId: requestBundle
+      summary: Demander à réserver une offre
+      description: L'organisateur confirme la demande et fixe le prix ; elle se règle ensuite en ligne.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [booking_date, party_size, full_name, email]
+              properties:
+                booking_date: { type: string, format: date }
+                party_size: { type: integer, minimum: 1, maximum: 200 }
+                full_name: { type: string, maxLength: 255 }
+                email: { type: string, format: email }
+                phone: { type: [string, 'null'], maxLength: 50 }
+                message: { type: [string, 'null'], maxLength: 2000 }
+                promo_code: { type: [string, 'null'], maxLength: 30 }
+      responses:
+        '201':
+          description: Demande envoyée.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/BookingRequest' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+
+  /booking-requests:
+    get:
+      tags: [Offres groupées]
+      operationId: listBookingRequests
+      summary: Mes demandes de réservation
+      description: Tous types (offre groupée, restaurant, loisir, circuit, transport…), comme « Mes réservations » du site.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Demandes.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/BookingRequest' } }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /booking-requests/{id}:
+    get:
+      tags: [Offres groupées]
+      operationId: getBookingRequest
+      summary: Une demande de réservation
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Demande.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/BookingRequest' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /booking-requests/{id}/cancel:
+    post:
+      tags: [Offres groupées]
+      operationId: cancelBookingRequest
+      summary: Annuler une demande
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Demande.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, message]
+                properties:
+                  data: { $ref: '#/components/schemas/BookingRequest' }
+                  message: { type: string }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '422':
+          description: Demande déjà close ou date passée — message seul.
+
+  /booking-requests/{id}/pay:
+    post:
+      tags: [Offres groupées]
+      operationId: payBookingRequest
+      summary: Régler une demande confirmée
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment_method]
+              properties:
+                payment_method: { type: string, enum: [cinetpay, wallet] }
+      responses:
+        '200':
+          description: Demande.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, payment_url]
+                properties:
+                  data: { $ref: '#/components/schemas/BookingRequest' }
+                  payment_url: { type: [string, 'null'], format: uri, description: "Page CinetPay à ouvrir (null : payé avec le solde)." }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '422':
+          description: Pas payable en ligne, solde insuffisant ou paiement en ligne indisponible — message seul.
+
+  /booking-requests/{id}/payment/verify:
+    post:
+      tags: [Offres groupées]
+      operationId: verifyBookingRequestPayment
+      summary: Vérifier le paiement d'une demande
+      description: Le serveur demande à CinetPay l'état du dernier paiement ; l'application ne déclare jamais un paiement réussi.
+      security:
+        - sanctum: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Demande.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/BookingRequest' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /audio-guides:
     get:
       tags: [Culture]
@@ -4954,6 +5238,68 @@ components:
             - { type: 'null' }
         created_at: { type: [string, 'null'], format: date-time }
         paid_at: { type: [string, 'null'], format: date-time }
+
+    Bundle:
+      type: object
+      required: [id, slug, title, summary, image, city, duration_days, price_xof, min_people, max_people, is_featured, web_url]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: [string, 'null'] }
+        image: { type: [string, 'null'], format: uri }
+        city:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [slug, name]
+              properties:
+                slug: { type: string }
+                name: { type: string }
+            - { type: 'null' }
+        duration_days: { type: integer, minimum: 1 }
+        price_xof: { type: integer, description: Prix par personne. }
+        min_people: { type: integer }
+        max_people: { type: [integer, 'null'] }
+        is_featured: { type: boolean }
+        web_url: { type: string, format: uri }
+
+    BookingRequest:
+      type: object
+      additionalProperties: false
+      required: [id, reference, type, type_label, title, item_name, bundle_slug, image, organizer, status, status_label, payment_status, payment_label,
+        booking_date, booking_time, party_size, unit_label, full_name, phone, message, provider_note, amount_due_xof, promo_code, promo_discount_xof,
+        refund_due_xof, can_pay, can_cancel, paid_at, created_at]
+      properties:
+        id: { type: integer }
+        reference: { type: string, examples: ['DEM-000012'] }
+        type: { type: string, enum: [restaurant, restaurant_order, leisure, tour, bundle, transport, art] }
+        type_label: { type: string }
+        title: { type: string }
+        item_name: { type: [string, 'null'] }
+        bundle_slug: { type: [string, 'null'] }
+        image: { type: [string, 'null'], format: uri }
+        organizer: { type: [string, 'null'] }
+        status: { type: string, enum: [new, confirmed, declined, cancelled, expired] }
+        status_label: { type: string }
+        payment_status: { type: string, enum: [unpaid, pending, paid, failed, refunded] }
+        payment_label: { type: string }
+        booking_date: { type: string, format: date }
+        booking_time: { type: [string, 'null'], examples: ['20:00'] }
+        party_size: { type: integer }
+        unit_label: { type: string }
+        full_name: { type: string }
+        phone: { type: [string, 'null'] }
+        message: { type: [string, 'null'] }
+        provider_note: { type: [string, 'null'] }
+        amount_due_xof: { type: [integer, 'null'], description: "Indicatif jusqu'à la confirmation, fixé ensuite par l'organisateur." }
+        promo_code: { type: [string, 'null'] }
+        promo_discount_xof: { type: [integer, 'null'] }
+        refund_due_xof: { type: [integer, 'null'] }
+        can_pay: { type: boolean }
+        can_cancel: { type: boolean }
+        paid_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: [string, 'null'], format: date-time }
 
     EstablishmentCard:
       type: object
