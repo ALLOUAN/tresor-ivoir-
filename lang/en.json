@@ -2861,5 +2861,7 @@
     ":title — :date.": ":title — :date.",
     "De nouvelles idées pour vous": "New ideas for you",
     ":title et 1 autre suggestion choisie selon vos goûts.": ":title and 1 other suggestion picked for your tastes.",
-    ":title et :count autres suggestions choisies selon vos goûts.": ":title and :count other suggestions picked for your tastes."
+    ":title et :count autres suggestions choisies selon vos goûts.": ":title and :count other suggestions picked for your tastes.",
+    "Édition « :l »": "“:l” edition",
+    "Assurance transport (:p %)": "Shipping insurance (:p%)"
 }
