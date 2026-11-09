@@ -35,6 +35,7 @@ class BookingRequestActions
         if ($providerEmail) {
             Mail::to($providerEmail)->queue(new BookingRequestMail($booking, 'received'));
         }
+        app(\App\Services\Alerts\ProviderAlerts::class)->requestReceived($booking);
         app(TextMessenger::class)->sendLater($provider->phone, 'Trésors d\'Ivoire : demande '.$booking->reference.' — '.$booking->full_name.', '.$booking->party_size.' '.$booking->unitLabel().' le '.$booking->booking_date->format('d/m').($booking->booking_time ? ' à '.$booking->booking_time : '').'. Répondez depuis votre espace.');
     }
 
@@ -65,6 +66,8 @@ class BookingRequestActions
         if ($providerEmail) {
             Mail::to($providerEmail)->queue(new BookingRequestMail($bookingRequest, 'cancelled'));
         }
+
+        app(\App\Services\Alerts\ProviderAlerts::class)->requestCancelled($bookingRequest);
 
         return $paid;
     }
@@ -142,6 +145,7 @@ class BookingRequestActions
 
     public function notifyPaid(BookingRequest $booking): void
     {
+        app(\App\Services\Alerts\ProviderAlerts::class)->requestPaid($booking);
         $booking->provider?->user?->notify(new VisitorSystemNotification(
             'Réservation payée en ligne',
             $booking->full_name.' a réglé '.number_format((int) $booking->amount_due_xof, 0, ',', ' ').' FCFA pour '.$booking->reference.' ('.$booking->booking_date->format('d/m/Y').').',

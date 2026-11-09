@@ -130,6 +130,8 @@ class WalletService
             ));
         }
 
+        app(\App\Services\Alerts\ProviderAlerts::class)->reservationPaid($reservation);
+
         // Voyageur avec un compte : alerte dans son espace et sur ses appareils (application mobile).
         try {
             app(\App\Services\Alerts\MemberAlerts::class)->bookingConfirmed($reservation);

@@ -146,6 +146,10 @@ class ArtPurchasePayments
                     ));
             }
 
+            if (! $oversold) {
+                app(\App\Services\Alerts\ProviderAlerts::class)->artworkSold($order);
+            }
+
             $artistUser = $order->provider?->user;
             if ($artistUser && ! $oversold) {
                 $artistUser->notify(new VisitorSystemNotification(
