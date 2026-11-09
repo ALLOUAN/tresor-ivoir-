@@ -2863,5 +2863,15 @@
     ":title et 1 autre suggestion choisie selon vos goûts.": ":title and 1 other suggestion picked for your tastes.",
     ":title et :count autres suggestions choisies selon vos goûts.": ":title and :count other suggestions picked for your tastes.",
     "Édition « :l »": "“:l” edition",
-    "Assurance transport (:p %)": "Shipping insurance (:p%)"
+    "Assurance transport (:p %)": "Shipping insurance (:p%)",
+    "Nouvelle demande de réservation": "New booking request",
+    "Réservation payée en ligne": "Booking paid online",
+    "Demande de réservation annulée": "Booking request cancelled",
+    "Nouvelle réservation": "New booking",
+    "Nouvelle vente": "New sale",
+    ":name — :title, :date": ":name — :title, :date",
+    ":name a réglé :amount FCFA (:ref).": ":name paid :amount FCFA (:ref).",
+    ":name a annulé sa demande :ref.": ":name cancelled request :ref.",
+    ":name — :place, du :from au :to": ":name — :place, :from to :to",
+    "Vous avez vendu « :title ».": "You sold “:title”."
 }
