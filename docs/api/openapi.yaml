@@ -2359,6 +2359,31 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /articles/{slug}:
+    get:
+      tags: [Magazine]
+      operationId: getArticle
+      summary: Article complet
+      description: Page /articles/{slug} du site ; la consultation est comptée. Brouillon ou parution programmée → 404.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - { name: slug, in: path, required: true, schema: { type: string }, example: masques-sacres-ouest-ivoirien-art-spiritualite }
+      responses:
+        '200':
+          description: Article.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ArticleDetail' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /audio-guides:
     get:
       tags: [Culture]
@@ -3915,6 +3940,27 @@ components:
             sources: { type: array, items: { $ref: '#/components/schemas/TouristSource' } }
             related: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/CulturalElement' } }
       unevaluatedProperties: false
+
+    ArticleDetail:
+      allOf:
+        - $ref: '#/components/schemas/ArticleSummary'
+        - type: object
+          required: [content_html, author, sponsor, tags, photos, related]
+          properties:
+            content_html: { type: string, description: "Contenu HTML, nettoyé à l'écriture ; liens et images en adresses complètes." }
+            author: { type: [string, 'null'], description: "Nom de l'auteur ; null : afficher « Rédaction »." }
+            sponsor: { type: [string, 'null'], description: Nom du sponsor d'un article sponsorisé. }
+            tags:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [slug, name]
+                properties:
+                  slug: { type: string }
+                  name: { type: [string, 'null'] }
+            photos: { type: array, items: { $ref: '#/components/schemas/Media' }, description: Galerie (sans la couverture). }
+            related: { type: array, maxItems: 3, items: { $ref: '#/components/schemas/ArticleSummary' } }
 
     EstablishmentCard:
       type: object

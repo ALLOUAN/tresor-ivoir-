@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Magazine;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\ArticleDetailResource;
 use App\Http\Resources\Api\V1\ArticleResource;
 use App\Models\Article;
 use App\Models\ArticleCategory;
@@ -58,5 +59,17 @@ class ArticleController extends Controller
         }
 
         return ArticleResource::collection($query->paginate($v['per_page'] ?? 12)->withQueryString());
+    }
+
+    /** GET /api/v1/articles/{slug} — article complet (consultation comptée comme sur le site) et 3 articles voisins. */
+    public function show(string $slug): ArticleDetailResource
+    {
+        $article = $this->published()->with(['category', 'author', 'tags', 'media', 'sponsor'])->where('slug_fr', $slug)->firstOrFail();
+        $article->increment('views_count');
+
+        $related = $this->published()->with('category')->where('category_id', $article->category_id)
+            ->where('id', '!=', $article->id)->latest('published_at')->take(3)->get();
+
+        return new ArticleDetailResource($article, $related);
     }
 }

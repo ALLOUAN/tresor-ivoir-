@@ -61,4 +61,34 @@ class MagazineApiTest extends TestCase
         $this->getJson('/api/v1/articles?per_page=1')->assertJsonPath('meta.last_page', 3);
         $this->getJson('/api/v1/articles?per_page=99')->assertStatus(422);
     }
+
+    public function test_full_article_with_content_author_photos_and_related(): void
+    {
+        $a = Article::where('slug_fr', 'le-kedjenou')->first();
+        $a->update(['content_fr' => '<p>Texte</p><img src="/storage/plat.jpg"><a href="https://exemple.ci/x">lien</a>', 'cover_url' => '/storage/cover.jpg']);
+        $a->author->forceFill(['first_name' => 'Awa', 'last_name' => 'Koné'])->save();
+        $media = fn (string $url, array $over = []) => $a->media()->create($over + ['collection' => 'gallery', 'type' => 'image', 'mime_type' => 'image/jpeg', 'original_name' => 'p.jpg', 'file_path' => ltrim($url, '/'), 'url' => $url, 'size_bytes' => 10, 'uploaded_by' => $a->author_id]);
+        $media('/storage/galerie.jpg', ['alt_text' => 'Marmite']);
+        $media('/storage/cover.jpg');
+
+        $res = $this->getJson('/api/v1/articles/le-kedjenou', ['Accept-Language' => 'fr'])->assertOk()
+            ->assertJsonPath('data.slug', 'le-kedjenou')
+            ->assertJsonPath('data.reading_time', 5)
+            ->assertJsonPath('data.author', 'Awa Koné')
+            ->assertJsonPath('data.sponsor', null)
+            ->assertJsonCount(1, 'data.photos', 'la couverture n\'est pas répétée dans la galerie')
+            ->assertJsonPath('data.photos.0.alt', 'Marmite')
+            ->assertJsonPath('data.related.0.slug', 'attieke')
+            ->assertJsonCount(1, 'data.related');
+        $this->assertStringContainsString('src="'.url('/').'/storage/plat.jpg"', $res->json('data.content_html'));
+        $this->assertStringContainsString('href="https://exemple.ci/x"', $res->json('data.content_html'));
+        $this->assertSame(1, (int) Article::where('slug_fr', 'le-kedjenou')->value('views_count'), 'consultation comptée');
+
+        $a->author->forceFill(['first_name' => 'Super', 'last_name' => 'Admin'])->save();
+        $this->getJson('/api/v1/articles/le-kedjenou')->assertJsonPath('data.author', null);
+
+        $this->getJson('/api/v1/articles/brouillon')->assertNotFound();
+        $this->getJson('/api/v1/articles/a-paraitre')->assertNotFound();
+        $this->getJson('/api/v1/articles/inconnu')->assertNotFound();
+    }
 }

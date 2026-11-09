@@ -376,6 +376,9 @@ await call('GET /articles (anglais)', 'GET', '/articles', { url: '/articles?per_
 await call('GET /articles?a_la_une=1', 'GET', '/articles', { url: '/articles?a_la_une=1', expect: 200 });
 const acat = acats.json?.data?.[0]?.slug;
 if (acat) await call(`GET /articles?categorie=${acat}`, 'GET', '/articles', { url: `/articles?categorie=${acat}&q=a`, expect: 200 });
+const articlesList = await call('GET /articles (pour les fiches)', 'GET', '/articles', { url: '/articles?per_page=50', expect: 200 });
+for (const art of articlesList.json?.data ?? []) await call(`GET /articles/${art.slug}`, 'GET', '/articles/{slug}', { url: `/articles/${encodeURIComponent(art.slug)}`, expect: 200 });
+await call('GET /articles/inexistant → 404', 'GET', '/articles/{slug}', { url: '/articles/article-inexistant', expect: 404 });
 await call('GET /articles?per_page=99 → 422', 'GET', '/articles', { url: '/articles?per_page=99', expect: 422 });
 
 console.log('\nCompte — accès refusés et validation');
