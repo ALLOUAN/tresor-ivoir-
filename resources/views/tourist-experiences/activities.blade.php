@@ -6,9 +6,9 @@
     <title>{{ __('Activités proposées') }} — {{ $experience->name }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
     </style>
     @include('partials.detail-theme')

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>Acompte confirmé</title>
 </head>
-<body style="font-family: Arial, sans-serif; color: #0E3B2A; background:#F3F8F5; margin:0; padding:24px 0;">
+<body style="font-family: Arial, sans-serif; color: #111111; background:#E6F0EA; margin:0; padding:24px 0;">
     <table role="presentation" width="100%" style="max-width:560px; margin:0 auto; background:#ffffff; border:1px solid rgba(14,59,42,.08); border-radius:14px; overflow:hidden;" cellpadding="0" cellspacing="0">
         <tr>
             <td style="background:#0E3B2A; padding:22px 26px;">
@@ -41,12 +41,12 @@
                 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0;">
                     <tr>
                         <td style="padding-right:10px; padding-bottom:10px;">
-                            <a href="{{ $confirmationUrl }}" style="display:inline-block; padding:12px 20px; background:#EB6E00; color:#0E3B2A; font-weight:bold; text-decoration:none; border-radius:8px; font-size:13px;">
+                            <a href="{{ $confirmationUrl }}" style="display:inline-block; padding:12px 20px; background:#EB6E00; color:#111111; font-weight:bold; text-decoration:none; border-radius:8px; font-size:13px;">
                                 Voir ma confirmation
                             </a>
                         </td>
                         <td style="padding-bottom:10px;">
-                            <a href="{{ $receiptUrl }}" style="display:inline-block; padding:12px 20px; background:#ffffff; color:#0E3B2A; font-weight:bold; text-decoration:none; border-radius:8px; border:1px solid rgba(14,59,42,.15); font-size:13px;">
+                            <a href="{{ $receiptUrl }}" style="display:inline-block; padding:12px 20px; background:#ffffff; color:#111111; font-weight:bold; text-decoration:none; border-radius:8px; border:1px solid rgba(14,59,42,.15); font-size:13px;">
                                 Voir mon reçu en ligne
                             </a>
                         </td>

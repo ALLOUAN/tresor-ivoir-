@@ -50,29 +50,29 @@
     </div>
 </section>
 <style>
-    .aud { padding: 20px; border-radius: 16px; background: #ffffff; border: 1px solid #D8E9E0; color: #0E3B2A; }
+    .aud { padding: 20px; border-radius: 16px; background: #ffffff; border: 1px solid #C3DACD; color: #111111; }
     .aud-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-    .aud-title { margin: 0; font-size: 15px; font-weight: 700; color: #0E3B2A; }
+    .aud-title { margin: 0; font-size: 15px; font-weight: 700; color: #111111; }
     .aud-sub { margin: 3px 0 0; font-size: 12px; color: #557466; }
-    .aud-live { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; height: 28px; padding: 0 11px; border-radius: 999px; background: #F3F8F5; color: #00874F; font-size: 12px; font-weight: 700; }
-    .aud-live__dot { width: 7px; height: 7px; border-radius: 999px; background: #00874F; }
+    .aud-live { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; height: 28px; padding: 0 11px; border-radius: 999px; background: #E6F0EA; color: #006B3F; font-size: 12px; font-weight: 700; }
+    .aud-live__dot { width: 7px; height: 7px; border-radius: 999px; background: #006B3F; }
     .aud-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-    .aud-kpi { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: #F3F8F5; border: 1px solid #D8E9E0; }
-    .aud-kpi.is-online { background: #00874F; border-color: #00874F; color: #ffffff; }
-    .aud-kpi__label { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #24503D; }
+    .aud-kpi { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: #E6F0EA; border: 1px solid #C3DACD; }
+    .aud-kpi.is-online { background: #006B3F; border-color: #006B3F; color: #ffffff; }
+    .aud-kpi__label { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #333333; }
     .aud-kpi.is-online .aud-kpi__label { color: rgb(255 255 255 / .8); }
-    .aud-kpi__value { font-size: 28px; font-weight: 800; line-height: 1.1; color: #0E3B2A; letter-spacing: -.02em; }
+    .aud-kpi__value { font-size: 28px; font-weight: 800; line-height: 1.1; color: #111111; letter-spacing: -.02em; }
     .aud-kpi.is-online .aud-kpi__value { color: #ffffff; }
     .aud-kpi small { font-size: 11.5px; color: #557466; }
     .aud-kpi.is-online small { color: rgb(255 255 255 / .65); }
-    .aud-pulse { position: relative; width: 9px; height: 9px; border-radius: 999px; background: #00874F; }
-    .aud-pulse::after { content: ''; position: absolute; inset: -4px; border-radius: 999px; border: 2px solid #00874F; opacity: 0; animation: aud-ping 1.8s ease-out infinite; }
+    .aud-pulse { position: relative; width: 9px; height: 9px; border-radius: 999px; background: #006B3F; }
+    .aud-pulse::after { content: ''; position: absolute; inset: -4px; border-radius: 999px; border: 2px solid #006B3F; opacity: 0; animation: aud-ping 1.8s ease-out infinite; }
     @keyframes aud-ping { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
-    .aud-chart { margin-top: 16px; padding: 14px 14px 10px; border-radius: 14px; border: 1px solid #D8E9E0; }
+    .aud-chart { margin-top: 16px; padding: 14px 14px 10px; border-radius: 14px; border: 1px solid #C3DACD; }
     .aud-chart__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-    .aud-chart__caption { margin: 0; font-size: 12.5px; font-weight: 600; color: #24503D; }
-    .aud-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #F3F8F5; }
-    .aud-tab { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: #24503D; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .aud-chart__caption { margin: 0; font-size: 12.5px; font-weight: 600; color: #333333; }
+    .aud-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #E6F0EA; }
+    .aud-tab { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: #333333; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .aud-tab:hover { color: #B85600; }
     .aud-tab.is-on { background: #EB6E00; color: #ffffff; }
     .aud-tab:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }

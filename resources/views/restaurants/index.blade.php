@@ -6,9 +6,9 @@
     <title>{{ __('Restaurants & Gastronomie') }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
         .hero-restaurant {
             background:
@@ -51,7 +51,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                     <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Ville') }}</label>
-                    <select name="ville" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                    <select name="ville" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                         <option value="">{{ __('Toutes villes') }}</option>
                         @foreach($cities as $c)
                             <option value="{{ $c->id }}" @selected((string) $cityId === (string) $c->id)>{{ $c->name }}</option>
@@ -60,7 +60,7 @@
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Trier par') }}</label>
-                    <select name="tri" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                    <select name="tri" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                         <option value="pertinence" @selected($sort==='pertinence')>{{ __('Pertinence') }}</option>
                         <option value="recent" @selected($sort==='recent')>{{ __('Plus récent') }}</option>
                         <option value="popularite" @selected($sort==='popularite')>{{ __('Popularité') }}</option>

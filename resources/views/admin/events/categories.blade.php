@@ -32,7 +32,7 @@
         <div class="flex items-start justify-between mb-3">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0"
-                    style="{{ $cat->color_hex ? 'background:' . $cat->color_hex . '22; color:' . $cat->color_hex : 'background:#D8E9E0; color:#8AA99B' }}">
+                    style="{{ $cat->color_hex ? 'background:' . $cat->color_hex . '22; color:' . $cat->color_hex : 'background:#C3DACD; color:#8AA99B' }}">
                     <i class="{{ $cat->icon ?: 'fas fa-calendar' }}"></i>
                 </div>
                 <div>

@@ -8,7 +8,7 @@
     @endif
     <title>{{ __('Créer un compte') }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
         @include('partials.theme-light-bridge')
     <style>
         html:not(.dark) .bg-slate-800\/60 { background-color:rgba(14,59,42,0.04) !important; }

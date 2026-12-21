@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head><meta charset="UTF-8"><title>Bon cadeau</title></head>
-<body style="font-family: Arial, sans-serif; color: #0E3B2A; background:#F3F8F5; margin:0; padding:24px 0;">
+<body style="font-family: Arial, sans-serif; color: #111111; background:#E6F0EA; margin:0; padding:24px 0;">
     <table role="presentation" width="100%" style="max-width:560px; margin:0 auto; background:#ffffff; border:1px solid rgba(14,59,42,.08); border-radius:14px; overflow:hidden;" cellpadding="0" cellspacing="0">
         <tr>
-            <td style="background:#00874F; padding:22px 26px; color:#fff; font-weight:bold;">{{ $branding['site_name'] }} — Bon cadeau</td>
+            <td style="background:#006B3F; padding:22px 26px; color:#fff; font-weight:bold;">{{ $branding['site_name'] }} — Bon cadeau</td>
         </tr>
         <tr>
             <td style="padding:26px;">
@@ -12,7 +12,7 @@
                     <h2 style="margin:0 0 12px;">Bonjour {{ $card->recipient_name }}, un cadeau pour vous ! 🎁</h2>
                     <p><strong>{{ $card->buyer_name }}</strong> vous offre un bon de <strong>{{ number_format($card->amount_xof, 0, ',', ' ') }} FCFA</strong> à utiliser chez <strong>{{ $card->provider?->name }}</strong>.</p>
                     @if($card->message)
-                        <p style="padding:12px 14px; background:#F3F8F5; border-radius:8px; font-style:italic;">« {{ $card->message }} »</p>
+                        <p style="padding:12px 14px; background:#E6F0EA; border-radius:8px; font-style:italic;">« {{ $card->message }} »</p>
                     @endif
                 @else
                     <h2 style="margin:0 0 12px;">Votre bon cadeau a été envoyé</h2>

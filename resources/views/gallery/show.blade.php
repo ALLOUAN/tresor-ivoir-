@@ -29,19 +29,19 @@
     <title>{{ $pageTitle }} — {{ __('Galerie') }} — {{ $siteBrand['site_name'] }}</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="{{ $metaDesc }}">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <style>
         * { box-sizing: border-box; }
-        body { background: #D8E9E0; }
+        body { background: #C3DACD; }
         .pin-card { break-inside: avoid; }
         ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background:#F3F8F5; }
+        ::-webkit-scrollbar-track { background:#E6F0EA; }
         ::-webkit-scrollbar-thumb { background: #EB6E00; border-radius: 3px; }
     </style>
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
 </head>
-<body class="bg-[#D8E9E0] text-[#0E3B2A] antialiased font-sans">
+<body class="bg-[#C3DACD] text-[#0E3B2A] antialiased font-sans">
     @include('partials.page-background')
 
 @include('partials.public-top-nav')

@@ -7,18 +7,18 @@
     @include('partials.share-meta', ['title' => __('Offres groupées'), 'description' => __('Séjours tout compris en Côte d\'Ivoire : hébergement, visites, repas et transport réunis en une seule réservation.')])
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    @include('partials.icon-styles')
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
         .bundle-hero { background: #0E3B2A; }
         .bundle-card { border: 1px solid rgba(14,59,42,0.07); background: #FFFFFF; box-shadow: 0 10px 28px rgba(14,59,42,0.06); transition: transform .25s ease, box-shadow .25s ease; }
-        .bundle-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0,135,79,0.14); }
+        .bundle-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0,107,63,0.14); }
         .bundle-cover { position: relative; overflow: hidden; background: #0E3B2A; }
         .bundle-cover img { transition: transform .5s ease; }
         .bundle-card:hover .bundle-cover img { transform: scale(1.06); }
         .chip { border: 1px solid rgba(14,59,42,0.1); background: #fff; }
-        .chip.is-active { background: #00874F; border-color: #00874F; color: #fff; }
+        .chip.is-active { background: #006B3F; border-color: #006B3F; color: #fff; }
     </style>
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
 </head>
@@ -46,7 +46,7 @@
 
         @if($bundles->isEmpty())
             <div class="bundle-card rounded-2xl p-10 text-center">
-                <i class="fas fa-layer-group text-3xl text-[#00874F] mb-3"></i>
+                <i class="fas fa-layer-group text-3xl text-[#006B3F] mb-3"></i>
                 <p class="font-semibold">{{ __('Aucune offre groupée pour le moment.') }}</p>
                 <p class="text-sm text-[#557466] mt-1">{{ __('Revenez bientôt, ou composez votre propre séjour avec notre planificateur.') }}</p>
                 <a href="{{ route('trip.create') }}" class="inline-flex items-center gap-2 mt-4 px-5 py-2.5 rounded-xl bg-[#EB6E00] text-white font-semibold text-sm">{{ __('Planifier mon séjour') }}</a>
@@ -67,15 +67,15 @@
                         </div>
                         <div class="p-5 flex flex-col flex-1">
                             <p class="text-xs text-[#557466]">
-                                <i class="fas fa-clock mr-1 text-[#00874F]"></i>{{ trans_choice(':count jour|:count jours', $b->duration_days) }}
-                                @if($b->city) · <i class="fas fa-location-dot mx-1 text-[#00874F]"></i>{{ $b->city->name }}@endif
+                                <i class="fas fa-clock mr-1 text-[#006B3F]"></i>{{ trans_choice(':count jour|:count jours', $b->duration_days) }}
+                                @if($b->city) · <i class="fas fa-location-dot mx-1 text-[#006B3F]"></i>{{ $b->city->name }}@endif
                             </p>
                             <h2 class="font-serif text-xl font-bold mt-1.5">{{ $b->localized('title') }}</h2>
                             @if($b->localized('summary'))
                                 <p class="text-sm text-[#24503D] mt-2 line-clamp-3">{{ $b->localized('summary') }}</p>
                             @endif
                             <div class="mt-auto pt-4 flex items-end justify-between">
-                                <p><span class="text-xs text-[#557466]">{{ __('à partir de') }}</span><br><span class="text-lg font-extrabold text-[#00874F]">{{ number_format($b->price_xof, 0, ',', ' ') }} FCFA</span> <span class="text-xs text-[#557466]">{{ __('/ personne') }}</span></p>
+                                <p><span class="text-xs text-[#557466]">{{ __('à partir de') }}</span><br><span class="text-lg font-extrabold text-[#006B3F]">{{ number_format($b->price_xof, 0, ',', ' ') }} FCFA</span> <span class="text-xs text-[#557466]">{{ __('/ personne') }}</span></p>
                                 <span class="text-sm font-semibold text-[#EB6E00]">{{ __('Voir l\'offre') }} →</span>
                             </div>
                         </div>

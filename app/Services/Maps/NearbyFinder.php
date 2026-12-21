@@ -25,6 +25,12 @@ class NearbyFinder
 
     public const MAX_RESULTS = 60;
 
+    /** Rayons proposés (km) ; l'élargissement automatique passe de l'un au suivant. */
+    public const RADII = [2, 5, 10, 25, 50];
+
+    /** En dessous, l'élargissement automatique essaie le rayon suivant. */
+    public const MIN_RESULTS = 6;
+
     private const WALK_KMH = 4.5;
 
     private const DRIVE_KMH = 25.0; // circulation urbaine (Abidjan)
@@ -35,11 +41,13 @@ class NearbyFinder
     public function __construct(private readonly Catalog $catalog) {}
 
     /**
-     * Lieux à moins de $radius km, ouverts d'abord, puis les plus proches ; à distance égale, les mieux notés.
+     * Lieux à moins de $radius km. Tri "open" : ouverts d'abord, puis les plus proches ; tri "distance" :
+     * strictement du plus proche au plus éloigné. À distance égale, les mieux notés. $cityId marque les lieux
+     * situés dans la ville de l'utilisateur (in_city), sans exclure les autres.
      *
      * @return array<int, array<string, mixed>>
      */
-    public function find(float $lat, float $lng, float $radius, string $filter = 'all', bool $openOnly = false): array
+    public function find(float $lat, float $lng, float $radius, string $filter = 'all', bool $openOnly = false, string $sort = 'open', ?int $cityId = null): array
     {
         $types = self::FILTERS[$filter] ?? [];
         $now = time();
@@ -79,6 +87,7 @@ class NearbyFinder
                 'title' => $i->title,
                 'category' => $i->category,
                 'city' => $i->city,
+                'in_city' => $cityId !== null && $i->cityId === $cityId,
                 'lat' => $i->lat,
                 'lng' => $i->lng,
                 'km' => round($km, 2),
@@ -96,9 +105,34 @@ class NearbyFinder
         }
 
         $rank = [OpenNow::OPEN => 0, OpenNow::UNKNOWN => 1, OpenNow::CLOSED => 2];
-        usort($rows, fn ($a, $b) => [$rank[$a['open']], $a['km'], -($a['rating'] ?? 0)] <=> [$rank[$b['open']], $b['km'], -($b['rating'] ?? 0)]);
+        usort($rows, $sort === 'distance'
+            ? fn ($a, $b) => [$a['km'], -($a['rating'] ?? 0)] <=> [$b['km'], -($b['rating'] ?? 0)]
+            : fn ($a, $b) => [$rank[$a['open']], $a['km'], -($a['rating'] ?? 0)] <=> [$rank[$b['open']], $b['km'], -($b['rating'] ?? 0)]);
 
         return array_slice($rows, 0, self::MAX_RESULTS);
+    }
+
+    /**
+     * Comme find(), mais si $widen et trop peu de lieux, essaie les rayons suivants (RADII) jusqu'à 50 km.
+     *
+     * @return array{places: array<int, array<string, mixed>>, radius: float}
+     */
+    public function explore(float $lat, float $lng, float $radius, string $filter = 'all', bool $openOnly = false, bool $widen = false, string $sort = 'distance', ?int $cityId = null): array
+    {
+        $places = $this->find($lat, $lng, $radius, $filter, $openOnly, $sort, $cityId);
+        if ($widen) {
+            foreach (self::RADII as $r) {
+                if (count($places) >= self::MIN_RESULTS) {
+                    break;
+                }
+                if ($r > $radius) {
+                    $radius = (float) $r;
+                    $places = $this->find($lat, $lng, $radius, $filter, $openOnly, $sort, $cityId);
+                }
+            }
+        }
+
+        return ['places' => $places, 'radius' => $radius];
     }
 
     /** Villes actives ayant des coordonnées : point de départ quand la position n'est pas partagée. */

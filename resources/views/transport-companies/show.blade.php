@@ -7,12 +7,12 @@
     <title>{{ $company->name }} — {{ __('Transports & Mobilité') }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
         html { scroll-behavior: smooth; }
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
-        .btn-primary { background: #00874F; box-shadow: 0 12px 28px rgba(0,135,79,0.3); color: #fff; transition: transform .2s ease, filter .2s ease; }
+        .btn-primary { background: #006B3F; box-shadow: 0 12px 28px rgba(0,107,63,0.3); color: #fff; transition: transform .2s ease, filter .2s ease; }
         .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.05); }
         .hero-cover { position: relative; overflow: hidden; background: #0E3B2A; }
         .hero-cover img { transition: transform .6s ease; }
@@ -21,11 +21,11 @@
         .gallery-tile img { transition: transform .4s ease; }
         .gallery-tile:hover img { transform: scale(1.08); }
         .bento-card { border: 1px solid rgba(14,59,42,0.07); background: #FFFFFF; box-shadow: 0 10px 28px rgba(14,59,42,0.06); }
-        .bento-icon { width: 2.2rem; height: 2.2rem; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; background: rgba(0,135,79, 0.12); color: #00874F; }
+        .bento-icon { width: 2.2rem; height: 2.2rem; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; background: rgba(0,107,63, 0.12); color: #006B3F; }
         .section-kicker { letter-spacing: .22em; }
         .review-card { border: 1px solid rgba(14,59,42,0.07); background: #ffffff; box-shadow: 0 8px 22px rgba(14,59,42,0.05); }
         .related-tile { border: 1px solid rgba(14,59,42,0.07); background: #ffffff; box-shadow: 0 10px 26px rgba(14,59,42,0.06); transition: transform .25s ease, box-shadow .25s ease; }
-        .related-tile:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(0,135,79,0.16); }
+        .related-tile:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(0,107,63,0.16); }
         .contact-card { border: 1px solid rgba(14,59,42,0.08); background: #FFFFFF; box-shadow: 0 20px 50px rgba(14,59,42,0.1); }
     </style>
     @include('partials.detail-theme')

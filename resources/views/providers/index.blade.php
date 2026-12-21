@@ -6,7 +6,7 @@
     <title>{{ __('Annuaire des prestataires') }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
         body { font-family: 'Montserrat', sans-serif; }
         .font-serif { font-family: 'Montserrat', serif; }
@@ -21,12 +21,12 @@
             box-shadow: 0 12px 24px rgba(14,59,42,0.2);
         }
         html:not(.dark) .providers-filter-shell {
-            background:#D8E9E0 !important;
+            background:#C3DACD !important;
             border-color: rgba(14,59,42,0.08) !important;
             box-shadow: 0 12px 26px rgba(14,59,42,0.06);
         }
         html:not(.dark) .provider-list-card {
-            background:#D8E9E0 !important;
+            background:#C3DACD !important;
             border-color: rgba(14,59,42,0.08) !important;
             box-shadow: 0 10px 22px rgba(14,59,42,0.05);
         }

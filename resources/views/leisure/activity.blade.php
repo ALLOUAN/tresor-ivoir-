@@ -8,10 +8,10 @@
     <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags((string) $activity->description), 155) }}">
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    @include('partials.icon-styles')
     <style>
         html { scroll-behavior: smooth; }
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
     </style>
     @include('partials.detail-theme')
@@ -19,26 +19,26 @@
     @include('partials.offer-page-theme')
     <style>
         .lx-date { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-        .lx-date button { flex: none; width: 58px; padding: 8px 0; border-radius: 14px; border: 1.5px solid #D8E9E0; background: #fff; text-align: center; line-height: 1.1; cursor: pointer; }
+        .lx-date button { flex: none; width: 58px; padding: 8px 0; border-radius: 14px; border: 1.5px solid #C3DACD; background: #fff; text-align: center; line-height: 1.1; cursor: pointer; }
         .lx-date button small { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #557466; }
-        .lx-date button b { display: block; font-size: 17px; color: #0E3B2A; }
+        .lx-date button b { display: block; font-size: 17px; color: #111111; }
         .lx-date button.is-active { border-color: #EB6E00; background: #EB6E00; } .lx-date button.is-active * { color: #fff; }
         .lx-date button:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
         .lx-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
-        .lx-slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px; border-radius: 12px; border: 1.5px solid #D8E9E0; background: #fff; cursor: pointer; }
-        .lx-slot strong { font-size: 14px; font-weight: 800; color: #0E3B2A; } .lx-slot small { font-size: 10.5px; font-weight: 600; color: #00874F; }
-        .lx-slot em { position: absolute; top: -7px; right: -4px; padding: 0 5px; border-radius: 999px; font-size: 9.5px; font-style: normal; font-weight: 800; background: #EB6E00; color: #0E3B2A; }
-        .lx-slot em.is-up { background: #F3F8F5; color: #24503D; }
-        .lx-slot.is-full { background: #F3F8F5; border-style: dashed; } .lx-slot.is-full strong { color: #8AA99B; text-decoration: line-through; } .lx-slot.is-full small { color: #a3341f; }
+        .lx-slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px; border-radius: 12px; border: 1.5px solid #C3DACD; background: #fff; cursor: pointer; }
+        .lx-slot strong { font-size: 14px; font-weight: 800; color: #111111; } .lx-slot small { font-size: 10.5px; font-weight: 600; color: #006B3F; }
+        .lx-slot em { position: absolute; top: -7px; right: -4px; padding: 0 5px; border-radius: 999px; font-size: 9.5px; font-style: normal; font-weight: 800; background: #EB6E00; color: #111111; }
+        .lx-slot em.is-up { background: #E6F0EA; color: #333333; }
+        .lx-slot.is-full { background: #E6F0EA; border-style: dashed; } .lx-slot.is-full strong { color: #8AA99B; text-decoration: line-through; } .lx-slot.is-full small { color: #a3341f; }
         .lx-slot.is-past { opacity: .45; cursor: not-allowed; }
         .lx-slot.is-active { border-color: #EB6E00; background: #EB6E00; } .lx-slot.is-active * { color: #fff !important; }
         .lx-slot:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
         .lx-cond { display: flex; flex-wrap: wrap; gap: 6px; }
         .lx-pk { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-        .lx-pk a, .lx-pass { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 20px; background: #fff; border: 1px solid #D8E9E0; color: inherit; }
+        .lx-pk a, .lx-pass { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 20px; background: #fff; border: 1px solid #C3DACD; color: inherit; }
         .lx-pk a:hover { border-color: #EB6E00; }
-        .lx-pk__icon { width: 40px; height: 40px; border-radius: 12px; background: #F3F8F5; color: #EB6E00; display: inline-flex; align-items: center; justify-content: center; }
-        .lx-wait { margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: #F3F8F5; border: 1px solid rgba(235,110,0,.6); font-size: 13px; color: #B85600; }
+        .lx-pk__icon { width: 40px; height: 40px; border-radius: 12px; background: #E6F0EA; color: #EB6E00; display: inline-flex; align-items: center; justify-content: center; }
+        .lx-wait { margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: #E6F0EA; border: 1px solid rgba(235,110,0,.6); font-size: 13px; color: #B85600; }
     </style>
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
 </head>
@@ -139,7 +139,7 @@
                     <h2 class="tp-h2">{{ __('Conditions de participation') }}</h2>
                     <div class="tp-incl">
                         @if($conds)<div class="tp-box"><h3>{{ __('Conditions') }}</h3><ul class="tp-list">@foreach($conds as $c)<li><x-icon name="danger-circle" class="text-[#EB6E00]" />{{ $c }}</li>@endforeach</ul></div>@endif
-                        @if($bring)<div class="tp-box"><h3>{{ __('À prévoir') }}</h3><ul class="tp-list">@foreach($bring as $c)<li><i class="fas fa-check text-[#00874F]" aria-hidden="true"></i>{{ $c }}</li>@endforeach</ul></div>@endif
+                        @if($bring)<div class="tp-box"><h3>{{ __('À prévoir') }}</h3><ul class="tp-list">@foreach($bring as $c)<li><i class="fas fa-check text-[#006B3F]" aria-hidden="true"></i>{{ $c }}</li>@endforeach</ul></div>@endif
                     </div>
                     @if($activity->requires_waiver)
                         <details class="tp-box mt-3"><summary class="cursor-pointer font-bold text-sm"><i class="fas fa-file-signature text-[#EB6E00] mr-1.5" aria-hidden="true"></i>{{ __('Décharge de responsabilité à accepter en réservant') }}</summary><p class="hx-text text-sm mt-2">{{ $activity->waiver_text }}</p></details>
@@ -181,7 +181,7 @@
                                     <form method="POST" action="{{ route('leisure-pass.buy', $p) }}" class="flex flex-wrap gap-1.5 mt-1">
                                         @csrf
                                         <button name="payment_method" value="cinetpay" class="text-xs font-bold rounded-full bg-[#EB6E00] text-white px-3 py-2">{{ __('Acheter') }}</button>
-                                        <button name="payment_method" value="wallet" class="text-xs font-bold rounded-full border border-[#D8E9E0] px-3 py-2">{{ __('Avec mon solde') }}</button>
+                                        <button name="payment_method" value="wallet" class="text-xs font-bold rounded-full border border-[#C3DACD] px-3 py-2">{{ __('Avec mon solde') }}</button>
                                     </form>
                                 @elseif(! $user)
                                     <a href="{{ route('login', ['redirect' => request()->getRequestUri()]) }}" class="text-xs font-bold text-[#B85600]">{{ __('Se connecter pour acheter') }}</a>
@@ -283,7 +283,7 @@
                         @if($errors->leisure->any())<p class="tp-err">{{ $errors->leisure->first() }}</p>@endif
                         <p class="tp-err hidden" id="lx-err"></p>
                         <button type="submit" class="tp-submit" id="lx-submit"><x-icon name="ticket" class="mr-1.5" /><span id="lx-submit-label">{{ __('Réserver') }}</span></button>
-                        @if($activity->cancellationLabel())<p class="tp-note"><x-icon name="restart" class="text-[#00874F] mr-1" />{{ $activity->cancellationLabel() }}.</p>@endif
+                        @if($activity->cancellationLabel())<p class="tp-note"><x-icon name="restart" class="text-[#006B3F] mr-1" />{{ $activity->cancellationLabel() }}.</p>@endif
                     </form>
                     <form method="POST" action="{{ route('activity.waitlist', $activity->slug) }}" id="lx-wait-form" class="lx-wait hidden">
                         @csrf

@@ -84,6 +84,9 @@
     <a href="{{ route('admin.administration.reco-image') }}" class="{{ $appearanceTabClass }} {{ ($active ?? '') === 'reco-image' ? $appearanceTabActive : $appearanceTabIdle }}">
         <i class="fas fa-wand-magic-sparkles {{ ($active ?? '') === 'reco-image' ? 'text-green-400' : '' }}"></i> Recommandations (fond)
     </a>
+    <a href="{{ route('admin.administration.section-banners') }}" class="{{ $appearanceTabClass }} {{ ($active ?? '') === 'section-banners' ? $appearanceTabActive : $appearanceTabIdle }}">
+        <i class="fas fa-panorama {{ ($active ?? '') === 'section-banners' ? 'text-green-400' : '' }}"></i> Bannières des sections
+    </a>
     <a href="{{ route('admin.administration.art-image') }}" class="{{ $appearanceTabClass }} {{ ($active ?? '') === 'art-image' ? $appearanceTabActive : $appearanceTabIdle }}">
         <i class="fas fa-palette {{ ($active ?? '') === 'art-image' ? 'text-green-400' : '' }}"></i> Art & Créations (fond)
     </a>

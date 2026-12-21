@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Maps\NearbyFinder;
+use App\Services\Maps\ReverseGeocoder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -21,7 +22,12 @@ class NearbyController extends Controller
         return view('nearby.index', ['cities' => collect($finder->cities())]);
     }
 
-    public function places(Request $request, NearbyFinder $finder): JsonResponse
+    /**
+     * Lieux autour d'un point, du plus proche au plus éloigné. gps=1 : la position vient du GPS, on identifie
+     * alors le quartier et la ville (géocodage inversé) ; sinon c'est le centre d'une ville choisie à la main.
+     * auto=1 : rayon élargi automatiquement quand il y a trop peu de lieux.
+     */
+    public function places(Request $request, NearbyFinder $finder, ReverseGeocoder $geocoder): JsonResponse
     {
         $v = $request->validate([
             'lat' => ['required', 'numeric', 'between:-90,90'],
@@ -29,14 +35,25 @@ class NearbyController extends Controller
             'radius' => ['nullable', 'numeric', 'min:0.5', 'max:100'],
             'filter' => ['nullable', 'in:'.implode(',', array_keys(NearbyFinder::FILTERS))],
             'open_now' => ['nullable', 'boolean'],
+            'gps' => ['nullable', 'boolean'],
+            'auto' => ['nullable', 'boolean'],
         ]);
+        $lat = (float) $v['lat'];
+        $lng = (float) $v['lng'];
+        $asked = (float) ($v['radius'] ?? 5);
 
-        $places = $finder->find((float) $v['lat'], (float) $v['lng'], (float) ($v['radius'] ?? 5), $v['filter'] ?? 'all', $request->boolean('open_now'));
+        $where = $geocoder->locate($lat, $lng, $request->boolean('gps'), app()->getLocale());
+        $result = $finder->explore($lat, $lng, $asked, $v['filter'] ?? 'all', $request->boolean('open_now'), $request->boolean('auto'), 'distance', $where['city']['id'] ?? null);
 
         return response()->json([
             'success' => true,
-            'count' => count($places),
-            'places' => $places,
+            'count' => count($result['places']),
+            'places' => $result['places'],
+            'where' => $where,
+            'radius_asked' => $asked,
+            'radius_used' => $result['radius'],
+            'widened' => $result['radius'] > $asked,
+            'in_city' => count(array_filter($result['places'], fn ($p) => $p['in_city'])),
             'now' => now('Africa/Abidjan')->format('H:i'),
         ]);
     }

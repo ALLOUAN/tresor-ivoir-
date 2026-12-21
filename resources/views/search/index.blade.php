@@ -7,7 +7,7 @@
     <meta name="robots" content="noindex">
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
         body { font-family: 'Montserrat', sans-serif; }
         .font-serif { font-family: 'Montserrat', serif; }
@@ -15,7 +15,7 @@
             border: 1px solid rgba(255,255,255,0.08);
             border-radius: 1rem;
             padding: 0.5rem;
-            background: rgba(216,233,224, 0.72);
+            background: rgba(195,218,205, 0.72);
             backdrop-filter: blur(8px);
         }
         .search-input {
@@ -32,13 +32,13 @@
             box-shadow: 0 10px 22px rgba(14,59,42,0.22);
         }
         html:not(.dark) .search-form-shell {
-            background:#D8E9E0;
+            background:#C3DACD;
             border-color: rgba(14,59,42,0.08);
             box-shadow: 0 10px 24px rgba(14,59,42,0.06);
         }
         html:not(.dark) .result-card {
             border-color: rgba(14,59,42,0.08) !important;
-            background:#D8E9E0 !important;
+            background:#C3DACD !important;
             box-shadow: 0 8px 20px rgba(14,59,42,0.05);
         }
         /* Image de fond configurable (back-office) de la page de recherche. */

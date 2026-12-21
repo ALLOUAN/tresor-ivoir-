@@ -6,9 +6,9 @@
     <title>{{ __('Art & Créations') }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
         .hero-art {
             background:
@@ -29,7 +29,7 @@
             background: #EB6E00;
             box-shadow: 0 10px 24px rgba(235,110,0,0.3);
             transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
-            color: #0E3B2A;
+            color: #111111;
         }
         .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.05); }
     </style>
@@ -57,11 +57,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <div class="lg:col-span-2">
                     <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Recherche') }}</label>
-                    <input type="text" name="q" value="{{ $search }}" placeholder="{{ __('Titre de l\'œuvre...') }}" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                    <input type="text" name="q" value="{{ $search }}" placeholder="{{ __('Titre de l\'œuvre...') }}" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Catégorie') }}</label>
-                    <select name="categorie" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                    <select name="categorie" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                         <option value="">{{ __('Toutes catégories') }}</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat->id }}" @selected((string) $categoryId === (string) $cat->id)>{{ $cat->localized('name') }}</option>
@@ -70,7 +70,7 @@
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Budget') }}</label>
-                    <select name="budget" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                    <select name="budget" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                         <option value="">{{ __('Tous budgets') }}</option>
                         <option value="low" @selected($budget==='low')>{{ __('Moins de 50 000 FCFA') }}</option>
                         <option value="mid" @selected($budget==='mid')>{{ __('50 000 – 200 000 FCFA') }}</option>
@@ -80,7 +80,7 @@
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Trier par') }}</label>
-                    <select name="tri" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                    <select name="tri" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                         <option value="pertinence" @selected($sort==='pertinence')>{{ __('Nouveautés') }}</option>
                         <option value="prix_asc" @selected($sort==='prix_asc')>{{ __('Prix croissant') }}</option>
                         <option value="prix_desc" @selected($sort==='prix_desc')>{{ __('Prix décroissant') }}</option>

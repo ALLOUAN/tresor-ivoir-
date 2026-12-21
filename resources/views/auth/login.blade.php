@@ -8,26 +8,26 @@
     @endif
     <title>{{ __('Connexion') }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
         @include('partials.theme-light-bridge')
     <style>
         /* Image de fond configurable (back-office) de la page de connexion. */
         .login-bg {
-            background-image: linear-gradient(rgba(0,107,63, 0.8), rgba(0,107,63, 0.8)), var(--login-bg-image, none);
+            background-image: linear-gradient(rgba(0,85,47, 0.8), rgba(0,85,47, 0.8)), var(--login-bg-image, none);
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
         }
 
-        .login-shell { background: #ffffff; border: 1px solid #D8E9E0; box-shadow: 0 20px 50px rgb(14 59 42 / .10); }
+        .login-shell { background: #ffffff; border: 1px solid #C3DACD; box-shadow: 0 20px 50px rgb(14 59 42 / .10); }
 
         /* Panneau de marque : vert forêt, texte clair (couleurs en CSS : le pont de thème
            clair réécrit les utilitaires text-white). */
-        .login-aside { background: #00874F; color: #ffffff; position: relative; }
+        .login-aside { background: #006B3F; color: #ffffff; position: relative; }
         .login-aside::after { /* filet or discret en haut du panneau */
             content: ''; position: absolute; left: 40px; top: 0; width: 56px; height: 3px; background: #EB6E00;
         }
-        .login-aside__kicker { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #F7C396; }
+        .login-aside__kicker { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #FFFFFF; }
         .login-aside__title { margin-top: 14px; font-family: var(--font-serif); font-size: 40px; line-height: 1.1; font-weight: 700; color: #ffffff; }
         .login-aside__lead { margin-top: 14px; max-width: 26rem; font-size: 15px; line-height: 1.65; color: rgba(255,255,255,.82); }
         .login-aside__list { margin-top: 30px; display: grid; gap: 14px; }
@@ -35,25 +35,25 @@
         .login-aside__list i {
             flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px;
             display: inline-flex; align-items: center; justify-content: center;
-            background: rgba(255,255,255,.1); color: #F7C396; font-size: 12px;
+            background: rgba(255,255,255,.1); color: #FFFFFF; font-size: 12px;
         }
         .login-aside__list span { padding-top: 5px; }
         .login-aside__note { margin-top: 32px; font-size: 12.5px; color: rgba(255,255,255,.7); }
-        .login-aside__note i { margin-right: 6px; color: #F7C396; }
+        .login-aside__note i { margin-right: 6px; color: #FFFFFF; }
 
         /* Formulaire */
         .login-back { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #557466; }
         .login-back:hover { color: #EB6E00; }
-        .login-title { margin-top: 22px; font-family: var(--font-serif); font-size: 30px; font-weight: 700; color: #0E3B2A; }
+        .login-title { margin-top: 22px; font-family: var(--font-serif); font-size: 30px; font-weight: 700; color: #111111; }
         .login-subtitle { margin-top: 4px; margin-bottom: 26px; font-size: 14px; color: #557466; }
-        .login-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #0E3B2A; }
+        .login-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #111111; }
         html:not(.dark) .login-input {
             width: 100%; height: 46px;
             padding: 0 14px 0 42px;
             background: #ffffff !important;
             border: 1px solid #8AA99B !important;
             border-radius: 10px;
-            font-size: 15px; color: #0E3B2A !important;
+            font-size: 15px; color: #111111 !important;
             transition: border-color .15s ease, box-shadow .15s ease;
         }
         html:not(.dark) .login-input:hover { border-color: #EB6E00 !important; }
@@ -66,7 +66,7 @@
             display: inline-flex; align-items: center; justify-content: center;
             color: #557466; font-size: 14px;
         }
-        .login-eye:hover { background: #F3F8F5; color: #0E3B2A; }
+        .login-eye:hover { background: #E6F0EA; color: #111111; }
         .login-check { width: 17px; height: 17px; accent-color: #EB6E00; }
         .login-link { color: #EB6E00; }
         .login-link:hover { color: #B85600; text-decoration: underline; text-underline-offset: 3px; }
@@ -77,9 +77,9 @@
         }
         .login-alert { margin-bottom: 18px; padding: 12px 14px; border-radius: 10px; border: 1px solid; border-left-width: 4px; display: flex; gap: 10px; font-size: 14px; }
         .login-alert--error { background: #fdeceb; border-color: #f5c2bd; border-left-color: #c0362c; color: #8a241c; }
-        .login-alert--success { background: #F3F8F5; border-color: #D8E9E0; border-left-color: #00874F; color: #00874F; }
+        .login-alert--success { background: #E6F0EA; border-color: #C3DACD; border-left-color: #006B3F; color: #006B3F; }
         .login-signup {
-            margin-top: 28px; padding-top: 22px; border-top: 1px solid #D8E9E0;
+            margin-top: 28px; padding-top: 22px; border-top: 1px solid #C3DACD;
             display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
             font-size: 14px; color: #557466;
         }
@@ -93,8 +93,8 @@
         .login-aside { overflow: hidden; }
         .login-aside > :not(.ivm) { position: relative; z-index: 1; }
         .login-aside .ivm-g { opacity: .05 !important; }
-        .login-aside .ivm-g > * { stroke: #F7C396 !important; }
-        .login-aside .ivm-g > circle[fill] { fill: #F7C396 !important; }
+        .login-aside .ivm-g > * { stroke: #FFFFFF !important; }
+        .login-aside .ivm-g > circle[fill] { fill: #FFFFFF !important; }
         @media (max-width: 1023px) {
             .login-shell { max-width: 30rem; }
         }
@@ -213,7 +213,7 @@
                 {{-- Remember me --}}
                 <label for="remember" class="inline-flex items-center gap-2.5 cursor-pointer select-none">
                     <input id="remember" name="remember" type="checkbox" class="login-check">
-                    <span class="text-sm" style="color:#24503D">{{ __('Se souvenir de moi') }}</span>
+                    <span class="text-sm" style="color:#333333">{{ __('Se souvenir de moi') }}</span>
                 </label>
 
                 {{-- Submit --}}

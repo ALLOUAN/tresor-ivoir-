@@ -48,13 +48,13 @@
         border: 1px solid rgba(138,169,155, 0.32);
     }
     .conversation-type-standard {
-        border-left-color: rgba(0,135,79, 0.9);
-        background: rgba(0,135,79, 0.06);
+        border-left-color: rgba(0,107,63, 0.9);
+        background: rgba(0,107,63, 0.06);
     }
     .conversation-type-standard .conversation-type-pill {
-        background: rgba(0,135,79, 0.2);
-        color: rgb(0 135 79);
-        border: 1px solid rgba(0,135,79, 0.35);
+        background: rgba(0,107,63, 0.2);
+        color: rgb(0 107 63);
+        border: 1px solid rgba(0,107,63, 0.35);
     }
 </style>
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

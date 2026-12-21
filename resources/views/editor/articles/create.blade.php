@@ -362,89 +362,118 @@
 
         {{-- Mise en une --}}
         @php $currentFeaturedPosition = (int) old('featured_position', $article->featured_position ?? 1); @endphp
-        <div class="bg-green-900 border border-slate-800 rounded-xl p-5">
-            <h3 class="text-xs text-slate-400 font-medium uppercase tracking-wider mb-4 flex items-center gap-2">
-                <i class="fas fa-star text-amber-400/80"></i> Mise en une
-                <span class="text-slate-600 font-normal normal-case">— section vedette de l'accueil</span>
-            </h3>
-            <label class="flex items-center justify-between cursor-pointer group">
+        {{-- Styles propres à ces deux encadrés : couleurs explicites de la charte, pour ne pas
+             dépendre de la conversion des classes sombres (slate / amber) du reste du formulaire. --}}
+        <style>
+            .apx-card { background:#fff; border:1px solid #E3ECE7; border-radius:14px; padding:18px; }
+            .apx-head { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+            .apx-ico { width:34px; height:34px; flex:none; border-radius:10px; background:#E8F4EE; color:#006B3F; display:grid; place-items:center; font-size:14px; }
+            .apx-title { margin:0; font-size:14px; font-weight:700; color:#111111; line-height:1.2; }
+            .apx-sub { margin:2px 0 0; font-size:12px; color:#6B7F75; line-height:1.3; }
+            .apx-row { display:flex; align-items:center; justify-content:space-between; gap:14px; cursor:pointer; padding:12px 0; }
+            .apx-row + .apx-row { border-top:1px solid #EEF3F0; }
+            .apx-row:first-of-type { padding-top:0; }
+            .apx-label { margin:0; font-size:13.5px; font-weight:600; color:#111111; }
+            .apx-hint { margin:2px 0 0; font-size:12px; color:#6B7F75; line-height:1.35; }
+            .apx-switch { position:relative; flex:none; width:42px; height:24px; }
+            .apx-switch input { position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
+            .apx-track { position:absolute; inset:0; border-radius:999px; background:#CFDAD4; transition:background .2s; pointer-events:none; }
+            .apx-track::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(14,59,42,.25); transition:transform .2s; }
+            .apx-switch input:checked + .apx-track { background:#006B3F; }
+            .apx-switch input:checked + .apx-track::after { transform:translateX(18px); }
+            .apx-switch input:focus-visible + .apx-track { outline:2px solid #EB6E00; outline-offset:2px; }
+            .apx-pos { margin-top:0; padding-top:14px; border-top:1px solid #EEF3F0; }
+            .apx-pos-label { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:8px; font-size:12px; font-weight:700; color:#111111; }
+            .apx-pos-label span { font-weight:500; color:#6B7F75; }
+            .apx-pos-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+            .apx-pos-grid label { cursor:pointer; }
+            .apx-pos-grid input { position:absolute; opacity:0; pointer-events:none; }
+            .apx-pos-btn { height:40px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1.5px solid #D5E2DB; border-radius:10px; background:#fff; color:#111111; font-size:14px; font-weight:700; transition:all .15s; }
+            .apx-pos-btn small { font-size:9px; font-weight:600; line-height:1; margin-top:2px; color:#6B7F75; }
+            .apx-pos-grid label:hover .apx-pos-btn { border-color:#006B3F; }
+            .apx-pos-grid input:checked + .apx-pos-btn { background:#006B3F; border-color:#006B3F; color:#fff; }
+            .apx-pos-grid input:checked + .apx-pos-btn small { color:#fff; }
+            .apx-pos-grid input:focus-visible + .apx-pos-btn { outline:2px solid #EB6E00; outline-offset:2px; }
+            .apx-field { margin-top:12px; }
+            .apx-field label { display:block; margin-bottom:6px; font-size:12px; font-weight:700; color:#111111; }
+            .apx-field label span { color:#D93025; }
+            .apx-select { width:100%; border:1.5px solid #D5E2DB; border-radius:10px; background:#fff; color:#111111; font-size:13.5px; padding:9px 12px; outline:none; }
+            .apx-select:focus { border-color:#006B3F; }
+            .apx-error { margin:6px 0 0; font-size:12px; color:#D93025; }
+        </style>
+        <div class="apx-card">
+            <div class="apx-head">
+                <span class="apx-ico"><i class="fas fa-star"></i></span>
                 <div>
-                    <p class="text-slate-300 text-sm group-hover:text-white transition-colors">Article à la une</p>
-                    <p class="text-slate-600 text-xs mt-0.5">Visible en section vedette</p>
+                    <p class="apx-title">Mise en une</p>
+                    <p class="apx-sub">Section vedette de l'accueil</p>
                 </div>
-                <div class="relative flex-shrink-0 ml-3">
+            </div>
+            <label class="apx-row">
+                <div>
+                    <p class="apx-label">Article à la une</p>
+                    <p class="apx-hint">Affiché dans la section vedette</p>
+                </div>
+                <span class="apx-switch">
                     <input type="hidden" name="is_featured" value="0">
-                    <input type="checkbox" name="is_featured" value="1" id="is_featured_toggle" {{ old('is_featured', $article->is_featured ?? false) ? 'checked':'' }}
-                        class="sr-only peer">
-                    <div class="w-9 h-5 bg-slate-700 peer-checked:bg-amber-500 rounded-full transition cursor-pointer"
-                         onclick="document.getElementById('is_featured_toggle').click()"></div>
-                    <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition peer-checked:translate-x-4 pointer-events-none"></div>
-                </div>
+                    <input type="checkbox" name="is_featured" value="1" id="is_featured_toggle" {{ old('is_featured', $article->is_featured ?? false) ? 'checked':'' }}>
+                    <span class="apx-track"></span>
+                </span>
             </label>
 
-            <div id="featured_position_group" class="mt-4 {{ old('is_featured', $article->is_featured ?? false) ? '' : 'hidden' }}">
-                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
-                    Position <span class="text-slate-600 font-normal normal-case">(1 = principal)</span>
-                </label>
-                <div class="grid grid-cols-5 gap-1.5">
+            <div id="featured_position_group" class="apx-pos {{ old('is_featured', $article->is_featured ?? false) ? '' : 'hidden' }}">
+                <p class="apx-pos-label">Position <span>1 = article principal</span></p>
+                <div class="apx-pos-grid">
                     @foreach(range(1, 5) as $pos)
-                    <label class="cursor-pointer">
-                        <input type="radio" name="featured_position" value="{{ $pos }}" {{ $currentFeaturedPosition === $pos ? 'checked' : '' }}
-                            class="sr-only peer">
-                        <div class="h-9 flex flex-col items-center justify-center rounded-lg border-2 text-xs font-bold transition-all
-                                    peer-checked:border-amber-400 peer-checked:bg-amber-500/10 peer-checked:text-amber-300
-                                    border-slate-700 text-slate-500 hover:border-amber-400/40">
+                    <label>
+                        <input type="radio" name="featured_position" value="{{ $pos }}" {{ $currentFeaturedPosition === $pos ? 'checked' : '' }}>
+                        <span class="apx-pos-btn">
                             {{ $pos }}
-                            @if($pos === 1)
-                            <span class="text-[7px] font-normal leading-none mt-0.5 text-amber-400/70">principal</span>
-                            @endif
-                        </div>
+                            @if($pos === 1)<small>principal</small>@endif
+                        </span>
                     </label>
                     @endforeach
                 </div>
-                @error('featured_position') <p class="text-red-400 text-xs mt-2">{{ $message }}</p> @enderror
+                @error('featured_position') <p class="apx-error">{{ $message }}</p> @enderror
             </div>
         </div>
 
         {{-- Badges --}}
-        <div class="bg-green-900 border border-slate-800 rounded-xl p-5">
-            <h3 class="text-xs text-slate-400 font-medium uppercase tracking-wider mb-4 flex items-center gap-2">
-                <i class="fas fa-certificate text-orange-500/60"></i> Badges
-            </h3>
-            <div class="space-y-3">
-                <label class="flex items-center justify-between cursor-pointer">
+        <div class="apx-card">
+            <div class="apx-head">
+                <span class="apx-ico"><i class="fas fa-certificate"></i></span>
+                <div>
+                    <p class="apx-title">Badges</p>
+                    <p class="apx-sub">Étiquettes affichées sur l'article</p>
+                </div>
+            </div>
+            <div>
+                <label class="apx-row">
                     <div>
-                        <p class="text-slate-300 text-sm">Destination</p>
-                        <p class="text-slate-600 text-xs">Article de type destination touristique</p>
+                        <p class="apx-label">Destination</p>
+                        <p class="apx-hint">Article de type destination touristique</p>
                     </div>
-                    <div class="relative">
+                    <span class="apx-switch">
                         <input type="hidden" name="is_destination" value="0">
-                        <input type="checkbox" name="is_destination" value="1" {{ old('is_destination', $article->is_destination ?? false) ? 'checked':'' }}
-                            class="sr-only peer" id="toggle-dest">
-                        <div class="w-9 h-5 bg-slate-700 peer-checked:bg-green-500 rounded-full transition cursor-pointer"
-                             onclick="document.getElementById('toggle-dest').click()"></div>
-                        <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition peer-checked:translate-x-4 pointer-events-none"></div>
-                    </div>
+                        <input type="checkbox" name="is_destination" value="1" id="toggle-dest" {{ old('is_destination', $article->is_destination ?? false) ? 'checked':'' }}>
+                        <span class="apx-track"></span>
+                    </span>
                 </label>
-                <label class="flex items-center justify-between cursor-pointer">
+                <label class="apx-row">
                     <div>
-                        <p class="text-slate-300 text-sm">Sponsorisé</p>
-                        <p class="text-slate-600 text-xs">Contenu partenaire</p>
+                        <p class="apx-label">Sponsorisé</p>
+                        <p class="apx-hint">Contenu partenaire</p>
                     </div>
-                    <div class="relative">
+                    <span class="apx-switch">
                         <input type="hidden" name="is_sponsored" value="0">
-                        <input type="checkbox" name="is_sponsored" id="is_sponsored" value="1" {{ old('is_sponsored', $article->is_sponsored ?? false) ? 'checked':'' }}
-                            class="sr-only peer">
-                        <div class="w-9 h-5 bg-slate-700 peer-checked:bg-green-500 rounded-full transition cursor-pointer"
-                             onclick="document.getElementById('is_sponsored').click()"></div>
-                        <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition peer-checked:translate-x-4 pointer-events-none"></div>
-                    </div>
+                        <input type="checkbox" name="is_sponsored" id="is_sponsored" value="1" {{ old('is_sponsored', $article->is_sponsored ?? false) ? 'checked':'' }}>
+                        <span class="apx-track"></span>
+                    </span>
                 </label>
             </div>
-            <div id="sponsor_group" class="mt-4 {{ old('is_sponsored', $article->is_sponsored ?? false) ? '' : 'hidden' }}">
-                <label class="block text-xs text-slate-500 mb-1.5">Sponsor <span class="text-red-400">*</span></label>
-                <select name="sponsor_id"
-                    class="w-full bg-slate-800 border border-slate-700 focus:border-green-500/60 rounded-lg px-3 py-2.5 text-slate-300 text-sm outline-none transition">
+            <div id="sponsor_group" class="apx-field {{ old('is_sponsored', $article->is_sponsored ?? false) ? '' : 'hidden' }}">
+                <label>Sponsor <span>*</span></label>
+                <select name="sponsor_id" class="apx-select">
                     <option value="">— Choisir un sponsor —</option>
                     @foreach(($sponsors ?? collect()) as $sponsor)
                     <option value="{{ $sponsor->id }}" {{ (string) old('sponsor_id', $article->sponsor_id ?? null) === (string) $sponsor->id ? 'selected' : '' }}>
@@ -452,7 +481,7 @@
                     </option>
                     @endforeach
                 </select>
-                @error('sponsor_id') <p class="text-red-400 text-xs mt-1">{{ $message }}</p> @enderror
+                @error('sponsor_id') <p class="apx-error">{{ $message }}</p> @enderror
             </div>
         </div>
 

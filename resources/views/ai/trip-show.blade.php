@@ -11,7 +11,7 @@
     <meta name="robots" content="noindex">
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     @include('partials.ai-styles')
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
 </head>
@@ -41,7 +41,7 @@
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="{{ __('Synthèse') }}">
             <div class="ai-card ai-stat"><b>{{ $fcfa($s['total_cost']) }}</b><small>{{ __('Coût estimé') }} · {{ $s['travelers'] }} {{ __('pers.') }}</small></div>
             <div class="ai-card ai-stat"><b>{{ $s['budget'] > 0 ? $fcfa($s['budget']) : '—' }}</b><small>{{ __('Budget prévu') }}</small></div>
-            <div class="ai-card ai-stat"><b style="color:{{ $over ? '#c0362c' : '#00874F' }}">{{ $s['remaining'] !== null ? $fcfa(abs($s['remaining'])) : '—' }}</b><small>{{ $over ? __('Dépassement') : __('Reste disponible') }}</small></div>
+            <div class="ai-card ai-stat"><b style="color:{{ $over ? '#c0362c' : '#006B3F' }}">{{ $s['remaining'] !== null ? $fcfa(abs($s['remaining'])) : '—' }}</b><small>{{ $over ? __('Dépassement') : __('Reste disponible') }}</small></div>
             <div class="ai-card ai-stat"><b>{{ $s['km_total'] }} {{ __('km') }}</b><small>{{ __('Trajets estimés (route)') }}</small></div>
         </section>
         <p class="ai-muted text-sm -mt-2">{{ __('Dont hébergement :') }} {{ $fcfa($s['lodging_cost']) }} · {{ __('activités et repas :') }} {{ $fcfa($s['activities_cost']) }}.</p>
@@ -56,19 +56,19 @@
                 <header class="ai-day__head">
                     <span class="ai-day__no">{{ $d['index'] }}</span>
                     <div>
-                        <h2 id="day-{{ $d['index'] }}" class="font-bold" style="color:#0E3B2A">{{ \Illuminate\Support\Carbon::parse($d['date'])->locale(app()->getLocale())->translatedFormat('l j F') }} · {{ $d['city'] }}</h2>
+                        <h2 id="day-{{ $d['index'] }}" class="font-bold" style="color:#111111">{{ \Illuminate\Support\Carbon::parse($d['date'])->locale(app()->getLocale())->translatedFormat('l j F') }} · {{ $d['city'] }}</h2>
                         <p class="ai-muted text-sm">{{ $d['km'] }} {{ __('km estimés') }} · {{ $fcfa($d['cost']) }} {{ __('(activités et repas)') }}</p>
                     </div>
                 </header>
 
                 @if($d['transfer'])
-                    <p class="px-5 py-3 text-sm" style="background:#F3F8F5;border-bottom:1px solid #F7C396;color:#B85600">
+                    <p class="px-5 py-3 text-sm" style="background:#E6F0EA;border-bottom:1px solid #C3DACD;color:#B85600">
                         <i class="fas fa-car-side mr-2"></i>{{ __('Trajet vers') }} {{ $d['transfer']['to'] }} {{ __(': environ') }} {{ $d['transfer']['km'] }} {{ __('km (≈') }} {{ intdiv($d['transfer']['minutes'], 60) }} h {{ str_pad((string) ($d['transfer']['minutes'] % 60), 2, '0', STR_PAD_LEFT) }}).
                     </p>
                 @endif
 
                 @if(!empty($story['days'][$i]))
-                    <p class="px-5 pt-4 pb-1 text-[15px] leading-relaxed" style="color:#24503D">{{ $story['days'][$i] }}</p>
+                    <p class="px-5 pt-4 pb-1 text-[15px] leading-relaxed" style="color:#333333">{{ $story['days'][$i] }}</p>
                 @endif
 
                 <div>
@@ -77,7 +77,7 @@
                             <span class="ai-stop__slot">{{ $st['slot'] }}</span>
                             <div>
                                 @if($st['item'])
-                                    <a href="{{ $st['item']['url'] }}" class="ai-stop__title ai-link" style="color:#0E3B2A">{{ $st['title'] }}</a>
+                                    <a href="{{ $st['item']['url'] }}" class="ai-stop__title ai-link" style="color:#111111">{{ $st['title'] }}</a>
                                     <p class="ai-stop__sub">
                                         {{ $st['item']['type_label'] }}@if($st['item']['city']) · {{ $st['item']['city'] }}@endif
                                         @if($st['km'] > 0) · {{ $st['km'] }} {{ __('km depuis l\'étape précédente') }} @endif
@@ -109,8 +109,8 @@
                 @if($d['lodging'])
                     <div class="ai-lodging">
                         <div>
-                            <p class="font-bold" style="color:#00874F"><i class="fas fa-bed mr-2"></i>{{ __('Nuit à') }} {{ $d['lodging']['title'] }}</p>
-                            <p class="text-sm" style="color:#00874F">{{ __('Chambre «') }} {{ $d['lodging']['room'] }} » · {{ $fcfa($d['lodging']['nightly']) }} {{ __('la nuit ×') }} {{ $d['lodging']['rooms'] }} {{ __('chambre') }}{{ $d['lodging']['rooms'] > 1 ? 's' : '' }}</p>
+                            <p class="font-bold" style="color:#006B3F"><i class="fas fa-bed mr-2"></i>{{ __('Nuit à') }} {{ $d['lodging']['title'] }}</p>
+                            <p class="text-sm" style="color:#006B3F">{{ __('Chambre «') }} {{ $d['lodging']['room'] }} » · {{ $fcfa($d['lodging']['nightly']) }} {{ __('la nuit ×') }} {{ $d['lodging']['rooms'] }} {{ __('chambre') }}{{ $d['lodging']['rooms'] > 1 ? 's' : '' }}</p>
                         </div>
                         <a href="{{ $d['lodging']['book_url'] }}" class="ai-btn"><i class="fas fa-lock text-xs"></i> {{ __('Réserver (acompte sécurisé)') }}</a>
                     </div>

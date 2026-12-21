@@ -1,8 +1,9 @@
 {{--
-    Icône Solar « Bold Duotone » (480 Design, CC BY 4.0) en SVG intégré : <x-icon name="bed" />.
-    Les tracés viennent de resources/icons/solar.json (sous-ensemble utilisé par le site).
+    Icône Solar « Linear » (480 Design, CC BY 4.0) en SVG intégré : <x-icon name="bed" />.
+    Les tracés viennent de resources/icons/solar.json (sous-ensemble utilisé par le site,
+    généré par scripts/build-solar-icons.php avec les mêmes icônes que public/css/solar-icons.css).
     Rendu dans un <i> : les styles existants des icônes (taille via font-size, couleur, pastille) s'appliquent tels quels.
-    Le second ton est le même currentColor à 50 % d'opacité.
+    Le trait est en currentColor.
 --}}
 @props(['name'])
 @php

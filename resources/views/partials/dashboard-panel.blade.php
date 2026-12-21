@@ -158,10 +158,10 @@
     .dp-nav-link {
         display: flex; align-items: center; gap: 0.625rem;
         width: 100%; padding: 0.5rem 0.75rem; border-radius: 0.5rem;
-        font-size: 0.875rem; color: #24503D; text-align: left;
+        font-size: 0.875rem; color: #333333; text-align: left;
         transition: background .15s, color .15s; cursor: pointer; background: none; border: none;
     }
-    .dp-nav-link:hover { background: rgba(14,59,42,0.04); color: #0E3B2A; }
+    .dp-nav-link:hover { background: rgba(14,59,42,0.04); color: #111111; }
     .dp-nav-link.dp-active { background: rgba(235,110,0,0.12); color: #EB6E00; font-weight: 500; }
 </style>
 

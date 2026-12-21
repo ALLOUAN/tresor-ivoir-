@@ -20,7 +20,7 @@
 <style>
     .ai-reco-bg { position: relative; isolation: isolate; background-size: cover; background-position: center; background-repeat: no-repeat; background-image: var(--reco-bg); }
     /* Voile clair et uni : garde le titre et la carte lisibles sur n'importe quelle photo. */
-    .ai-reco-bg::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(243,248,245,.7); }
+    .ai-reco-bg::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(230,240,234,.7); }
 </style>
 @endif
 <section class="ai-reco-strip py-10 sm:py-12 {{ $__bgUrl ? 'ai-reco-bg' : '' }}" @if($__bgUrl) style="--reco-bg: url('{{ $__bgUrl }}');" @endif aria-label="{{ __('Recommandations personnalisées') }}">

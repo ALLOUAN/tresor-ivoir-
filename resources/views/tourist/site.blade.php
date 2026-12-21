@@ -6,8 +6,8 @@
     <title>{{ $site->name }} — {{ $siteBrand['site_name'] ?? 'Trésors d\'Ivoire' }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <style>body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; } .font-serif { font-family: 'Montserrat', serif; } html { scroll-behavior: smooth; } @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }</style>
+    @include('partials.icon-styles')
+    <style>body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; } .font-serif { font-family: 'Montserrat', serif; } html { scroll-behavior: smooth; } @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }</style>
     @include('partials.offer-page-theme')
     <style>
         /* Fiche site touristique, charte du site : crème, vert forêt, orange, Playfair. Photo entière sans texte
@@ -16,19 +16,19 @@
         .ts-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: #557466; }
         .ts-crumb a { color: #B85600; font-weight: 600; text-decoration: none; }
         .ts-crumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
-        .ts-crumb li:first-child a { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #D8E9E0; font-weight: 700; }
+        .ts-crumb li:first-child a { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #C3DACD; font-weight: 700; }
         .ts-crumb li:first-child a:hover { border-color: #EB6E00; text-decoration: none; }
         .ts-crumb .sep { color: #8AA99B; }
-        .ts-crumb [aria-current] { font-weight: 700; color: #0E3B2A; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ts-crumb [aria-current] { font-weight: 700; color: #111111; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .ts-hero { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 34px; align-items: center; margin: 20px 0 24px; }
         .ts-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-        .ts-pill { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; border-radius: 999px; background: #F3F8F5; color: #B85600; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+        .ts-pill { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; border-radius: 999px; background: #E6F0EA; color: #B85600; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
         .ts-pill i, .ts-pill .ico { font-size: 14px; }
-        .ts-pill.is-green { background: #F3F8F5; color: #00874F; }
-        .ts-title { margin: 14px 0 0; font-family: 'Montserrat', serif; font-size: clamp(34px, 3vw + 18px, 60px); font-weight: 700; line-height: 1.03; letter-spacing: -.015em; color: #0E3B2A; }
-        .ts-lead { margin: 14px 0 0; font-family: 'Montserrat', serif; font-style: italic; font-size: 19px; line-height: 1.5; color: #24503D; }
-        .ts-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 14.5px; color: #24503D; }
+        .ts-pill.is-green { background: #E6F0EA; color: #006B3F; }
+        .ts-title { margin: 14px 0 0; font-family: 'Montserrat', serif; font-size: clamp(34px, 3vw + 18px, 60px); font-weight: 700; line-height: 1.03; letter-spacing: -.015em; color: #111111; }
+        .ts-lead { margin: 14px 0 0; font-family: 'Montserrat', serif; font-style: italic; font-size: 19px; line-height: 1.5; color: #333333; }
+        .ts-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 14.5px; color: #333333; }
         .ts-meta li { display: inline-flex; align-items: center; gap: 7px; }
         .ts-meta .ico { color: #EB6E00; font-size: 17px; }
         .ts-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
@@ -37,13 +37,13 @@
         .ts-btn.is-main { background: #EB6E00; color: #fff; }
         .ts-btn.is-main:hover { background: #B85600; color: #fff; }
         .ts-btn.is-line { background: #fff; color: #B85600; border: 1.5px solid #EB6E00; }
-        .ts-btn.is-line:hover { background: #F3F8F5; }
+        .ts-btn.is-line:hover { background: #E6F0EA; }
         .ts-btn:focus-visible, .ts-thumbs button:focus-visible, .ts-photos button:focus-visible, .ts-rel:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
 
-        .ts-cover { position: relative; aspect-ratio: 4 / 3; border-radius: 28px; overflow: hidden; background: #D8E9E0; border: 1px solid #D8E9E0; }
+        .ts-cover { position: relative; aspect-ratio: 4 / 3; border-radius: 28px; overflow: hidden; background: #C3DACD; border: 1px solid #C3DACD; }
         .ts-cover > img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; transition: opacity .3s ease; }
         .ts-cover > img.is-fading { opacity: 0; }
-        .ts-car__nav { position: absolute; top: 50%; z-index: 2; width: 42px; height: 42px; margin-top: -21px; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); color: #0E3B2A; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; cursor: pointer; transition: background .15s ease, color .15s ease; }
+        .ts-car__nav { position: absolute; top: 50%; z-index: 2; width: 42px; height: 42px; margin-top: -21px; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); color: #111111; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; cursor: pointer; transition: background .15s ease, color .15s ease; }
         .ts-car__nav:hover { background: #EB6E00; color: #fff; }
         .ts-car__nav:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
         .ts-car__nav.is-prev { left: 12px; } .ts-car__nav.is-next { right: 12px; }
@@ -58,16 +58,16 @@
         .ts-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; margin-top: 28px; }
         .ts-main { display: flex; flex-direction: column; gap: 50px; min-width: 0; }
         .ts-label { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #EB6E00; }
-        .ts-h2 { margin: 0 0 16px; font-family: 'Montserrat', serif; font-size: clamp(24px, 1.2vw + 18px, 32px); font-weight: 700; color: #0E3B2A; }
-        .ts-text { margin: 0; font-size: 16px; line-height: 1.8; color: #24503D; white-space: pre-line; }
+        .ts-h2 { margin: 0 0 16px; font-family: 'Montserrat', serif; font-size: clamp(24px, 1.2vw + 18px, 32px); font-weight: 700; color: #111111; }
+        .ts-text { margin: 0; font-size: 16px; line-height: 1.8; color: #333333; white-space: pre-line; }
         .ts-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
-        .ts-fact { padding: 16px; border-radius: 18px; background: #fff; border: 1px solid #D8E9E0; }
+        .ts-fact { padding: 16px; border-radius: 18px; background: #fff; border: 1px solid #C3DACD; }
         .ts-fact .ico { font-size: 20px; color: #EB6E00; }
-        .ts-fact b { display: block; margin-top: 8px; font-size: 16px; color: #0E3B2A; }
+        .ts-fact b { display: block; margin-top: 8px; font-size: 16px; color: #111111; }
         .ts-fact small { display: block; font-size: 12px; color: #557466; }
 
         .ts-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 170px; gap: 10px; }
-        .ts-photos button { position: relative; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #D8E9E0; cursor: zoom-in; }
+        .ts-photos button { position: relative; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #C3DACD; cursor: zoom-in; }
         .ts-photos button:first-child { grid-column: span 2; grid-row: span 2; }
         .ts-photos img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
         .ts-photos button:hover img { transform: scale(1.04); }
@@ -76,38 +76,38 @@
         .ts-cap { margin: 6px 0 0; font-size: 12.5px; color: #557466; }
 
         .ts-geo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
-        .ts-geo div { padding: 14px 16px; border-radius: 16px; background: #fff; border: 1px solid #D8E9E0; }
+        .ts-geo div { padding: 14px 16px; border-radius: 16px; background: #fff; border: 1px solid #C3DACD; }
         .ts-geo small { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #557466; }
-        .ts-geo b { display: block; margin-top: 3px; font-size: 14.5px; font-weight: 600; color: #0E3B2A; overflow-wrap: anywhere; }
-        .ts-way { margin-top: 14px; padding: 18px 20px; border-radius: 18px; background: #fff; border: 1px solid #D8E9E0; display: flex; flex-direction: column; gap: 14px; }
+        .ts-geo b { display: block; margin-top: 3px; font-size: 14.5px; font-weight: 600; color: #111111; overflow-wrap: anywhere; }
+        .ts-way { margin-top: 14px; padding: 18px 20px; border-radius: 18px; background: #fff; border: 1px solid #C3DACD; display: flex; flex-direction: column; gap: 14px; }
         .ts-way div { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
-        .ts-way .ico { width: 40px; height: 40px; border-radius: 12px; background: #F3F8F5; color: #EB6E00; justify-content: center; font-size: 19px; }
-        .ts-way b { display: block; font-size: 14px; color: #0E3B2A; }
-        .ts-way p { margin: 3px 0 0; font-size: 14px; line-height: 1.6; color: #24503D; white-space: pre-line; }
-        .ts-embed { aspect-ratio: 16 / 8; border-radius: 20px; overflow: hidden; border: 1px solid #D8E9E0; }
+        .ts-way .ico { width: 40px; height: 40px; border-radius: 12px; background: #E6F0EA; color: #EB6E00; justify-content: center; font-size: 19px; }
+        .ts-way b { display: block; font-size: 14px; color: #111111; }
+        .ts-way p { margin: 3px 0 0; font-size: 14px; line-height: 1.6; color: #333333; white-space: pre-line; }
+        .ts-embed { aspect-ratio: 16 / 8; border-radius: 20px; overflow: hidden; border: 1px solid #C3DACD; }
         .ts-embed iframe { width: 100%; height: 100%; border: 0; }
 
-        .ts-hours { border-radius: 20px; background: #fff; border: 1px solid #D8E9E0; overflow: hidden; }
-        .ts-hours li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; font-size: 14px; color: #24503D; border-top: 1px solid #F3F8F5; }
+        .ts-hours { border-radius: 20px; background: #fff; border: 1px solid #C3DACD; overflow: hidden; }
+        .ts-hours li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; font-size: 14px; color: #333333; border-top: 1px solid #E6F0EA; }
         .ts-hours li:first-child { border-top: 0; }
-        .ts-hours li.is-today { background: #F3F8F5; font-weight: 700; color: #0E3B2A; }
+        .ts-hours li.is-today { background: #E6F0EA; font-weight: 700; color: #111111; }
         .ts-hours li.is-today span:first-child::after { content: attr(data-today); margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #EB6E00; color: #fff; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
-        .ts-open { padding: 4px 10px; border-radius: 999px; background: #F3F8F5; color: #00874F; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .ts-open { padding: 4px 10px; border-radius: 999px; background: #E6F0EA; color: #006B3F; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
         .ts-closed { padding: 4px 10px; border-radius: 999px; background: #fdecea; color: #b42318; font-size: 12.5px; font-weight: 700; }
         .ts-infos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-        .ts-info { display: flex; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #fff; border: 1px solid #D8E9E0; }
-        .ts-info > i { flex: none; width: 36px; height: 36px; border-radius: 11px; background: #F3F8F5; color: #EB6E00; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .ts-info { display: flex; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #fff; border: 1px solid #C3DACD; }
+        .ts-info > i { flex: none; width: 36px; height: 36px; border-radius: 11px; background: #E6F0EA; color: #EB6E00; display: flex; align-items: center; justify-content: center; font-size: 14px; }
         .ts-info small { display: block; font-size: 12px; color: #557466; }
-        .ts-info b { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: #0E3B2A; }
+        .ts-info b { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: #111111; }
 
         .ts-related { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-        .ts-rel { display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #fff; border: 1px solid #D8E9E0; color: inherit; text-decoration: none; transition: border-color .15s ease, box-shadow .2s ease; }
+        .ts-rel { display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #fff; border: 1px solid #C3DACD; color: inherit; text-decoration: none; transition: border-color .15s ease, box-shadow .2s ease; }
         .ts-rel:hover { border-color: #8AA99B; box-shadow: 0 16px 30px -24px rgba(14,59,42,.5); }
-        .ts-rel__img { position: relative; aspect-ratio: 4 / 3; background: #F3F8F5; color: #EB6E00; display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden; }
+        .ts-rel__img { position: relative; aspect-ratio: 4 / 3; background: #E6F0EA; color: #EB6E00; display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden; }
         .ts-rel__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         .ts-rel__img em { position: absolute; top: 8px; right: 8px; padding: 3px 9px; border-radius: 999px; background: #fff; color: #B85600; font-style: normal; font-size: 11px; font-weight: 800; }
         .ts-rel__body { padding: 12px 14px 14px; }
-        .ts-rel__body b { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: 'Montserrat', serif; font-size: 16px; line-height: 1.25; color: #0E3B2A; }
+        .ts-rel__body b { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: 'Montserrat', serif; font-size: 16px; line-height: 1.25; color: #111111; }
         .ts-rel__body span { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 12.5px; color: #557466; }
         .ts-rel__body span .ico { color: #EB6E00; font-size: 13px; }
         .ts-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
@@ -115,61 +115,61 @@
         .ts-more-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
         /* Module Visiter */
-        .ts-card { position: sticky; top: 140px; border-radius: 24px; background: #fff; border: 1px solid #D8E9E0; overflow: hidden; scroll-margin-top: 140px; }
-        .ts-card__head { padding: 20px 22px 16px; border-bottom: 1px solid #F3F8F5; }
+        .ts-card { position: sticky; top: 140px; border-radius: 24px; background: #fff; border: 1px solid #C3DACD; overflow: hidden; scroll-margin-top: 140px; }
+        .ts-card__head { padding: 20px 22px 16px; border-bottom: 1px solid #E6F0EA; }
         .ts-card__head small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #557466; }
-        .ts-card__price { margin: 4px 0 0; font-family: 'Montserrat', serif; font-size: 28px; font-weight: 700; color: #0E3B2A; }
+        .ts-card__price { margin: 4px 0 0; font-family: 'Montserrat', serif; font-size: 28px; font-weight: 700; color: #111111; }
         .ts-today { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
-        .ts-today.is-open { background: #F3F8F5; color: #00874F; }
+        .ts-today.is-open { background: #E6F0EA; color: #006B3F; }
         .ts-today.is-closed { background: #fdecea; color: #b42318; }
         .ts-today .dot { width: 8px; height: 8px; border-radius: 999px; background: currentColor; }
         .ts-card__body { padding: 18px 22px 20px; display: flex; flex-direction: column; gap: 10px; }
         .ts-card__body .ts-btn { width: 100%; }
-        .ts-card__list { margin: 6px 0 0; padding: 14px 0 0; list-style: none; border-top: 1px solid #F3F8F5; display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: #24503D; }
+        .ts-card__list { margin: 6px 0 0; padding: 14px 0 0; list-style: none; border-top: 1px solid #E6F0EA; display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: #333333; }
         .ts-card__list li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.45; min-width: 0; }
         .ts-card__list .ico { flex: none; color: #EB6E00; font-size: 18px; margin-top: 1px; }
-        .ts-card__list a { color: #0E3B2A; text-decoration: none; overflow-wrap: anywhere; }
+        .ts-card__list a { color: #111111; text-decoration: none; overflow-wrap: anywhere; }
         .ts-card__list a:hover { color: #B85600; text-decoration: underline; }
         .ts-card__list small { display: block; font-size: 12px; color: #557466; }
 
         /* Infos pratiques : statut en direct, semaine en barres, « Bon à savoir », actions */
         .pv-top { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 14px; }
-        .pv-now { display: flex; flex-direction: column; padding: 22px; border-radius: 24px; background: #00874F; color: #fff; }
+        .pv-now { display: flex; flex-direction: column; padding: 22px; border-radius: 24px; background: #006B3F; color: #fff; }
         .pv-status { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px; background: #fff; font-size: 12.5px; font-weight: 800; }
         .pv-status .dot { width: 9px; height: 9px; border-radius: 999px; background: currentColor; }
-        .pv-status.is-open { color: #00874F; }
+        .pv-status.is-open { color: #006B3F; }
         .pv-status.is-open .dot { animation: pv-pulse 1.8s ease-out infinite; }
         .pv-status.is-soon { color: #B85600; }
         .pv-status.is-closed { color: #b42318; }
-        @keyframes pv-pulse { 0% { box-shadow: 0 0 0 0 rgba(0,135,79,.55); } 100% { box-shadow: 0 0 0 8px rgba(0,135,79,0); } }
+        @keyframes pv-pulse { 0% { box-shadow: 0 0 0 0 rgba(0,107,63,.55); } 100% { box-shadow: 0 0 0 8px rgba(0,107,63,0); } }
         .pv-big { margin: 16px 0 0; font-family: 'Montserrat', serif; font-size: clamp(30px, 1.6vw + 20px, 40px); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-        .pv-sub { margin: 6px 0 0; font-size: 13.5px; color: #D8E9E0; }
+        .pv-sub { margin: 6px 0 0; font-size: 13.5px; color: #C3DACD; }
         .pv-day { margin-top: auto; padding-top: 22px; }
         .pv-day__track { position: relative; display: block; height: 12px; border-radius: 999px; background: rgba(255,255,255,.16); }
-        .pv-day__win { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: #F7C396; }
-        .pv-day__now { position: absolute; top: -5px; width: 4px; height: 22px; margin-left: -2px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 3px #00874F; }
-        .pv-day__ticks { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: #D8E9E0; }
-        .pv-week { align-self: start; margin: 0; padding: 8px 0; list-style: none; border-radius: 24px; background: #fff; border: 1px solid #D8E9E0; }
+        .pv-day__win { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: rgba(235,110,0,.35); }
+        .pv-day__now { position: absolute; top: -5px; width: 4px; height: 22px; margin-left: -2px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 3px #006B3F; }
+        .pv-day__ticks { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: #C3DACD; }
+        .pv-week { align-self: start; margin: 0; padding: 8px 0; list-style: none; border-radius: 24px; background: #fff; border: 1px solid #C3DACD; }
         .pv-week li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 18px; }
-        .pv-week li + li { border-top: 1px solid #F3F8F5; }
-        .pv-week li.is-today { background: #F3F8F5; }
-        .pv-week__day { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; font-weight: 600; color: #0E3B2A; }
+        .pv-week li + li { border-top: 1px solid #E6F0EA; }
+        .pv-week li.is-today { background: #E6F0EA; }
+        .pv-week__day { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; font-weight: 600; color: #111111; }
         .pv-week__day em { padding: 2px 8px; border-radius: 999px; background: #EB6E00; color: #fff; font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
-        .pv-week__bar { position: relative; display: block; height: 8px; border-radius: 999px; background: #F3F8F5; }
-        .pv-week__bar span { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: #00874F; }
+        .pv-week__bar { position: relative; display: block; height: 8px; border-radius: 999px; background: #E6F0EA; }
+        .pv-week__bar span { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: #006B3F; }
         .pv-week li.is-today .pv-week__bar span { background: #EB6E00; }
         .pv-week__bar.is-closed { background: #f6dcd8; }
-        .pv-week__h { font-size: 13.5px; font-weight: 700; color: #0E3B2A; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .pv-week__h { font-size: 13.5px; font-weight: 700; color: #111111; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .pv-week__h.is-closed { color: #b42318; }
         .pv-h3 { margin: 26px 0 12px; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #557466; }
         .pv-tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-        .pv-tip { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: #fff; border: 1px solid #D8E9E0; }
-        .pv-tip__ic { width: 42px; height: 42px; border-radius: 14px; background: #F3F8F5; color: #EB6E00; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+        .pv-tip { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: #fff; border: 1px solid #C3DACD; }
+        .pv-tip__ic { width: 42px; height: 42px; border-radius: 14px; background: #E6F0EA; color: #EB6E00; display: flex; align-items: center; justify-content: center; font-size: 17px; }
         .pv-tip small { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #557466; }
-        .pv-tip b { display: block; margin-top: 4px; font-size: 15px; line-height: 1.4; font-weight: 600; color: #0E3B2A; }
-        .pv-tip.is-warn { background: #F3F8F5; border-color: #F7C396; }
+        .pv-tip b { display: block; margin-top: 4px; font-size: 15px; line-height: 1.4; font-weight: 600; color: #111111; }
+        .pv-tip.is-warn { background: #E6F0EA; border-color: #C3DACD; }
         .pv-tip.is-warn .pv-tip__ic { background: #FDEFE3; color: #B85600; }
-        .pv-tip.is-money .pv-tip__ic { background: #F3F8F5; color: #00874F; }
+        .pv-tip.is-money .pv-tip__ic { background: #E6F0EA; color: #006B3F; }
         .pv-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
         .pv-actions .ts-btn { height: 46px; }
 
@@ -246,7 +246,8 @@
     $todaySchedule = $schedRows->firstWhere('is_today', true);
     $hhmm = fn (int $m) => sprintf('%02d:%02d', intdiv($m, 60) % 24, $m % 60);
     $pvLabels = ['open' => __('Ouvert maintenant'), 'soon' => __('Ferme bientôt'), 'before' => __('Fermé pour le moment'), 'after' => __("Fermé pour aujourd'hui"), 'closes' => __('Ferme à :h'), 'opens' => __('Ouvre à :h'), 'reopen' => __('Réouverture demain')];
-    $hasGallery = $site->photos->count() > 1 || $site->videos->isNotEmpty();
+    // La grille de photos n'est plus affichée (les photos défilent dans le carrousel du haut) : la section ne garde que les vidéos.
+    $hasGallery = $site->videos->isNotEmpty();
     $hasGeo = $site->map_embed_url || ($site->latitude && $site->longitude) || $site->departement || $site->sous_prefecture || $site->localite || $site->point_repere || $site->acces_description;
     $hasPractical = ! empty($site->practical_info) || ! empty($site->schedules);
 @endphp
@@ -281,7 +282,7 @@
                 @if($site->latitude && $site->longitude)
                     <a href="{{ route('directions.go', ['site', $site->slug]) }}" data-in-page-route target="_blank" rel="noopener noreferrer" class="ts-btn is-main"><x-icon name="streets-navigation" />{{ __('Itinéraire') }}</a>
                 @endif
-                @if($hasGallery)<a href="#galerie" class="ts-btn is-line"><x-icon name="gallery" />{{ __('Photos') }}@if($site->photos->count() > 1) ({{ $site->photos->count() }})@endif</a>@endif
+                @if($hasGallery)<a href="#galerie" class="ts-btn is-line"><x-icon name="play-circle" />{{ __('Vidéos') }}</a>@endif
                 @if($hasPractical)<a href="#pratique" class="ts-btn is-line"><x-icon name="clock-circle" />{{ __('Horaires & infos') }}</a>@endif
             </div>
         </div>
@@ -300,7 +301,8 @@
                     @foreach($site->photos->take(4) as $photo)
                         <button type="button" onclick="changeHeroPhoto(@js($photo->url))" data-photo="{{ $photo->url }}" class="{{ $loop->first ? 'is-on' : '' }}" aria-label="{{ __('Photo :n', ['n' => $loop->iteration]) }}"><img src="{{ $photo->url }}" alt=""></button>
                     @endforeach
-                    @if($site->photos->count() > 4)<button type="button" class="ts-more" onclick="scrollToGallery()">+{{ $site->photos->count() - 4 }}</button>@endif
+                    {{-- « +N » : ouvre la 5e photo en grand (la grille de photos plus bas a été retirée). --}}
+                    @if($site->photos->count() > 4)<button type="button" class="ts-more" onclick="openLightbox(@js($site->photos[4]->url), @js($site->name))" aria-label="{{ __('Voir les autres photos') }}">+{{ $site->photos->count() - 4 }}</button>@endif
                 </div>
             @endif
         </div>
@@ -316,9 +318,9 @@
         @endif
     </ul>
 
-    <nav class="ox-tabs" data-ox-tabs aria-label="{{ __('Sections de la page') }}">
+    <nav class="ox-tabs" data-ox-tabs="panels" aria-label="{{ __('Sections de la page') }}">
         <a href="#presentation">{{ __('Présentation') }}</a>
-        @if($hasGallery)<a href="#galerie">{{ __('Galerie') }}</a>@endif
+        @if($hasGallery)<a href="#galerie">{{ __('Vidéos') }}</a>@endif
         @if($hasGeo)<a href="#acces">{{ __('Accès') }}</a>@endif
         @if($hasPractical)<a href="#pratique">{{ __('Infos pratiques') }}</a>@endif
         @if($related->isNotEmpty())<a href="#a-voir-aussi">{{ __('À voir aussi') }}</a>@endif
@@ -348,18 +350,8 @@
             @if($hasGallery)
                 <section class="ox-sec" id="galerie">
                     <p class="ts-label">{{ __('Galerie') }}</p>
-                    <h2 class="ts-h2">{{ __('Photos') }}@if($site->photos->count() > 1) <span class="font-sans text-base font-normal text-[#557466]">({{ $site->photos->count() }})</span>@endif</h2>
-                    @if($site->photos->count() > 1)
-                        <div class="ts-photos">
-                            @foreach($site->photos as $photo)
-                                <button type="button" onclick="openLightbox(@js($photo->url), @js($photo->caption ?? $site->name))" aria-label="{{ __('Agrandir la photo :n', ['n' => $loop->iteration]) }}">
-                                    <img src="{{ $photo->url }}" alt="{{ $photo->alt_text ?: $site->name }}" loading="lazy">
-                                </button>
-                            @endforeach
-                        </div>
-                    @endif
                     @if($site->videos->isNotEmpty())
-                        <h3 class="mt-6 mb-3 flex items-center gap-2 text-lg font-bold text-[#0E3B2A]"><x-icon name="play-circle" class="text-[#EB6E00]" />{{ __('Vidéos') }}</h3>
+                        <h2 class="ts-h2">{{ __('Vidéos') }}</h2>
                         @foreach($site->videos as $video)
                             <div class="ts-video {{ ! $loop->first ? 'mt-4' : '' }}"><iframe src="{{ $video->url }}" allow="autoplay; encrypted-media" allowfullscreen loading="lazy" title="{{ $video->caption ?: $site->name }}"></iframe></div>
                             @if($video->caption)<p class="ts-cap">{{ $video->caption }}</p>@endif

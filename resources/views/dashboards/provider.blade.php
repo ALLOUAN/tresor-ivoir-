@@ -266,7 +266,7 @@ $bc = $bannerColors[$planCode] ?? $bannerColors['bronze'];
     function palette() {
         const dark = isDarkMode();
         return {
-            surface: dark ? '#D8E9E0' : '#D8E9E0',
+            surface: dark ? '#C3DACD' : '#C3DACD',
             ring: dark ? 'rgba(255, 255, 255,0.9)' : 'rgba(255,255,255,0.9)',
             legend: dark ? '#cbd5e1' : '#24503D',
             tick: dark ? '#8AA99B' : '#24503D',
@@ -299,7 +299,7 @@ $bc = $bannerColors[$planCode] ?? $bannerColors['bronze'];
                 labels: ['Vues', 'Clics téléphone', 'Clics site web'],
                 datasets: [{
                     data: interactionsData,
-                    backgroundColor: ['#EB6E00', '#00874F', '#00874F'],
+                    backgroundColor: ['#EB6E00', '#006B3F', '#006B3F'],
                     borderColor: p.ring,
                     borderWidth: 3,
                     hoverOffset: 8,
@@ -320,7 +320,7 @@ $bc = $bannerColors[$planCode] ?? $bannerColors['bronze'];
         });
 
         const overviewCtx = overviewEl.getContext('2d');
-        const gradBlue = '#00874F';   // vert forêt (interactions)
+        const gradBlue = '#006B3F';   // vert forêt (interactions)
         const gradAmber = '#EB6E00';  // orange soleil (avis)
 
         overviewChart?.destroy();

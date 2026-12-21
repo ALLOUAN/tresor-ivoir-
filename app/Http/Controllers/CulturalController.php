@@ -6,6 +6,7 @@ use App\Models\CulturalDomain;
 use App\Models\CulturalElement;
 use App\Models\CulturalPeople;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class CulturalController extends Controller
 {
@@ -42,7 +43,16 @@ class CulturalController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        return view('cultural.peoples', compact('peoples', 'domains', 'domain'));
+        // Grille paginée (12 = 4 rangées de 3) ; $peoples reste complet pour les compteurs.
+        $perPage = 12;
+        $page = min(max(1, (int) $request->query('page', 1)), max(1, (int) ceil($peoples->count() / $perPage)));
+        $peoplesPage = new LengthAwarePaginator($peoples->forPage($page, $perPage)->values(), $peoples->count(), $perPage, $page, [
+            'path' => $request->url(),
+            'query' => $request->except('page'),
+            'fragment' => 'peuples',
+        ]);
+
+        return view('cultural.peoples', compact('peoples', 'peoplesPage', 'domains', 'domain'));
     }
 
     public function people(string $slug)

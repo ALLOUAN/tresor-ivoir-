@@ -8,10 +8,10 @@
     @include('partials.share-meta', ['title' => $provider->name, 'description' => $provider->description_fr, 'image' => $provider->cover_url ?: $provider->logo_url, 'url' => route('providers.show', $provider->slug)])
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
         html { scroll-behavior: smooth; }
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
@@ -43,7 +43,7 @@
             background: #EB6E00;
             box-shadow: 0 12px 28px rgba(235,110,0,0.35);
             transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
-            color: #0E3B2A;
+            color: #111111;
         }
         .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 16px 36px rgba(235,110,0,0.45); }
         .btn-primary:disabled { transform: none !important; filter: none !important; }
@@ -559,7 +559,7 @@
                         @foreach($visibleReviews as $review)
                             <div class="review-card rounded-xl p-4">
                                 <div class="flex items-center justify-between mb-2">
-                                    <p class="font-semibold text-sm">{{ $review->author_name ?: ($review->user->full_name ?? __('Anonyme')) }}@if($review->is_verified)<span class="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded-full bg-[#00874F]/10 text-[#00874F] text-[11px] font-semibold align-middle"><i class="fas fa-circle-check text-[10px]"></i>{{ __('Séjour vérifié') }}</span>@endif</p>
+                                    <p class="font-semibold text-sm">{{ $review->author_name ?: ($review->user->full_name ?? __('Anonyme')) }}@if($review->is_verified)<span class="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded-full bg-[#006B3F]/10 text-[#006B3F] text-[11px] font-semibold align-middle"><i class="fas fa-circle-check text-[10px]"></i>{{ __('Séjour vérifié') }}</span>@endif</p>
                                     <span class="text-[#EB6E00] text-sm font-bold">{{ $review->rating }} ★</span>
                                 </div>
                                 @if($review->title)
@@ -567,7 +567,7 @@
                                 @endif
                                 <p class="text-[#24503D] text-sm mt-1">{{ $review->comment }}</p>
                                 @if($review->reply && $review->reply->is_visible)
-                                    <div class="mt-3 bg-[#F3F8F5] rounded-lg p-3 text-sm border border-black/6">
+                                    <div class="mt-3 bg-[#E6F0EA] rounded-lg p-3 text-sm border border-black/6">
                                         <p class="text-[#EB6E00] text-xs font-bold mb-1">{{ __('Réponse du prestataire') }}</p>
                                         <p class="text-[#24503D]">{{ $review->reply->reply_text }}</p>
                                     </div>
@@ -581,7 +581,7 @@
                             @foreach($extraReviews as $review)
                                 <div class="review-card rounded-xl p-4">
                                     <div class="flex items-center justify-between mb-2">
-                                        <p class="font-semibold text-sm">{{ $review->author_name ?: ($review->user->full_name ?? __('Anonyme')) }}@if($review->is_verified)<span class="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded-full bg-[#00874F]/10 text-[#00874F] text-[11px] font-semibold align-middle"><i class="fas fa-circle-check text-[10px]"></i>{{ __('Séjour vérifié') }}</span>@endif</p>
+                                        <p class="font-semibold text-sm">{{ $review->author_name ?: ($review->user->full_name ?? __('Anonyme')) }}@if($review->is_verified)<span class="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded-full bg-[#006B3F]/10 text-[#006B3F] text-[11px] font-semibold align-middle"><i class="fas fa-circle-check text-[10px]"></i>{{ __('Séjour vérifié') }}</span>@endif</p>
                                         <span class="text-[#EB6E00] text-sm font-bold">{{ $review->rating }} ★</span>
                                     </div>
                                     @if($review->title)
@@ -589,7 +589,7 @@
                                     @endif
                                     <p class="text-[#24503D] text-sm mt-1">{{ $review->comment }}</p>
                                     @if($review->reply && $review->reply->is_visible)
-                                        <div class="mt-3 bg-[#F3F8F5] rounded-lg p-3 text-sm border border-black/6">
+                                        <div class="mt-3 bg-[#E6F0EA] rounded-lg p-3 text-sm border border-black/6">
                                             <p class="text-[#EB6E00] text-xs font-bold mb-1">{{ __('Réponse du prestataire') }}</p>
                                             <p class="text-[#24503D]">{{ $review->reply->reply_text }}</p>
                                         </div>
@@ -761,7 +761,7 @@
                                 ?: $r->accommodation?->cover_image;
                         @endphp
                         <a href="{{ route('providers.show', $r->slug) }}" class="related-row flex items-center gap-4 rounded-xl p-3">
-                            <div class="w-12 h-12 rounded-lg border border-black/8 bg-[#F3F8F5] flex items-center justify-center overflow-hidden shrink-0">
+                            <div class="w-12 h-12 rounded-lg border border-black/8 bg-[#E6F0EA] flex items-center justify-center overflow-hidden shrink-0">
                                 @if($rCoverImg)
                                     <img src="{{ $rCoverImg }}" alt="" class="w-full h-full object-cover">
                                 @else

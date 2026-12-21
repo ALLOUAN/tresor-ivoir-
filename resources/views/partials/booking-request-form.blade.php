@@ -47,7 +47,7 @@
     @endif
 
     @if(session('booking_success'))
-        <div class="mb-3 rounded-xl bg-[#00874F]/10 text-[#00874F] text-sm font-semibold px-3.5 py-3">
+        <div class="mb-3 rounded-xl bg-[#006B3F]/10 text-[#006B3F] text-sm font-semibold px-3.5 py-3">
             <i class="fas fa-circle-check mr-1"></i> {{ session('booking_success') }}
         </div>
     @endif
@@ -208,31 +208,31 @@
 </div>
 @once
 <style>
-    .br-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-bottom: 14px; border-radius: 999px; background: #F3F8F5; }
-    .br-tabs button { height: 40px; border: 0; border-radius: 999px; background: transparent; color: #24503D; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
+    .br-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-bottom: 14px; border-radius: 999px; background: #E6F0EA; }
+    .br-tabs button { height: 40px; border: 0; border-radius: 999px; background: transparent; color: #333333; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
     .br-tabs button.is-active { background: #EB6E00; color: #fff; box-shadow: 0 6px 16px -8px rgba(235,110,0,.7); }
     .br-tabs button:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
     .br-dishes { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; padding-right: 2px; }
-    .br-dish { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; border: 1.5px solid #D8E9E0; border-radius: 14px; background: #fff; transition: border-color .15s ease, background .15s ease; }
-    .br-dish.is-on { border-color: #EB6E00; background: #F3F8F5; }
-    .br-dish__img { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; background: #F3F8F5; color: #EB6E00; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+    .br-dish { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; border: 1.5px solid #C3DACD; border-radius: 14px; background: #fff; transition: border-color .15s ease, background .15s ease; }
+    .br-dish.is-on { border-color: #EB6E00; background: #E6F0EA; }
+    .br-dish__img { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; background: #E6F0EA; color: #EB6E00; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
     .br-dish__img img { width: 100%; height: 100%; object-fit: cover; }
     .br-dish__txt { min-width: 0; display: flex; flex-direction: column; }
-    .br-dish__txt strong { font-size: 13px; font-weight: 700; color: #0E3B2A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .br-dish__txt strong { font-size: 13px; font-weight: 700; color: #111111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .br-dish__txt small { font-size: 12px; color: #557466; }
     .br-qty { display: inline-flex; align-items: center; gap: 4px; }
-    .br-qty button { width: 28px; height: 28px; border: 0; border-radius: 999px; background: #F3F8F5; color: #0E3B2A; font-size: 11px; cursor: pointer; }
+    .br-qty button { width: 28px; height: 28px; border: 0; border-radius: 999px; background: #E6F0EA; color: #111111; font-size: 11px; cursor: pointer; }
     .br-qty button:hover { background: #EB6E00; color: #fff; }
     .br-qty button:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
     .br-qty input { width: 34px; height: 28px; border: 0; background: transparent; text-align: center; font-size: 14px; font-weight: 700; -moz-appearance: textfield; }
     .br-qty input::-webkit-outer-spin-button, .br-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    .br-total { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: #00874F; color: #fff; font-size: 13px; }
+    .br-total { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: #006B3F; color: #fff; font-size: 13px; }
     .br-total strong { font-size: 16px; }
     .br-modes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
     .br-mode { position: relative; }
     .br-mode input { position: absolute; opacity: 0; pointer-events: none; }
-    .br-mode span { display: flex; align-items: center; justify-content: center; gap: 7px; height: 40px; border: 1.5px solid #D8E9E0; border-radius: 12px; background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .br-mode input:checked + span { border-color: #EB6E00; background: #F3F8F5; color: #B85600; }
+    .br-mode span { display: flex; align-items: center; justify-content: center; gap: 7px; height: 40px; border: 1.5px solid #C3DACD; border-radius: 12px; background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .br-mode input:checked + span { border-color: #EB6E00; background: #E6F0EA; color: #B85600; }
     .br-mode input:focus-visible + span { outline: 3px solid #EB6E00; outline-offset: 2px; }
     .br-qty b { min-width: 26px; text-align: center; font-size: 14px; }
     .br-cart-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 52px; margin-top: 10px; padding: 0 8px 0 18px; border: 0; border-radius: 999px; background: #0E3B2A; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -368,35 +368,35 @@
 @endonce
 @once
 <style>
-    .br-plan { padding: 12px; border-radius: 18px; background: #F3F8F5; border: 1px solid #D8E9E0; }
+    .br-plan { padding: 12px; border-radius: 18px; background: #E6F0EA; border: 1px solid #C3DACD; }
     .br-plan__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
-    .br-plan__title { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: #0E3B2A; }
+    .br-plan__title { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: #111111; }
     .br-plan__title i { color: #EB6E00; }
     .br-plan__legend { display: inline-flex; gap: 10px; font-size: 11px; color: #557466; }
     .br-plan__legend span { display: inline-flex; align-items: center; gap: 4px; }
     .br-plan__legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-    .br-plan__legend i.is-free { background: #fff; border: 1.5px solid #00874F; }
-    .br-plan__legend i.is-booked { background: #D8E9E0; }
+    .br-plan__legend i.is-free { background: #fff; border: 1.5px solid #006B3F; }
+    .br-plan__legend i.is-booked { background: #C3DACD; }
     .br-plan__zones { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 8px; }
     .br-plan__zones:empty { display: none; }
-    .br-plan__zones button { flex: none; height: 30px; padding: 0 12px; border: 1px solid #D8E9E0; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 700; color: #24503D; cursor: pointer; }
+    .br-plan__zones button { flex: none; height: 30px; padding: 0 12px; border: 1px solid #C3DACD; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 700; color: #333333; cursor: pointer; }
     .br-plan__zones button.is-active { background: #0E3B2A; border-color: #0E3B2A; color: #fff; }
-    .br-plan__room { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; min-height: 84px; padding: 12px; border-radius: 14px; background: #fff; background-image: radial-gradient(#D8E9E0 1px, transparent 1px); background-size: 14px 14px; }
+    .br-plan__room { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; min-height: 84px; padding: 12px; border-radius: 14px; background: #fff; background-image: radial-gradient(#C3DACD 1px, transparent 1px); background-size: 14px 14px; }
     .br-plan__hint { grid-column: 1 / -1; margin: auto; font-size: 12px; color: #557466; text-align: center; }
     .br-tbl { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 0; background: transparent; cursor: pointer; font-family: inherit; }
-    .br-tbl__top { position: relative; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 2px solid #00874F; background: #F3F8F5; color: #00874F; font-size: 12px; font-weight: 800; transition: transform .15s ease, background .15s ease, border-color .15s ease; }
+    .br-tbl__top { position: relative; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 2px solid #006B3F; background: #E6F0EA; color: #006B3F; font-size: 12px; font-weight: 800; transition: transform .15s ease, background .15s ease, border-color .15s ease; }
     .br-tbl.is-round .br-tbl__top { border-radius: 999px; }
     .br-tbl.is-square .br-tbl__top { border-radius: 10px; }
     .br-tbl.is-long .br-tbl__top { width: 66px; height: 36px; border-radius: 10px; }
     /* Chaises autour de la table */
     .br-tbl__top::before, .br-tbl__top::after { content: ''; position: absolute; width: 14px; height: 5px; border-radius: 3px; background: currentColor; opacity: .35; }
     .br-tbl__top::before { top: -9px; } .br-tbl__top::after { bottom: -9px; }
-    .br-tbl__seats { font-size: 11px; color: #24503D; font-weight: 600; }
+    .br-tbl__seats { font-size: 11px; color: #333333; font-weight: 600; }
     .br-tbl:hover .br-tbl__top { transform: translateY(-2px); }
     .br-tbl.is-selected .br-tbl__top { background: #EB6E00; border-color: #EB6E00; color: #fff; box-shadow: 0 0 0 4px rgba(235,110,0,.25); }
     .br-tbl.is-selected .br-tbl__seats { color: #B85600; font-weight: 800; }
     .br-tbl.is-booked, .br-tbl.is-small { cursor: not-allowed; }
-    .br-tbl.is-booked .br-tbl__top { background: #D8E9E0; border-color: #8AA99B; color: #8AA99B; }
+    .br-tbl.is-booked .br-tbl__top { background: #C3DACD; border-color: #8AA99B; color: #8AA99B; }
     .br-tbl.is-booked .br-tbl__top span { text-decoration: line-through; }
     .br-tbl.is-booked .br-tbl__seats { color: #8AA99B; }
     .br-tbl.is-small { opacity: .5; }
@@ -404,7 +404,7 @@
     .br-tbl__lock { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 999px; background: #557466; color: #fff; font-size: 8px; display: inline-flex; align-items: center; justify-content: center; }
     .br-tbl:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; border-radius: 12px; }
     .br-plan__any { display: block; width: 100%; margin-top: 8px; height: 36px; border: 1.5px dashed #8AA99B; border-radius: 12px; background: transparent; font-size: 12px; font-weight: 700; color: #557466; cursor: pointer; }
-    .br-plan__any.is-on { border-style: solid; border-color: #00874F; color: #00874F; background: #F3F8F5; }
+    .br-plan__any.is-on { border-style: solid; border-color: #006B3F; color: #006B3F; background: #E6F0EA; }
     @media (prefers-reduced-motion: reduce) { .br-tbl__top { transition: none; } }
 </style>
 <script>

@@ -30,13 +30,13 @@
             max-height: calc(100vh - 8.5rem); overflow-y: auto; padding: 1rem .75rem; background: #ffffff; border: 1px solid rgba(14,59,42, .1);
             border-radius: 22px; box-shadow: 0 14px 34px -24px rgba(14,59,42, .4); scrollbar-width: thin;
         }
-        .filter-title { display: block; margin: .1rem .6rem .6rem; color: #0E3B2A; font: 800 1.05rem/1.2 var(--font-serif, 'Montserrat', serif); }
+        .filter-title { display: block; margin: .1rem .6rem .6rem; color: #111111; font: 800 1.05rem/1.2 var(--font-serif, 'Montserrat', serif); }
         html:not(.dark) .filter-aside .filter-row > a {
             display: flex; align-items: center; gap: .65rem; width: 100%; border-radius: 12px !important; border-color: transparent !important; background: transparent !important;
-            color: #0E3B2A !important; padding: .6rem .7rem !important; font-size: .9rem; line-height: 1.3; box-shadow: none !important; border-width: 0 !important;
+            color: #111111 !important; padding: .6rem .7rem !important; font-size: .9rem; line-height: 1.3; box-shadow: none !important; border-width: 0 !important;
             transition: background .15s, color .15s;
         }
-        html:not(.dark) .filter-aside .filter-row > a:hover { background: #F3F8F5 !important; color: #B85600 !important; }
+        html:not(.dark) .filter-aside .filter-row > a:hover { background: #E6F0EA !important; color: #B85600 !important; }
         html:not(.dark) .filter-aside .filter-row > a.bg-orange-500 { background: #EB6E00 !important; color: #ffffff !important; }
         .filter-aside .filter-row > a > i { width: 1.4rem; text-align: center; font-size: .9rem !important; }
         .filter-aside .filter-row > a.bg-orange-500 > i { color: #ffffff !important; }
@@ -45,10 +45,10 @@
 
     /* ── Habillage aux couleurs du logo (coucher de soleil, palmier, lagune, soleil, mer, or, brun) ── */
     .filter-row > a { --fc: 235,110,0; }
-    .filter-row > a:nth-of-type(7n+2) { --fc: 0,135,79; }
-    .filter-row > a:nth-of-type(7n+3) { --fc: 0,135,79; }
+    .filter-row > a:nth-of-type(7n+2) { --fc: 0,107,63; }
+    .filter-row > a:nth-of-type(7n+3) { --fc: 0,107,63; }
     .filter-row > a:nth-of-type(7n+4) { --fc: 235,110,0; }
-    .filter-row > a:nth-of-type(7n+5) { --fc: 0,135,79; }
+    .filter-row > a:nth-of-type(7n+5) { --fc: 0,107,63; }
     .filter-row > a:nth-of-type(7n+6) { --fc: 235,110,0; }
     .filter-row > a:nth-of-type(7n+7) { --fc: 184,86,0; }
     .filter-row > a > i:first-child {
@@ -61,26 +61,26 @@
 
     /* Mobile / tablette : pastilles blanches, icône colorée ; active = couleur du domaine */
     @media (max-width: 1023px) {
-        html:not(.dark) .filter-row > a { background: #fff !important; border: 1px solid #D8E9E0 !important; color: #0E3B2A !important; padding-left: .4rem !important; gap: .55rem !important; }
+        html:not(.dark) .filter-row > a { background: #fff !important; border: 1px solid #C3DACD !important; color: #111111 !important; padding-left: .4rem !important; gap: .55rem !important; }
         html:not(.dark) .filter-row > a.bg-orange-500 { background: rgb(var(--fc)) !important; border-color: rgb(var(--fc)) !important; color: #fff !important; }
         html:not(.dark) .filter-row > a.bg-orange-500 > i:first-child { background: rgba(255,255,255,.22); }
     }
 
     /* Ordinateur : carte blanche, lisière tissée en haut, lignes colorées */
     @media (min-width: 1024px) {
-        .filter-aside .filter-row { position: relative; padding: 1.2rem .7rem .8rem !important; border-color: #D8E9E0 !important; box-shadow: none !important; }
+        .filter-aside .filter-row { position: relative; padding: 1.2rem .7rem .8rem !important; border-color: #C3DACD !important; box-shadow: none !important; }
         .filter-aside .filter-row::before {
             content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; border-radius: 22px 22px 0 0;
             background-color: #EB6E00;
-            background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='5'><rect width='16' height='5' fill='%23EB6E00'/><rect x='16' width='6' height='5' fill='%23EB6E00'/><rect x='22' width='14' height='5' fill='%2300874F'/><rect x='36' width='4' height='5' fill='%23D8E9E0'/><rect x='40' width='8' height='5' fill='%2300874F'/></svg>");
+            background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='5'><rect width='16' height='5' fill='%23EB6E00'/><rect x='16' width='6' height='5' fill='%23EB6E00'/><rect x='22' width='14' height='5' fill='%23006B3F'/><rect x='36' width='4' height='5' fill='%23C3DACD'/><rect x='40' width='8' height='5' fill='%23006B3F'/></svg>");
             background-size: 48px 5px;
         }
         .filter-title { margin: .35rem .6rem .15rem !important; font-size: 1.15rem !important; }
         .filter-title::after { content: attr(data-sub); display: block; margin-top: .2rem; font: 600 .74rem/1.3 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #557466; }
         .filter-title { margin-bottom: .7rem !important; }
-        html:not(.dark) .filter-aside .filter-row > a { position: relative; padding: .5rem .7rem .5rem .55rem !important; font-weight: 600; color: #0E3B2A !important; }
-        html:not(.dark) .filter-aside .filter-row > a:hover { background: rgba(var(--fc), .08) !important; color: #0E3B2A !important; }
-        html:not(.dark) .filter-aside .filter-row > a.bg-orange-500 { background: rgba(var(--fc), .12) !important; color: #0E3B2A !important; }
+        html:not(.dark) .filter-aside .filter-row > a { position: relative; padding: .5rem .7rem .5rem .55rem !important; font-weight: 600; color: #111111 !important; }
+        html:not(.dark) .filter-aside .filter-row > a:hover { background: rgba(var(--fc), .08) !important; color: #111111 !important; }
+        html:not(.dark) .filter-aside .filter-row > a.bg-orange-500 { background: rgba(var(--fc), .12) !important; color: #111111 !important; }
         html:not(.dark) .filter-aside .filter-row > a.bg-orange-500::before { content: ''; position: absolute; left: -.7rem; top: 18%; bottom: 18%; width: 4px; border-radius: 0 4px 4px 0; background: rgb(var(--fc)); }
         html:not(.dark) .filter-aside .filter-row > a.bg-orange-500::after { content: '›'; margin-left: auto; font-size: 1.2rem; line-height: 1; color: rgb(var(--fc)); }
         .filter-aside .filter-row > a > i:first-child { width: 34px !important; height: 34px; border-radius: 11px; text-align: center; }

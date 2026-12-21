@@ -55,7 +55,7 @@ class MapsFeaturesTest extends TestCase
         return $this->getJson(route('nearby.places', $q + ['lat' => 5.33, 'lng' => -4.02, 'radius' => 5, 'filter' => 'all', 'open_now' => 0]))->assertOk()->json();
     }
 
-    public function test_nearby_ranks_open_places_first_and_respects_opening_hours(): void
+    public function test_nearby_ranks_places_by_distance_and_respects_opening_hours(): void
     {
         $this->seedPlaces();
         Carbon::setTestNow(Carbon::parse('2026-10-14 20:00', 'Africa/Abidjan'));
@@ -67,7 +67,8 @@ class MapsFeaturesTest extends TestCase
         $this->assertSame('closed', $byTitle['Musée des Civilisations']['open'], 'Le musée ferme à 17 h.');
         $this->assertSame('open', $byTitle['Hôtel Lagune']['open']);
         $this->assertArrayNotHasKey('Résidence Sans GPS', $byTitle->all());
-        $this->assertSame('closed', end($data['places'])['open'], 'Les lieux fermés passent en dernier.');
+        $kms = array_column($data['places'], 'km');
+        $this->assertSame($kms, collect($kms)->sort()->values()->all(), 'Page web : du plus proche au plus éloigné (« Ouvert maintenant » filtre les fermés).');
 
         $openOnly = collect($this->nearby(['open_now' => 1])['places'])->pluck('title');
         $this->assertNotContains('Musée des Civilisations', $openOnly);

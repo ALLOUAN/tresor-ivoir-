@@ -10,7 +10,7 @@
 @endphp
 <style>
     .acc { max-width: 760px; margin: 0 auto; display: grid; gap: 20px; }
-    .acc-card { background: #fff; border: 1px solid #F3F8F5; border-radius: 16px; padding: 22px; }
+    .acc-card { background: #fff; border: 1px solid #E6F0EA; border-radius: 16px; padding: 22px; }
     .acc-id { display: flex; align-items: center; gap: 16px; }
     .acc-av { width: 64px; height: 64px; flex: none; border-radius: 999px; background: #6b7fe0; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; overflow: hidden; }
     .acc-av img { width: 100%; height: 100%; object-fit: cover; }
@@ -21,7 +21,7 @@
     .acc h2 i { color: #EB6E00; }
     .acc-hint { margin: 0 0 16px; font-size: 13px; color: #557466; }
     .acc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .acc-field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #24503D; }
+    .acc-field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #333333; }
     .acc-field input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #d6dbe4; border-radius: 10px; background: #fff; color: #111827; font-size: 14px; }
     .acc-field input:focus { outline: none; border-color: #EB6E00; box-shadow: 0 0 0 3px rgba(235,110,0,.18); }
     .acc-field .acc-err { margin-top: 5px; font-size: 12.5px; color: #dc2626; }
@@ -30,11 +30,11 @@
     .acc-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border: 0; border-radius: 10px; background: #EB6E00; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
     .acc-btn:hover { background: #EB6E00; }
     #mot-de-passe { scroll-margin-top: 80px; }
-    html.dark .acc-card { background: #006B3F; border-color: #00874F; }
-    html.dark .acc-id b, html.dark .acc h2 { color: #F3F8F5; }
+    html.dark .acc-card { background: #00552F; border-color: #006B3F; }
+    html.dark .acc-id b, html.dark .acc h2 { color: #E6F0EA; }
     html.dark .acc-id small, html.dark .acc-hint { color: #8AA99B; }
-    html.dark .acc-field label { color: #D8E9E0; }
-    html.dark .acc-field input { background: #006B3F; border-color: #00874F; color: #F3F8F5; }
+    html.dark .acc-field label { color: #C3DACD; }
+    html.dark .acc-field input { background: #00552F; border-color: #006B3F; color: #E6F0EA; }
     html.dark .acc-badge { background: rgba(37,99,235,.18); color: #93c5fd; }
     @media (max-width: 640px) { .acc-grid { grid-template-columns: minmax(0, 1fr); } .acc-card { padding: 16px; } .acc-btn { width: 100%; justify-content: center; } }
 </style>

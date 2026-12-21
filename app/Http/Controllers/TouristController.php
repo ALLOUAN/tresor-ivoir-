@@ -7,6 +7,7 @@ use App\Models\TouristCategory;
 use App\Models\TouristCity;
 use App\Models\TouristSite;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class TouristController extends Controller
 {
@@ -34,7 +35,16 @@ class TouristController extends Controller
 
         $categories = TouristCategory::where('is_active', 1)->orderBy('sort_order')->get();
 
-        return view('tourist.cities', compact('cities', 'categories', 'category'));
+        // Grille paginée (12 = 4 rangées de 3) ; $cities reste complet pour les compteurs du bandeau.
+        $perPage = 12;
+        $page = min(max(1, (int) $request->query('page', 1)), max(1, (int) ceil($cities->count() / $perPage)));
+        $citiesPage = new LengthAwarePaginator($cities->forPage($page, $perPage)->values(), $cities->count(), $perPage, $page, [
+            'path' => $request->url(),
+            'query' => $request->except('page'),
+            'fragment' => 'destinations',
+        ]);
+
+        return view('tourist.cities', compact('cities', 'citiesPage', 'categories', 'category'));
     }
 
     public function city(string $slug)

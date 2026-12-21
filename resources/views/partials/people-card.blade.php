@@ -14,7 +14,7 @@
         default => null,
     };
     // Sans photo : couleur et motif stables par peuple (aplats du logo).
-    $palette = [['#EB6E00', 'diamond'], ['#00874F', 'cross'], ['#00874F', 'ring'], ['#B85600', 'diamond'], ['#00874F', 'ring'], ['#B85600', 'cross']];
+    $palette = [['#EB6E00', 'diamond'], ['#006B3F', 'cross'], ['#006B3F', 'ring'], ['#B85600', 'diamond'], ['#006B3F', 'ring'], ['#B85600', 'cross']];
     [$pColor, $pMotif] = $palette[crc32($people->slug ?: $people->name) % count($palette)];
     $pPatternId = 'pp-'.$people->id;
 @endphp

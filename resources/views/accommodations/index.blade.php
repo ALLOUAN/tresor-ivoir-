@@ -6,15 +6,15 @@
     <title>{{ __('Résidences & Hôtels') }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
         .btn-primary {
             background: #EB6E00;
             box-shadow: 0 10px 24px rgba(235,110,0,0.3);
             transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
-            color: #0E3B2A;
+            color: #111111;
         }
         .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.05); }
         .hero-lodging {
@@ -70,7 +70,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                     <div>
                         <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Région') }}</label>
-                        <select name="region" id="regionSelect" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                        <select name="region" id="regionSelect" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                             <option value="">{{ __('Toutes régions') }}</option>
                             @foreach($regions as $r)
                                 <option value="{{ $r }}" @selected($region === $r)>{{ $r }}</option>
@@ -79,7 +79,7 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Ville') }}</label>
-                        <select name="ville" id="citySelect" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                        <select name="ville" id="citySelect" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                             <option value="">{{ __('Toutes villes') }}</option>
                             @foreach($cities as $c)
                                 <option value="{{ $c->id }}" @selected((string) $cityId === (string) $c->id)>{{ $c->name }}</option>
@@ -88,7 +88,7 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Type') }}</label>
-                        <select name="type" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                        <select name="type" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                             <option value="">{{ __('Tous types') }}</option>
                             @foreach(['hotel'=>__('Hôtel'),'residence'=>__('Résidence'),'resort'=>__('Resort'),'guesthouse'=>__('Maison d\'hôtes'),'hostel'=>__('Auberge de jeunesse'),'auberge'=>__('Auberge'),'villa'=>__('Villa'),'eco_lodge'=>'Éco-lodge'] as $val => $label)
                                 <option value="{{ $val }}" @selected($type === $val)>{{ $label }}</option>
@@ -97,22 +97,22 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Arrivée') }}</label>
-                        <input type="date" name="arrivee" value="{{ $checkIn }}" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                        <input type="date" name="arrivee" value="{{ $checkIn }}" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Départ') }}</label>
-                        <input type="date" name="depart" value="{{ $checkOut }}" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                        <input type="date" name="depart" value="{{ $checkOut }}" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Voyageurs') }}</label>
-                        <input type="number" name="voyageurs" min="1" max="30" value="{{ $guests ?: '' }}" placeholder="2" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                        <input type="number" name="voyageurs" min="1" max="30" value="{{ $guests ?: '' }}" placeholder="2" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mt-3">
                     <div class="lg:col-span-2">
                         <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Budget (à partir de, par nuit)') }}</label>
-                        <select name="budget" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                        <select name="budget" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                             <option value="">{{ __('Tous budgets') }}</option>
                             <option value="low" @selected($budget==='low')>{{ __('Moins de 50 000 FCFA') }}</option>
                             <option value="mid" @selected($budget==='mid')>{{ __('50 000 – 100 000 FCFA') }}</option>
@@ -122,7 +122,7 @@
                     </div>
                     <div class="lg:col-span-2">
                         <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Trier par') }}</label>
-                        <select name="tri" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                        <select name="tri" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                             <option value="pertinence" @selected($sort==='pertinence')>{{ __('Pertinence') }}</option>
                             <option value="prix_asc" @selected($sort==='prix_asc')>{{ __('Prix croissant') }}</option>
                             <option value="prix_desc" @selected($sort==='prix_desc')>{{ __('Prix décroissant') }}</option>

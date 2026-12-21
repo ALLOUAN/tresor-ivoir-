@@ -1,10 +1,11 @@
 {{--
     « Les Astuces de Mian » : fenêtre de présentation, affichée automatiquement une seule fois par navigateur
-    (première visite), après un court délai, et jamais sur les pages de la rubrique elle-même.
+    (première visite), après un court délai, jamais sur les pages de la rubrique elle-même
+    ni sur les pages de compte (connexion, inscription, mot de passe) : elle masquerait le formulaire.
     N'apparaît que si au moins une BD est publiée. Mémorisation : localStorage + cookie (1 an).
 --}}
 @php
-    $mianComics = request()->routeIs('comics.*') || request()->cookie('tiv_mian_seen')
+    $mianComics = request()->routeIs('comics.*', 'login', 'register*', 'password.*', 'verification.*') || request()->cookie('tiv_mian_seen')
         ? collect()
         // Cache en tableau simple : la configuration du cache refuse les objets (cache.serializable_classes).
         : collect(\Illuminate\Support\Facades\Cache::remember('mian_welcome_v2', 600, function () {
@@ -24,13 +25,13 @@
         .mw { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; font-family: 'Montserrat', sans-serif; }
         .mw[hidden] { display: none; }
         .mw-backdrop { position: absolute; inset: 0; background: rgba(14,59,42, .55); }
-        .mw-card { position: relative; width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); border-radius: 28px; background: #fff; color: #0E3B2A; animation: mw-in .28s ease-out; }
+        .mw-card { position: relative; width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); border-radius: 28px; background: #fff; color: #111111; animation: mw-in .28s ease-out; }
         @keyframes mw-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
-        .mw-art { position: relative; overflow: hidden; min-height: 340px; background: #00874F; }
+        .mw-art { position: relative; overflow: hidden; min-height: 340px; background: #006B3F; }
         .mw-art .ivm-g { opacity: .14 !important; }
-        .mw-art .ivm-g > * { stroke: #F7C396 !important; }
+        .mw-art .ivm-g > * { stroke: #FFFFFF !important; }
         .mw-fan { position: absolute; inset: 0; z-index: 1; }
-        .mw-fan a { position: absolute; top: 50%; left: 50%; width: 46%; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: #D8E9E0; border: 4px solid #fff; transition: transform .25s ease; }
+        .mw-fan a { position: absolute; top: 50%; left: 50%; width: 46%; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: #C3DACD; border: 4px solid #fff; transition: transform .25s ease; }
         .mw-fan a img { width: 100%; height: 100%; object-fit: cover; }
         .mw-fan a:nth-child(1) { transform: translate(-50%, -54%) rotate(-2deg); z-index: 3; }
         .mw-fan a:nth-child(2) { transform: translate(-98%, -44%) rotate(-12deg); z-index: 2; }
@@ -39,24 +40,24 @@
         .mw-fan a:only-child { width: 52%; }
         .mw-new { position: absolute; left: 16px; top: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: #EB6E00; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
         .mw-body { display: flex; flex-direction: column; padding: 30px 30px 26px; }
-        .mw-close { position: absolute; right: 14px; top: 14px; z-index: 3; width: 40px; height: 40px; border-radius: 999px; border: 1px solid #D8E9E0; background: #fff; color: #0E3B2A; font-size: 20px; line-height: 1; cursor: pointer; }
+        .mw-close { position: absolute; right: 14px; top: 14px; z-index: 3; width: 40px; height: 40px; border-radius: 999px; border: 1px solid #C3DACD; background: #fff; color: #111111; font-size: 20px; line-height: 1; cursor: pointer; }
         .mw-close:hover { border-color: #EB6E00; color: #B85600; }
         .mw-kick { margin: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #EB6E00; }
-        .mw-title { margin: 8px 40px 0 0; font-family: 'Montserrat', serif; font-size: clamp(26px, 3.2vw, 34px); font-weight: 700; line-height: 1.08; color: #0E3B2A; }
+        .mw-title { margin: 8px 40px 0 0; font-family: 'Montserrat', serif; font-size: clamp(26px, 3.2vw, 34px); font-weight: 700; line-height: 1.08; color: #111111; }
         .mw-title em { font-style: normal; color: #EB6E00; }
-        .mw-text { margin: 12px 0 0; font-size: 15.5px; line-height: 1.6; color: #24503D; }
+        .mw-text { margin: 12px 0 0; font-size: 15.5px; line-height: 1.6; color: #333333; }
         .mw-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
         .mw-cats li { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
-        .mw-cats li:nth-child(1) { background: rgba(0,135,79,.12); color: #00874F; }
+        .mw-cats li:nth-child(1) { background: rgba(0,107,63,.12); color: #006B3F; }
         .mw-cats li:nth-child(2) { background: rgba(235,110,0,.14); color: #B85600; }
-        .mw-cats li:nth-child(3) { background: rgba(0,135,79,.12); color: #00874F; }
+        .mw-cats li:nth-child(3) { background: rgba(0,107,63,.12); color: #006B3F; }
         .mw-cats .ico { width: 14px; height: 14px; }
         .mw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 22px; }
         .mw-go { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 50px; padding: 0 24px; border-radius: 999px; background: #EB6E00; color: #fff; font-size: 15px; font-weight: 800; text-decoration: none; }
         .mw-go:hover { background: #B85600; }
         .mw-go .ico { width: 18px; height: 18px; }
         .mw-later { height: 50px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: #557466; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
-        .mw-later:hover { background: #F3F8F5; color: #0E3B2A; }
+        .mw-later:hover { background: #E6F0EA; color: #111111; }
         .mw-note { margin: 10px 0 0; font-size: 12px; color: #557466; }
         .mw button:focus-visible, .mw a:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
         @media (max-width: 640px) {

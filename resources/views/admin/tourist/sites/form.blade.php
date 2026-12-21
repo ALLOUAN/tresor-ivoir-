@@ -385,15 +385,14 @@
                 </div>
                 @endif
                 <div class="absolute inset-0 bg-green-950/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                    <form method="POST" action="{{ route('admin.tourist.media.destroy', $m) }}">
-                        @csrf @method('DELETE')
-                        <button class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs rounded-lg transition">
-                            <i class="fas fa-trash mr-1"></i>Supprimer
-                        </button>
-                    </form>
+                    {{-- Formulaire de suppression rendu après le formulaire principal : un <form> imbriqué le fermerait trop tôt --}}
+                    <button type="submit" form="delete-media-{{ $m->id }}" onclick="return confirm('Supprimer ce média ?')"
+                        class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs rounded-lg transition">
+                        <i class="fas fa-trash mr-1"></i>Supprimer
+                    </button>
                 </div>
                 <div class="absolute bottom-0 left-0 right-0 bg-green-950/60 px-2 py-1">
-                    <span class="text-[10px] text-slate-400">{{ $m->type === 'photo' ? '📷' : '🎬' }} {{ $m->caption ?: '—' }}</span>
+                    <span class="text-[10px] text-slate-400"><i class="fas {{ $m->type === 'photo' ? 'fa-camera' : 'fa-video' }} mr-0.5"></i> {{ $m->caption ?: '—' }}</span>
                 </div>
             </div>
             @endforeach
@@ -438,7 +437,7 @@
                     <input type="file" name="media_files[]" id="media_files_input"
                         accept="image/jpeg,image/png,image/webp,image/jpg"
                         multiple class="hidden"
-                        onchange="previewMediaFiles(this)">
+                        onchange="addMediaFiles(this.files)">
                 </label>
 
                 {{-- Compteur + aperçus --}}
@@ -509,6 +508,14 @@
         </button>
     </div>
 </form>
+
+@isset($site)
+@foreach($site->media as $m)
+<form id="delete-media-{{ $m->id }}" method="POST" action="{{ route('admin.tourist.media.destroy', $m) }}" class="hidden">
+    @csrf @method('DELETE')
+</form>
+@endforeach
+@endisset
 
 @push('scripts')
 <script>
@@ -631,9 +638,7 @@ function setMediaMode(mode) {
         urlSec.classList.remove('hidden');
         btnUrl.className    = btnUrl.className.replace(inactive, active);
         btnUpload.className = btnUpload.className.replace(active, inactive);
-        document.getElementById('media_files_input').value = '';
-        document.getElementById('media_files_preview').innerHTML = '';
-        document.getElementById('media_files_preview').classList.add('hidden');
+        clearMediaFiles();
     }
 }
 
@@ -704,24 +709,54 @@ function previewMediaFiles(input) {
     container.style.gridTemplateColumns = 'repeat(auto-fill, minmax(80px, 1fr))';
     container.style.gap = '8px';
 
-    Array.from(input.files).forEach(file => {
-        const reader = new FileReader();
-        reader.onload = e => {
-            const div = document.createElement('div');
-            div.className = 'relative rounded-xl overflow-hidden bg-slate-800 border border-slate-700';
-            div.innerHTML = `
-                <img src="${e.target.result}" class="w-full h-20 object-cover">
-                <div class="absolute bottom-0 left-0 right-0 bg-green-950/70 px-1.5 py-1">
-                    <p class="text-[9px] text-slate-300 truncate">${file.name}</p>
-                </div>`;
-            container.appendChild(div);
-        };
-        reader.readAsDataURL(file);
+    Array.from(input.files).forEach((file, i) => {
+        const div = document.createElement('div');
+        div.className = 'relative rounded-xl overflow-hidden bg-slate-800 border border-slate-700';
+        div.innerHTML = `
+            <img src="${URL.createObjectURL(file)}" class="w-full h-20 object-cover" onload="URL.revokeObjectURL(this.src)">
+            <button type="button" title="Retirer" onclick="removeMediaFile(${i})"
+                class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white text-xs flex items-center justify-center">
+                <i class="fas fa-xmark"></i>
+            </button>
+            <div class="absolute bottom-0 left-0 right-0 bg-green-950/70 px-1.5 py-1">
+                <p class="text-[9px] text-slate-300 truncate"></p>
+            </div>`;
+        div.querySelector('p').textContent = file.name;
+        container.appendChild(div);
     });
+}
+
+// ── Sélection cumulative : chaque « parcourir » ou dépôt s'ajoute aux photos déjà choisies ──
+let mediaFilesKept = [];
+
+function syncMediaFiles() {
+    const input = document.getElementById('media_files_input');
+    const dt = new DataTransfer();
+    mediaFilesKept.forEach(f => dt.items.add(f));
+    input.files = dt.files;
+    previewMediaFiles(input);
+}
+
+function addMediaFiles(files) {
+    const key = f => f.name + '|' + f.size + '|' + f.lastModified;
+    const seen = new Set(mediaFilesKept.map(key));
+    Array.from(files || []).forEach(f => {
+        if (f.type.startsWith('image/') && !seen.has(key(f))) {
+            mediaFilesKept.push(f);
+            seen.add(key(f));
+        }
+    });
+    syncMediaFiles();
+}
+
+function removeMediaFile(index) {
+    mediaFilesKept.splice(index, 1);
+    syncMediaFiles();
 }
 
 // ── Vider la sélection ────────────────────────────────────────────────────
 function clearMediaFiles() {
+    mediaFilesKept = [];
     document.getElementById('media_files_input').value = '';
     const container = document.getElementById('media_files_preview');
     const info      = document.getElementById('media_files_info');
@@ -734,20 +769,9 @@ function clearMediaFiles() {
 function handleDrop(event) {
     event.preventDefault();
     event.currentTarget.classList.remove('border-orange-500/60', 'bg-orange-500/5');
-    const input = document.getElementById('media_files_input');
-    const dt    = event.dataTransfer;
+    const dt = event.dataTransfer;
     if (!dt?.files?.length) return;
-
-    // Fusionner les fichiers déposés avec ceux déjà sélectionnés
-    const existing = Array.from(input.files || []);
-    const newFiles = Array.from(dt.files).filter(f => f.type.startsWith('image/'));
-    const merged   = [...existing, ...newFiles];
-
-    const container = new DataTransfer();
-    merged.forEach(f => container.items.add(f));
-    input.files = container.files;
-
-    previewMediaFiles(input);
+    addMediaFiles(dt.files);
 }
 </script>
 @endpush

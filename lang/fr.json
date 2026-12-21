@@ -40,5 +40,6 @@
     "Corrigez le champ signalé ci-dessous.|Corrigez les :count champs signalés ci-dessous.": "Corrigez le champ signalé ci-dessous.|Corrigez les :count champs signalés ci-dessous.",
     ":count à venir|:count à venir": ":count à venir|:count à venir",
     "Un champ est à corriger.|:count champs sont à corriger.": "Un champ est à corriger.|:count champs sont à corriger.",
-    ":count nuit|:count nuits": ":count nuit|:count nuits"
+    ":count nuit|:count nuits": ":count nuit|:count nuits",
+    ":count adulte|:count adultes": ":count adulte|:count adultes"
 }

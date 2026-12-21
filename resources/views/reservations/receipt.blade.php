@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>Reçu {{ $reservation->reference }} — {{ $branding['site_name'] }}</title>
     @unless($forPdf)
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    @include('partials.icon-styles')
     @endunless
     <style>
         @page { margin: 22px 26px; }
@@ -12,8 +12,8 @@
         body {
             margin: 0;
             font-family: Georgia, 'Times New Roman', serif;
-            color: #0E3B2A;
-            background: #F3F8F5;
+            color: #111111;
+            background: #E6F0EA;
             font-size: 13px;
             line-height: 1.5;
         }
@@ -43,12 +43,12 @@
             cursor: pointer;
             border: 1px solid rgba(14,59,42,0.12);
             background: #ffffff;
-            color: #0E3B2A;
+            color: #111111;
         }
         .toolbar .primary {
             background: #EB6E00;
             border: none;
-            color: #0E3B2A;
+            color: #111111;
         }
         .header { width: 100%; border-collapse: collapse; background: #0E3B2A; color: #ffffff; }
         .header td { padding: 16px 28px; vertical-align: middle; }
@@ -61,9 +61,9 @@
         .header-doc .label { font-size: 8.5px; letter-spacing: .18em; text-transform: uppercase; color: #EB6E00; }
         .header-doc .ref { font-size: 17px; font-weight: bold; margin-top: 2px; }
 
-        .band { width: 100%; border-collapse: collapse; background: #F3F8F5; border-bottom: 1px solid rgba(14,59,42,0.06); font-family: Helvetica, Arial, sans-serif; }
+        .band { width: 100%; border-collapse: collapse; background: #E6F0EA; border-bottom: 1px solid rgba(14,59,42,0.06); font-family: Helvetica, Arial, sans-serif; }
         .band td { padding: 9px 28px; vertical-align: middle; }
-        .band .status { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 10.5px; font-weight: bold; background: #F3F8F5; color: #00874F; }
+        .band .status { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 10.5px; font-weight: bold; background: #E6F0EA; color: #006B3F; }
         .band .status.pending { background: #FDEFE3; color: #B85600; }
         .band .date-issued { font-size: 10.5px; color: #557466; }
 
@@ -92,10 +92,10 @@
         table.pricing td { padding: 4px 0; font-size: 12px; border-bottom: 1px solid rgba(14,59,42,0.06); }
         table.pricing td:last-child { text-align: right; font-weight: bold; }
         table.pricing tr.total td { border-bottom: none; border-top: 2px solid #0E3B2A; padding-top: 6px; font-size: 14px; }
-        table.pricing tr.paid td { color: #00874F; }
+        table.pricing tr.paid td { color: #006B3F; }
         table.pricing tr.balance td { color: #B85600; }
 
-        .conditions { background: #F3F8F5; border: 1px solid #f2790f22; border-radius: 8px; padding: 10px 14px; font-size: 11px; color: #24503D; white-space: pre-line; }
+        .conditions { background: #E6F0EA; border: 1px solid #f2790f22; border-radius: 8px; padding: 10px 14px; font-size: 11px; color: #333333; white-space: pre-line; }
 
         .footer { width: 100%; border-collapse: collapse; border-top: 1px solid rgba(14,59,42,0.08); font-family: Helvetica, Arial, sans-serif; }
         .footer td { padding: 12px 28px; vertical-align: middle; }

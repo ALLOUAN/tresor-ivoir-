@@ -34,16 +34,16 @@
 <style>
     .footer-ultra {
         position: relative;
-        background-image: linear-gradient(rgba(0,107,63, 0.89), rgba(0,107,63, 0.89)), var(--footer-bg-image, none);
+        background-image: linear-gradient(rgba(0,85,47, 0.89), rgba(0,85,47, 0.89)), var(--footer-bg-image, none);
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;
-        background-color: #006B3F;
+        background-color: #00552F;
     }
     .footer-ultra::before { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='fn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fn)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events: none; opacity: .9; }
     .footer-ultra-inner { position: relative; z-index: 1; }
     .footer-v2-link { display: block; padding: .32rem 0; font-size: .9375rem; color: rgba(255,255,255,.72); transition: color .15s ease; }
-    .footer-v2-link:hover { color: #F7C396; text-decoration: underline; text-underline-offset: 3px; }
+    .footer-v2-link:hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 3px; }
     .social-links-wrap { position: relative; }
     .social-icon-ultra { position: relative; border-radius: .6rem; transition: color .15s ease, border-color .15s ease, background-color .15s ease; }
     .social-icon-ultra i { position: relative; }
@@ -66,14 +66,14 @@
     html .footer-ultra .footer-bottom-row .text-gray-600 { color: rgba(255,255,255,.6) !important; }
     html .footer-ultra .footer-links-row a.hover\:text-white:hover,
     html .footer-ultra .footer-links-row a.hover\:text-orange-300:hover,
-    html .footer-ultra .footer-bottom-row a.hover\:text-white:hover { color: #F7C396 !important; }
+    html .footer-ultra .footer-bottom-row a.hover\:text-white:hover { color: #FFFFFF !important; }
     html .footer-ultra .footer-links-row .border-white\/5,
     html .footer-ultra .footer-links-row .border-white\/10,
     html .footer-ultra .footer-bottom-row .border-white\/10 { border-color: rgba(255,255,255,.12) !important; }
     html .footer-ultra .footer-links-row h4.text-orange-400\/90,
     html .footer-ultra .footer-bottom-row a.text-orange-400\/90 { color: #EB6E00 !important; }
-    html .footer-ultra .footer-bottom-row a.hover\:text-orange-300:hover { color: #F7C396 !important; }
-    html .footer-ultra .social-icon-wa { color: #00874F !important; border-color: rgba(0,135,79,.3) !important; background-color: rgba(0,135,79,.08) !important; }
+    html .footer-ultra .footer-bottom-row a.hover\:text-orange-300:hover { color: #FFFFFF !important; }
+    html .footer-ultra .social-icon-wa { color: #006B3F !important; border-color: rgba(0,107,63,.3) !important; background-color: rgba(0,107,63,.08) !important; }
     html .footer-ultra .social-icon-wa:hover { color: #DFF0E7 !important; }
 
     /* Bloc d'inscription plus compact sur mobile (il occupait presque tout l'écran). */
@@ -92,32 +92,32 @@
         <div id="newsletter-footer" class="mb-12 sm:mb-14 scroll-mt-28">
             <style>
                 /* Encart newsletter : panneau vert à motifs (promesse + contenu), formulaire en ligne. Aplats, ombre au survol seulement. */
-                html .footer-ultra .nlx { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border-radius: 24px; background: #fff; color: #0E3B2A; font-family: 'Montserrat', sans-serif; }
-                html .footer-ultra .nlx-pitch { position: relative; overflow: hidden; padding: 34px 32px 38px; background: #00874F; color: #fff; }
+                html .footer-ultra .nlx { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border-radius: 24px; background: #fff; color: #111111; font-family: 'Montserrat', sans-serif; }
+                html .footer-ultra .nlx-pitch { position: relative; overflow: hidden; padding: 34px 32px 38px; background: #006B3F; color: #fff; }
                 html .footer-ultra .nlx-pitch .ivm-g { opacity: .1 !important; }
-                html .footer-ultra .nlx-pitch .ivm-g > * { stroke: #F7C396 !important; }
+                html .footer-ultra .nlx-pitch .ivm-g > * { stroke: #FFFFFF !important; }
                 html .footer-ultra .nlx-pitch > :not(.ivm) { position: relative; z-index: 1; }
-                html .footer-ultra .nlx-kick { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.12); color: #F7C396 !important; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+                html .footer-ultra .nlx-kick { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.12); color: #FFFFFF !important; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
                 html .footer-ultra .nlx-title { margin: 12px 0 0; font-family: 'Montserrat', serif; font-size: clamp(24px, 2.4vw, 30px); font-weight: 700; line-height: 1.15; color: #fff !important; }
-                html .footer-ultra .nlx-lead { margin: 8px 0 0; font-size: 14.5px; line-height: 1.55; color: #D8E9E0 !important; max-width: 34ch; }
+                html .footer-ultra .nlx-lead { margin: 8px 0 0; font-size: 14.5px; line-height: 1.55; color: #C3DACD !important; max-width: 34ch; }
                 html .footer-ultra .nlx-perks { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
                 html .footer-ultra .nlx-perks li { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff !important; font-size: 12.5px; font-weight: 600; }
-                html .footer-ultra .nlx-perks li .ico { width: 15px; height: 15px; color: #F7C396; background: none !important; border: 0 !important; padding: 0 !important; }
+                html .footer-ultra .nlx-perks li .ico { width: 15px; height: 15px; color: #FFFFFF; background: none !important; border: 0 !important; padding: 0 !important; }
                 html .footer-ultra .nlx-form-col { display: flex; flex-direction: column; justify-content: center; padding: 34px 36px 40px; }
-                html .footer-ultra .nlx-label { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #0E3B2A !important; }
-                html .footer-ultra .nlx-row { display: flex; gap: 8px; padding: 6px; border: 1.5px solid #D8E9E0; border-radius: 999px; background: #FFFFFF; transition: border-color .15s ease, background .15s ease; }
+                html .footer-ultra .nlx-label { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #111111 !important; }
+                html .footer-ultra .nlx-row { display: flex; gap: 8px; padding: 6px; border: 1.5px solid #C3DACD; border-radius: 999px; background: #FFFFFF; transition: border-color .15s ease, background .15s ease; }
                 html .footer-ultra .nlx-row:focus-within { border-color: #EB6E00; background: #fff; box-shadow: 0 0 0 4px rgba(235,110,0,.12); }
-                html .footer-ultra .nlx-row input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 0 !important; background: transparent !important; color: #0E3B2A !important; font: inherit; font-size: 15px; outline: none; box-shadow: none !important; }
+                html .footer-ultra .nlx-row input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 0 !important; background: transparent !important; color: #111111 !important; font: inherit; font-size: 15px; outline: none; box-shadow: none !important; }
                 html .footer-ultra .nlx-row input::placeholder { color: #557466; }
                 html .footer-ultra .nlx-send { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; border: 0; border-radius: 999px; background: #EB6E00 !important; color: #fff !important; font-size: 14.5px; font-weight: 800; cursor: pointer; }
                 html .footer-ultra .nlx-send:hover { background: #B85600 !important; }
                 html .footer-ultra .nlx-send .ico { width: 16px; height: 16px; background: none !important; border: 0 !important; padding: 0 !important; color: #fff !important; }
                 html .footer-ultra .nlx-send:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
                 html .footer-ultra .nlx-note { display: flex; align-items: center; gap: 7px; margin: 12px 0 0; font-size: 12.5px; color: #557466 !important; }
-                html .footer-ultra .nlx-note .ico { width: 15px; height: 15px; color: #00874F; background: none !important; border: 0 !important; padding: 0 !important; }
+                html .footer-ultra .nlx-note .ico { width: 15px; height: 15px; color: #006B3F; background: none !important; border: 0 !important; padding: 0 !important; }
                 html .footer-ultra .nlx-msg { margin: 0 0 14px; padding: 11px 14px; border-radius: 14px; font-size: 13.5px; font-weight: 600; }
-                html .footer-ultra .nlx-msg.is-ok { background: #F3F8F5; color: #00874F !important; border: 1px solid #D8E9E0; }
-                html .footer-ultra .nlx-msg.is-info { background: #F3F8F5; color: #B85600 !important; border: 1px solid #D8E9E0; }
+                html .footer-ultra .nlx-msg.is-ok { background: #E6F0EA; color: #006B3F !important; border: 1px solid #C3DACD; }
+                html .footer-ultra .nlx-msg.is-info { background: #E6F0EA; color: #B85600 !important; border: 1px solid #C3DACD; }
                 html .footer-ultra .nlx-msg.is-err { background: #fdf0ee; color: #b42318 !important; border: 1px solid #f4cfc9; }
                 html .footer-ultra .nlx-err { margin: 8px 0 0 14px; font-size: 12.5px; font-weight: 600; color: #b42318 !important; }
                 @media (max-width: 1023px) {
@@ -192,7 +192,7 @@
             html .footer-ultra .fx-ghost:hover { border-color: #fff; background: rgba(255,255,255,.08); }
             html .footer-ultra .fx-social { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
             html .footer-ultra .fx-social a { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff !important; font-size: 15px; transition: background-color .15s ease, color .15s ease; }
-            html .footer-ultra .fx-social a:hover { background: #fff; color: #00874F !important; }
+            html .footer-ultra .fx-social a:hover { background: #fff; color: #006B3F !important; }
             html .footer-ultra .fx-col summary { list-style: none; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 12.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #fff !important; cursor: default; }
             html .footer-ultra .fx-col summary::-webkit-details-marker { display: none; }
             html .footer-ultra .fx-h__ic { width: 30px; height: 30px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: #EB6E00; color: #fff; font-size: 15px; }
@@ -205,7 +205,7 @@
             html .footer-ultra .fx-contact { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.14); display: grid; gap: 10px; }
             html .footer-ultra .fx-contact a, html .footer-ultra .fx-contact p { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 13.5px; line-height: 1.45; color: rgba(255,255,255,.85) !important; word-break: break-word; }
             html .footer-ultra .fx-contact a:hover { color: #fff !important; text-decoration: underline; text-underline-offset: 3px; }
-            html .footer-ultra .fx-contact i { width: 18px; flex: none; margin-top: 2px; text-align: center; color: #F7C396; }
+            html .footer-ultra .fx-contact i { width: 18px; flex: none; margin-top: 2px; text-align: center; color: #FFFFFF; }
             html .footer-ultra .fx-mark { margin: 8px 0 -0.14em; padding: 0 24px; text-align: center; white-space: nowrap; overflow: hidden; font-size: clamp(40px, 8.6vw, 128px); font-weight: 800; line-height: 1; letter-spacing: .04em; text-transform: uppercase; -webkit-text-fill-color: transparent; opacity: .4; user-select: none; }
             html .footer-ultra .fx-mark span { -webkit-text-stroke: 1.5px #FFFFFF; }
             html .footer-ultra .fx-mark span + span { -webkit-text-stroke-color: #EB6E00; }
@@ -213,9 +213,9 @@
             html .footer-ultra .fx-bottom nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
             html .footer-ultra .fx-bottom a { color: rgba(255,255,255,.8) !important; }
             html .footer-ultra .fx-bottom a:hover { color: #fff !important; text-decoration: underline; text-underline-offset: 3px; }
-            html .footer-ultra .fx-top { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: #fff; color: #00874F; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+            html .footer-ultra .fx-top { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: #fff; color: #006B3F; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
             html .footer-ultra .fx-top:hover { background: #EB6E00; color: #fff; }
-            html .footer-ultra .fx a:focus-visible, html .footer-ultra .fx button:focus-visible, html .footer-ultra .fx summary:focus-visible { outline: 3px solid #F7C396; outline-offset: 3px; border-radius: 8px; }
+            html .footer-ultra .fx a:focus-visible, html .footer-ultra .fx button:focus-visible, html .footer-ultra .fx summary:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; border-radius: 8px; }
             @media (max-width: 1023px) {
                 html .footer-ultra .fx-grid { grid-template-columns: repeat(3, minmax(0,1fr)); padding: 36px 32px 8px; }
                 html .footer-ultra .fx-brand { grid-column: 1 / -1; }

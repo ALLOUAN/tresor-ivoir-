@@ -5,7 +5,7 @@
     Toute évolution de la charte (couleurs, police, boutons, rayons) se fait ici.
 
     Palette officielle — trois couleurs, aucune autre, pas de dégradé :
-      Vert Ivoire   #00874F  textes, fonds, titres (≈ 30 %)
+      Vert Ivoire   #006B3F  textes, fonds, titres (≈ 30 %)
       Orange Ivoire #EB6E00  accent : boutons, filets, mots-clés (≈ 10 %)
       Blanc Ivoire  #FFFFFF  fond dominant (≈ 60 %)
     Nuances dérivées UNIQUEMENT de ces trois couleurs, pour la lisibilité (contraste WCAG AA) :
@@ -19,24 +19,24 @@
 @php $tiLogos = \App\Models\SiteSetting::charterLogos(); @endphp
 <link rel="icon" href="{{ $tiLogos['favicon_url'] }}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{{ $tiLogos['apple_icon_url'] }}">
-<meta name="theme-color" content="#00874F">
+<meta name="theme-color" content="#006B3F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600;1,700&display=swap" rel="stylesheet">
 <style>
     :root {
         /* Palette officielle */
-        --ti-green: #00874F;
+        --ti-green: #006B3F;
         --ti-orange: #EB6E00;
         --ti-white: #FFFFFF;
         /* Nuances dérivées (lisibilité) */
-        --ti-green-deep: #006B3F;      /* survol des éléments verts, fonds profonds */
-        --ti-ink: #0E3B2A;             /* titres et texte principal */
-        --ti-text: #24503D;            /* texte courant */
+        --ti-green-deep: #00552F;      /* survol des éléments verts, fonds profonds */
+        --ti-ink: #111111;             /* titres et texte principal */
+        --ti-text: #333333;            /* texte courant */
         --ti-muted: #557466;           /* texte secondaire (AA sur blanc) */
         --ti-faint: #8AA99B;           /* indications, éléments désactivés */
-        --ti-line: #D8E9E0;            /* bordures */
-        --ti-surface: #F3F8F5;         /* fonds alternés */
+        --ti-line: #C3DACD;            /* bordures */
+        --ti-surface: #E6F0EA;         /* fonds alternés */
         --ti-green-tint: #E8F4EE;      /* fond teinté vert */
         --ti-orange-strong: #B85600;   /* texte orange, survol des boutons orange */
         --ti-orange-tint: #FDEFE3;     /* fond teinté orange */
@@ -86,9 +86,9 @@
     .sec-head--center { margin-left: auto; margin-right: auto; text-align: center; }
     .sec-kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 5px 14px 5px 6px; border-radius: 999px; background: #FDEFE3; color: #B85600; font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; line-height: 1.2; }
     .sec-kicker::before { content: ''; flex: none; width: 22px; height: 22px; border-radius: 999px; background: #fff url('/images/brand/emblem.png?v=2026-10') center / 13px auto no-repeat; box-shadow: 0 0 0 1px #F6D6BA; }
-    .sec-title { margin: 0; font-size: clamp(30px, 3.2vw, 44px); font-weight: 800; line-height: 1.08; letter-spacing: -.02em; color: #0E3B2A !important; }
-    .sec-title em { font-style: normal; color: #EB6E00; }
-    .sec-title::after { content: ''; display: block; width: 44px; height: 4px; margin-top: 16px; border-radius: 2px; background: #EB6E00; box-shadow: 52px 0 0 0 #00874F; }
+    .sec-title { margin: 0; font-size: clamp(30px, 3.2vw, 44px); font-weight: 800; line-height: 1.08; letter-spacing: -.02em; color: #111111 !important; }
+    .sec-title em { font-style: normal; color: inherit; }
+    .sec-title::after { content: ''; display: block; width: 44px; height: 4px; margin-top: 16px; border-radius: 2px; background: #EB6E00; box-shadow: 52px 0 0 0 #006B3F; }
     .sec-head--center .sec-title::after { margin-left: calc(50% - 48px); }
     .sec-lead { margin: 16px 0 0; max-width: 56ch; font-size: 17px; font-weight: 500; line-height: 1.6; color: #557466 !important; }
     .sec-head--center .sec-lead { margin-left: auto; margin-right: auto; }
@@ -108,4 +108,14 @@
     .ti-card { background: #fff; border: 1px solid var(--ti-line); border-radius: var(--ti-radius-lg); }
     .ti-card:hover { box-shadow: 0 18px 36px -28px rgba(14, 59, 42, .45); }
     .ti-filet { display: block; width: 72px; height: 4px; border-radius: 2px; background: var(--ti-orange); }
+
+    /* Pas de jaune ni de doré hors charte : les classes ambre / jaune de Tailwind prennent l'orange
+       (texte orange foncé lisible, fonds en teinte orange pâle, aplats en orange plein, bordures orange). */
+    html [class*="text-amber-"], html [class*="text-yellow-"] { color: var(--ti-orange-strong) !important; }
+    html [class*="bg-amber-5"]:not([class*="bg-amber-50"]):not([class*="/"]),
+    html [class*="bg-amber-6"]:not([class*="/"]), html [class*="bg-amber-7"]:not([class*="/"]),
+    html [class*="bg-yellow-5"]:not([class*="bg-yellow-50"]):not([class*="/"]) { background-color: var(--ti-orange) !important; color: #fff !important; }
+    html [class*="bg-amber-"][class*="/"], html [class*="bg-amber-50"], html [class*="bg-amber-100"], html [class*="bg-amber-9"],
+    html [class*="bg-yellow-"][class*="/"], html [class*="bg-yellow-50"], html [class*="bg-yellow-100"] { background-color: #FDEFE3 !important; }
+    html [class*="border-amber-"], html [class*="border-yellow-"] { border-color: var(--ti-orange) !important; }
 </style>

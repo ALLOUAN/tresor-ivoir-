@@ -6,9 +6,9 @@
     <title>{{ __('Tous nos établissements') }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
         .hero-establishments {
             background:
@@ -25,8 +25,8 @@
         .est-tab.is-active .est-tab-label { color: #B85600 !important; }
 
         /* Bandeau d'en-tête sur fond papier (partials.ui-kit) : texte sombre lisible. */
-        html:not(.dark) .hero-establishments .text-white { color: #0E3B2A !important; }
-        html:not(.dark) .hero-establishments .text-white\/70 { color: #24503D !important; }
+        html:not(.dark) .hero-establishments .text-white { color: #111111 !important; }
+        html:not(.dark) .hero-establishments .text-white\/70 { color: #333333 !important; }
         html:not(.dark) .hero-establishments .text-orange-300 { color: #EB6E00 !important; }
     </style>
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">

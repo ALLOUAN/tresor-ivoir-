@@ -5,7 +5,7 @@
 --}}
 <style>
     .prose-content {
-        --pe-ink: #0E3B2A; --pe-soft: #557466; --pe-accent: #EB6E00; --pe-deep: #B85600; --pe-line: #D8E9E0; --pe-paper: #FFFFFF;
+        --pe-ink: #111111; --pe-soft: #557466; --pe-accent: #EB6E00; --pe-deep: #B85600; --pe-line: #C3DACD; --pe-paper: #FFFFFF;
         font-family: var(--font-reading, 'Montserrat', Georgia, serif);
         font-size: clamp(1.04rem, 1rem + .25vw, 1.15rem); line-height: 1.9; color: var(--pe-ink);
         counter-reset: pe-h; overflow-wrap: anywhere;
@@ -13,10 +13,10 @@
     .prose-content > *:first-child { margin-top: 0; }
     .prose-content > *:last-child { margin-bottom: 0; }
 
-    .prose-content p { margin: 0 0 1.5rem; color: #0E3B2A; }
+    .prose-content p { margin: 0 0 1.5rem; color: #111111; }
     .prose-content p:empty, .prose-content p:has(> br:only-child) { display: none; }
     .prose-content .PDq2pG_selectionAnchor { display: none; }
-    .prose-content strong, .prose-content b { color: #0E3B2A; font-weight: 700; }
+    .prose-content strong, .prose-content b { color: #111111; font-weight: 700; }
 
     /* Lettrine sur le premier paragraphe */
     .prose-content > p:first-of-type:not(.pm-flow)::first-letter,
@@ -27,7 +27,7 @@
 
     /* Titres numérotés « 01 » */
     .prose-content h2, .prose-content h3 {
-        counter-increment: pe-h; position: relative; font-family: var(--font-serif, 'Montserrat', serif); color: #0E3B2A;
+        counter-increment: pe-h; position: relative; font-family: var(--font-serif, 'Montserrat', serif); color: #111111;
         letter-spacing: -.02em; line-height: 1.15; margin: 3.2rem 0 1.2rem; padding-top: 2.1rem;
     }
     .prose-content h2 { font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.35rem); font-weight: 800; }
@@ -54,7 +54,7 @@
         content: ''; position: absolute; left: .62rem; top: .6rem; bottom: .6rem; width: 2px; border-radius: 2px;
         background: var(--pe-accent);
     }
-    .prose-content ul > li, .prose-content ol > li { position: relative; margin: 0 0 1.05rem; padding: 0; color: #0E3B2A; line-height: 1.75; }
+    .prose-content ul > li, .prose-content ol > li { position: relative; margin: 0 0 1.05rem; padding: 0; color: #111111; line-height: 1.75; }
     .prose-content ul > li:last-child, .prose-content ol > li:last-child { margin-bottom: 0; }
     .prose-content ul > li::before {
         content: ''; position: absolute; left: -2.2rem; top: .42rem; width: 1.3rem; height: 1.3rem; border-radius: 50%;
@@ -64,7 +64,7 @@
     .prose-content ol > li { counter-increment: pe-ol; }
     .prose-content ol > li::before {
         content: counter(pe-ol); position: absolute; left: -2.55rem; top: .12rem; width: 1.95rem; height: 1.95rem; border-radius: 50%;
-        background: #0E3B2A; color: #fff; text-align: center; font: 800 .8rem/1.95rem var(--font-sans, 'Montserrat', sans-serif); box-shadow: 0 0 0 5px #F3F8F5;
+        background: #0E3B2A; color: #fff; text-align: center; font: 800 .8rem/1.95rem var(--font-sans, 'Montserrat', sans-serif); box-shadow: 0 0 0 5px #E6F0EA;
     }
     .prose-content li > p { margin: 0; }
     .prose-content li > img { margin: 1rem 0 .3rem; }
@@ -72,12 +72,12 @@
     /* Citation / point important : grande citation éditoriale */
     .prose-content blockquote {
         position: relative; margin: 2.6rem 0; padding: 1.6rem 1.6rem 1.6rem 2rem; border-left: 5px solid var(--pe-accent); border-radius: 0 22px 22px 0;
-        background: rgba(243,248,245, 0.5); font-style: normal;
+        background: rgba(230,240,234, 0.5); font-style: normal;
     }
     .prose-content blockquote::before {
         content: '“'; position: absolute; right: 1.2rem; top: -.5rem; font: 800 6rem/1 var(--font-serif, 'Montserrat', serif); color: rgba(235,110,0,.22);
     }
-    .prose-content blockquote p { position: relative; margin: 0 0 .8rem; font-size: 1.06em; color: #0E3B2A; }
+    .prose-content blockquote p { position: relative; margin: 0 0 .8rem; font-size: 1.06em; color: #111111; }
     .prose-content blockquote p:last-child { margin-bottom: 0; }
 
     /* Ligne de parcours / texte entièrement en gras : bandeau à bordure dégradée */
@@ -100,11 +100,11 @@
     .prose-content a { color: var(--pe-deep); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(235,110,0,.5); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: text-decoration-color .2s, color .2s; }
     .prose-content a:hover { color: #B85600; text-decoration-color: var(--pe-accent); }
     .prose-content hr { border: 0; margin: 2.8rem auto; width: 120px; height: 3px; border-radius: 3px; background: var(--pe-accent); }
-    .prose-content code { padding: .1em .4em; border-radius: 6px; background: #F3F8F5; color: var(--pe-deep); font-size: .88em; }
-    .prose-content pre { margin: 1.6rem 0; padding: 1.1rem 1.25rem; border-radius: 16px; background: #0E3B2A; color: #F3F8F5; overflow-x: auto; }
+    .prose-content code { padding: .1em .4em; border-radius: 6px; background: #E6F0EA; color: var(--pe-deep); font-size: .88em; }
+    .prose-content pre { margin: 1.6rem 0; padding: 1.1rem 1.25rem; border-radius: 16px; background: #0E3B2A; color: #E6F0EA; overflow-x: auto; }
     .prose-content pre code { background: none; color: inherit; padding: 0; }
     .prose-content table { width: 100%; margin: 1.8rem 0; border-collapse: collapse; font: .95rem var(--font-sans, 'Montserrat', sans-serif); display: block; overflow-x: auto; }
-    .prose-content th { text-align: left; font-weight: 800; padding: .7rem .9rem; border-bottom: 2px solid var(--pe-accent); color: #0E3B2A; }
+    .prose-content th { text-align: left; font-weight: 800; padding: .7rem .9rem; border-bottom: 2px solid var(--pe-accent); color: #111111; }
     .prose-content td { padding: .7rem .9rem; border-bottom: 1px solid var(--pe-line); }
 
     @media (max-width: 640px) {

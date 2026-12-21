@@ -8,7 +8,7 @@
                 <p class="font-serif text-lg font-bold">{{ __('À l\'échelle sur votre mur') }}</p>
                 <button type="button" id="wall-close" class="w-9 h-9 rounded-full hover:bg-black/5" aria-label="{{ __('Fermer') }}"><i class="fas fa-xmark"></i></button>
             </div>
-            <div id="wall-scene" class="relative w-full overflow-hidden rounded-xl" style="aspect-ratio: 16 / 9; background: #D8E9E0;">
+            <div id="wall-scene" class="relative w-full overflow-hidden rounded-xl" style="aspect-ratio: 16 / 9; background: #C3DACD;">
                 {{-- 1 % de largeur de scène = 4 cm (scène de 4 m de large) --}}
                 <img src="{{ $artwork->images[0] }}" alt="{{ $artwork->title }}" class="absolute shadow-[0_12px_28px_rgba(0,0,0,.35)] object-cover"
                      style="width: {{ min(95, $w / 4) }}%; height: {{ min(80, $h / 2.25) }}%; left: {{ 50 - min(95, $w / 4) / 2 }}%; bottom: {{ 34 + 5 }}%;">
@@ -19,7 +19,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 mt-3 text-xs text-[#557466]">
                 <span>{{ __('Couleur du mur :') }}</span>
-                @foreach(['#D8E9E0', '#F3F8F5', '#D8E9E0', '#24503D', '#EB6E00'] as $c)
+                @foreach(['#C3DACD', '#E6F0EA', '#C3DACD', '#24503D', '#EB6E00'] as $c)
                     <button type="button" class="wall-color w-7 h-7 rounded-full border border-black/15" style="background: {{ $c }}" data-color="{{ $c }}" aria-label="{{ __('Mur :c', ['c' => $c]) }}"></button>
                 @endforeach
                 <span class="ml-auto">{{ __('Œuvre : :w × :h cm · canapé 2 m · silhouette 1,70 m', ['w' => $w, 'h' => $h]) }}</span>

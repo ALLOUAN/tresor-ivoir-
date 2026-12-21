@@ -63,7 +63,7 @@
                 </div>
             @endif
             <input type="tel" name="phone" required maxlength="30" value="{{ old('phone', $user->phone) }}" placeholder="{{ __('Téléphone') }}" class="field-input" aria-label="{{ __('Téléphone') }}">
-            <div id="art-sum" class="rounded-xl bg-[#F3F8F5] border border-black/10 px-3 py-2.5 text-sm space-y-1" aria-live="polite"></div>
+            <div id="art-sum" class="rounded-xl bg-[#E6F0EA] border border-black/10 px-3 py-2.5 text-sm space-y-1" aria-live="polite"></div>
             @if($errors->art->any())<p class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">{{ $errors->art->first() }}</p>@endif
             <div class="grid grid-cols-2 gap-2">
                 <button name="payment_method" value="cinetpay" class="btn-primary py-3 rounded-xl text-sm"><i class="fas fa-mobile-screen mr-1"></i>{{ __('Mobile Money / carte') }}</button>

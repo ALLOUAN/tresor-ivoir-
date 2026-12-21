@@ -10,7 +10,7 @@
     <title>@yield('title', 'Tableau de bord') — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
         [x-cloak] { display: none !important; }
         .sidebar-link {
@@ -23,7 +23,7 @@
             font-size: 0.875rem;
             transition: color 0.15s ease, background 0.15s ease;
         }
-        .sidebar-link:hover { background:#D8E9E0; color: #fff; }
+        .sidebar-link:hover { background:#C3DACD; color: #fff; }
         .sidebar-link.active {
             background: rgba(235,110,0, 0.12);
             color: #EB6E00;
@@ -32,7 +32,7 @@
         /* ——— Sidebar administrateur ——— */
         .admin-sidebar {
             width: 18rem;
-            background:#D8E9E0;
+            background:#C3DACD;
             border-right: 1px solid rgba(235,110,0, 0.12);
             box-shadow: 4px 0 24px rgba(14,59,42, 0.35);
         }
@@ -84,13 +84,13 @@
             margin-bottom: 1px;
         }
         .admin-sidebar .nav-row:hover {
-            background: rgba(216,233,224, 0.04);
-            color: #F3F8F5;
+            background: rgba(195,218,205, 0.04);
+            color: #E6F0EA;
         }
         .admin-sidebar .nav-row.is-active {
             font-weight: 600;
             background: rgba(235,110,0, 0.08);
-            color: #F7C396;
+            color: #FFFFFF;
             box-shadow: inset 3px 0 0 #EB6E00;
         }
         .admin-sidebar .nav-row-icon {
@@ -100,7 +100,7 @@
             align-items: center;
             justify-content: center;
             border-radius: 0.55rem;
-            background: rgba(216,233,224, 0.85);
+            background: rgba(195,218,205, 0.85);
             border: 1px solid rgba(36,80,61, 0.35);
             flex-shrink: 0;
             font-size: 0.8rem;
@@ -132,39 +132,39 @@
         .admin-sidebar .user-card {
             border-radius: 0.75rem;
             padding: 0.65rem 0.75rem;
-            background: rgba(216,233,224, 0.55);
+            background: rgba(195,218,205, 0.55);
             border: 1px solid rgba(36,80,61, 0.35);
         }
         .admin-sidebar .user-avatar {
             box-shadow: 0 0 0 2px rgba(235,110,0, 0.35), 0 4px 12px rgba(14,59,42, 0.25);
         }
         /* ── Light mode: body & fond ──────────────────── */
-        html:not(.dark) body                    { background-color:#D8E9E0!important; color:#0E3B2A!important; }
-        html:not(.dark) .text-white             { color:#0E3B2A!important; }
-        html:not(.dark) .text-slate-100         { color:#0E3B2A!important; }
-        html:not(.dark) .text-slate-200         { color:#0E3B2A!important; }
-        html:not(.dark) .text-slate-300         { color:#24503D!important; }
-        html:not(.dark) .text-slate-400         { color:#24503D!important; }
+        html:not(.dark) body                    { background-color:#C3DACD!important; color:#111111!important; }
+        html:not(.dark) .text-white             { color:#111111!important; }
+        html:not(.dark) .text-slate-100         { color:#111111!important; }
+        html:not(.dark) .text-slate-200         { color:#111111!important; }
+        html:not(.dark) .text-slate-300         { color:#333333!important; }
+        html:not(.dark) .text-slate-400         { color:#333333!important; }
         html:not(.dark) .text-slate-500         { color:#557466!important; }
-        html:not(.dark) .text-slate-600         { color:#24503D!important; }
-        html:not(.dark) .bg-green-950           { background-color:#D8E9E0!important; }
-        html:not(.dark) .bg-green-900           { background-color:#D8E9E0!important; }
-        html:not(.dark) .bg-slate-800           { background-color:#F3F8F5!important; }
-        html:not(.dark) .bg-slate-700           { background-color:#D8E9E0!important; }
+        html:not(.dark) .text-slate-600         { color:#333333!important; }
+        html:not(.dark) .bg-green-950           { background-color:#C3DACD!important; }
+        html:not(.dark) .bg-green-900           { background-color:#C3DACD!important; }
+        html:not(.dark) .bg-slate-800           { background-color:#E6F0EA!important; }
+        html:not(.dark) .bg-slate-700           { background-color:#C3DACD!important; }
         html:not(.dark) .border-slate-800       { border-color:#8AA99B!important; }
         html:not(.dark) .border-slate-700       { border-color:#8AA99B!important; }
         html:not(.dark) .border-slate-700\/70   { border-color:rgba(14,59,42,0.1)!important; }
-        html:not(.dark) .bg-green-900\/80       { background-color:rgba(216,233,224, 0.97)!important; }
+        html:not(.dark) .bg-green-900\/80       { background-color:rgba(195,218,205, 0.97)!important; }
         html:not(.dark) .bg-slate-800\/70       { background-color:rgba(14,59,42,0.05)!important; }
         html:not(.dark) .bg-slate-700\/70       { background-color:rgba(14,59,42,0.06)!important; }
         html:not(.dark) .hover\:bg-slate-700\/70:hover { background-color:rgba(14,59,42,0.08)!important; }
         /* ── Light mode: sidebar non-admin ──────────── */
-        html:not(.dark) .sidebar-link              { color:#24503D; }
-        html:not(.dark) .sidebar-link:hover        { background:rgba(14,59,42,0.04); color:#0E3B2A; }
+        html:not(.dark) .sidebar-link              { color:#333333; }
+        html:not(.dark) .sidebar-link:hover        { background:rgba(14,59,42,0.04); color:#111111; }
         html:not(.dark) .sidebar-link.active       { background:rgba(235,110,0,0.1); color:#B85600; }
         /* ── Light mode: sidebar admin ───────────────── */
         html:not(.dark) .admin-sidebar {
-            background:#D8E9E0;
+            background:#C3DACD;
             border-right-color:#8AA99B;
             box-shadow:4px 0 24px rgba(14,59,42,0.05);
         }
@@ -176,11 +176,11 @@
         html:not(.dark) .admin-sidebar .nav-section-title::after {
             background:rgba(14,59,42, 0.07);
         }
-        html:not(.dark) .admin-sidebar .nav-row                   { color:#24503D; }
-        html:not(.dark) .admin-sidebar .nav-row:hover             { background:rgba(14,59,42,0.04); color:#0E3B2A; }
+        html:not(.dark) .admin-sidebar .nav-row                   { color:#333333; }
+        html:not(.dark) .admin-sidebar .nav-row:hover             { background:rgba(14,59,42,0.04); color:#111111; }
         html:not(.dark) .admin-sidebar .nav-row.is-active         { background:rgba(235,110,0, 0.07); color:#B85600; box-shadow:inset 3px 0 0 #EB6E00; }
-        html:not(.dark) .admin-sidebar .nav-row-icon              { background:rgba(14,59,42,0.05); border-color:rgba(14,59,42,0.1); color:#24503D; }
-        html:not(.dark) .admin-sidebar .nav-row:hover .nav-row-icon { background:rgba(14,59,42,0.08); border-color:rgba(14,59,42,0.14); color:#0E3B2A; }
+        html:not(.dark) .admin-sidebar .nav-row-icon              { background:rgba(14,59,42,0.05); border-color:rgba(14,59,42,0.1); color:#333333; }
+        html:not(.dark) .admin-sidebar .nav-row:hover .nav-row-icon { background:rgba(14,59,42,0.08); border-color:rgba(14,59,42,0.14); color:#111111; }
         html:not(.dark) .admin-sidebar .nav-row.is-active .nav-row-icon { background:rgba(235,110,0,0.14); border-color:rgba(235,110,0,0.3); color:#B85600; }
         html:not(.dark) .admin-sidebar-footer { background:rgba(255, 255, 255, 0.45); border-top-color:rgba(14,59,42,0.07); }
         html:not(.dark) .admin-sidebar .user-card { background:rgba(14,59,42,0.04); border-color:rgba(14,59,42,0.1); }
@@ -194,36 +194,36 @@
         html:not(.dark) .border-white\/10 { border-color:rgba(14,59,42,0.1)!important; }
         html:not(.dark) .divide-slate-800>*+* { border-color:#8AA99B!important; }
         /* ── Light mode: toast messages ──────────────── */
-        html:not(.dark) .bg-emerald-500\/15 { background-color:rgba(216,233,224,0.6)!important; }
-        html:not(.dark) .border-emerald-400\/40 { border-color:rgba(0,135,79,0.4)!important; }
+        html:not(.dark) .bg-emerald-500\/15 { background-color:rgba(195,218,205,0.6)!important; }
+        html:not(.dark) .border-emerald-400\/40 { border-color:rgba(0,107,63,0.4)!important; }
         html:not(.dark) .bg-red-900\/40 { background-color:rgba(255,228,228,0.6)!important; }
 
         /* Menu utilisateur (barre du haut) */
         /* Aux couleurs du site : vert forêt, orange ivoirien, ambre, crème. */
-        .um { --um-forest: #00874F; --um-deep: #00874F; --um-teal: #00874F; --um-orange: #EB6E00; --um-amber: #EB6E00; --um-ink: #0E3B2A; --um-soft: #24503D; --um-line: #D8E9E0; --um-cream: #F3F8F5; position: relative; }
+        .um { --um-forest: #006B3F; --um-deep: #006B3F; --um-teal: #006B3F; --um-orange: #EB6E00; --um-amber: #EB6E00; --um-ink: #111111; --um-soft: #333333; --um-line: #C3DACD; --um-cream: #E6F0EA; position: relative; }
         .um-trigger { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px 0 4px; border: 1px solid var(--um-line); border-radius: 999px; background: #fff; color: var(--um-ink); cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
-        .um-trigger:hover, .um.is-open .um-trigger { background: var(--um-cream); border-color: #F7C396; box-shadow: 0 10px 24px -16px rgba(0,135,79,.55); }
+        .um-trigger:hover, .um.is-open .um-trigger { background: var(--um-cream); border-color: #EB6E00; box-shadow: 0 10px 24px -16px rgba(0,107,63,.55); }
         .um-trigger:focus-visible { outline: 3px solid rgba(235,110,0,.45); outline-offset: 2px; }
         .um-av { position: relative; width: 38px; height: 38px; flex: none; padding: 2px; border-radius: 999px; background: var(--um-orange); }
         .um-av > span { width: 100%; height: 100%; border-radius: inherit; border: 2px solid #fff; background: var(--um-forest); color: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 12.5px; font-weight: 800; letter-spacing: .04em; }
         .um-av img { width: 100%; height: 100%; object-fit: cover; }
-        .um-av::after { content: ''; position: absolute; right: 0; bottom: 0; width: 10px; height: 10px; border-radius: 999px; background: #00874F; border: 2px solid #fff; }
+        .um-av::after { content: ''; position: absolute; right: 0; bottom: 0; width: 10px; height: 10px; border-radius: 999px; background: #006B3F; border: 2px solid #fff; }
         .um-av.is-lg { width: 58px; height: 58px; }
         .um-av.is-lg > span { font-size: 19px; border-color: rgba(255,255,255,.9); }
         .um-av.is-lg::after { width: 13px; height: 13px; border-color: var(--um-deep); }
         .um-who { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; max-width: 170px; }
         .um-who b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 800; color: var(--um-ink); }
         .um-who small { margin-top: 2px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--um-orange); }
-        .um-chev { width: 24px; height: 24px; border-radius: 999px; background: #F3F8F5; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: var(--um-soft); transition: transform .25s ease, background .2s ease; }
+        .um-chev { width: 24px; height: 24px; border-radius: 999px; background: #E6F0EA; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: var(--um-soft); transition: transform .25s ease, background .2s ease; }
         .um.is-open .um-chev { transform: rotate(180deg); background: var(--um-amber); color: var(--um-ink); }
 
         .um-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; width: 320px; max-width: calc(100vw - 24px); padding: 8px; border: 1px solid var(--um-line); border-radius: 24px; background: rgba(255,255,255,.96); backdrop-filter: blur(14px); box-shadow: 0 30px 60px -28px rgba(14,59,42,.45), 0 2px 6px rgba(14,59,42,.05); transform-origin: top right; animation: um-in .22s cubic-bezier(.2,.9,.3,1.2); }
         .um-panel[hidden] { display: none; }
         @keyframes um-in { from { opacity: 0; transform: translateY(-6px) scale(.96); } to { opacity: 1; transform: none; } }
         /* En-tête : aplat vert forêt + motifs ivoiriens au trait (partials.ivorian-motifs), lisière kita en bas. */
-        .um-head { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 18px 16px 26px; border-radius: 18px; color: #fff; background: #00874F; }
+        .um-head { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 18px 16px 26px; border-radius: 18px; color: #fff; background: #006B3F; }
         .um-head .ivm-g { opacity: .2 !important; }
-        .um-head .ivm-g > * { stroke: #F7C396 !important; }
+        .um-head .ivm-g > * { stroke: #FFFFFF !important; }
         .um-head .ivm-band { height: 8px; }
         .um-head > .um-av, .um-head > .um-head__txt { position: relative; z-index: 2; }
         .um-head__txt { min-width: 0; }
@@ -233,7 +233,7 @@
         .um-badge i { font-size: 10px; }
         .um-list { display: grid; gap: 2px; padding: 8px 0 4px; }
         .um-sep { height: 1px; margin: 4px 10px; background: var(--um-line); }
-        .um-item { --t: 0,135,79; display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 14px; background: none; color: var(--um-ink); text-align: left; text-decoration: none; cursor: pointer; transition: background .18s ease; }
+        .um-item { --t: 0,107,63; display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 14px; background: none; color: var(--um-ink); text-align: left; text-decoration: none; cursor: pointer; transition: background .18s ease; }
         .um-ic { width: 38px; height: 38px; flex: none; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: rgba(var(--t), .1); color: rgb(var(--t)); font-size: 15px; transition: background .18s ease, color .18s ease, transform .18s ease; }
         .um-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
         .um-txt b { font-size: 14px; font-weight: 700; }
@@ -247,10 +247,10 @@
         body.adm header.sticky .um-out { color: #be123c !important; }
         body.adm header.sticky .um-out:hover, body.adm header.sticky .um-out:focus-visible { color: #fff !important; }
 
-        html.dark .um { --um-ink: #F3F8F5; --um-soft: #8AA99B; --um-line: #00874F; --um-cream: #00874F; }
-        html.dark .um-trigger, html.dark .um-panel { background: #006B3F; }
+        html.dark .um { --um-ink: #E6F0EA; --um-soft: #8AA99B; --um-line: #006B3F; --um-cream: #006B3F; }
+        html.dark .um-trigger, html.dark .um-panel { background: #00552F; }
         html.dark .um-chev { background: rgba(255,255,255,.08); }
-        html.dark .um-av > span, html.dark .um-av::after { border-color: #006B3F; }
+        html.dark .um-av > span, html.dark .um-av::after { border-color: #00552F; }
         html.dark .um-out { background: rgba(225,29,72,.12); border-color: rgba(225,29,72,.35); color: #fda4af; }
         @media (max-width: 640px) {
             .um-trigger { padding: 0 4px; gap: 0; border-color: transparent; background: transparent; }
@@ -491,6 +491,11 @@
                    class="nav-row {{ request()->routeIs('admin.home-banners.*') ? 'is-active' : '' }}">
                     <span class="nav-row-icon"><i class="fas fa-rectangle-ad"></i></span>
                     <span>Bannières publicitaires</span>
+                </a>
+                <a href="{{ route('admin.administration.section-banners') }}"
+                   class="nav-row {{ request()->routeIs('admin.administration.section-banners*') ? 'is-active' : '' }}">
+                    <span class="nav-row-icon"><i class="fas fa-panorama"></i></span>
+                    <span>Bannières des sections</span>
                 </a>
                 <a href="{{ route('admin.qr-codes.index') }}"
                    class="nav-row {{ request()->routeIs('admin.qr-codes.*') ? 'is-active' : '' }}">
@@ -1105,7 +1110,7 @@
                     $schedulerStale = ! $schedulerLastRun || \Illuminate\Support\Carbon::parse($schedulerLastRun)->lt(now()->subMinutes(15));
                 @endphp
                 @if($schedulerStale)
-                    <div class="mb-4 p-3 rounded-lg border text-sm flex items-start gap-2" style="background:#F3F8F5;border-color:#F7C396;color:#B85600;">
+                    <div class="mb-4 p-3 rounded-lg border text-sm flex items-start gap-2" style="background:#E6F0EA;border-color:#C3DACD;color:#B85600;">
                         <i class="fas fa-triangle-exclamation mt-0.5"></i>
                         <span><strong>Tâches planifiées arrêtées.</strong> Le cron <code>php artisan schedule:run</code> ne tourne pas sur le serveur
                         {{ $schedulerLastRun ? '(dernière exécution '.\Illuminate\Support\Carbon::parse($schedulerLastRun)->locale('fr')->diffForHumans().')' : '(aucune exécution enregistrée)' }} :

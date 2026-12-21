@@ -7,24 +7,24 @@
     <title>{{ $offer->name }}@if($company) — {{ $company->name }}@endif — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    @include('partials.icon-styles')
     @if($offer->mode === 'chauffeur')<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">@endif
     <style>
         html { scroll-behavior: smooth; }
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
-        .tx-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: #F3F8F5; }
-        .tx-seg label { position: relative; text-align: center; padding: 9px 6px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; color: #24503D; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
+        .tx-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: #E6F0EA; }
+        .tx-seg label { position: relative; text-align: center; padding: 9px 6px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; color: #333333; }
         .tx-seg input { position: absolute; opacity: 0; }
         .tx-seg label:has(input:checked) { background: #fff; color: #B85600; box-shadow: 0 2px 8px rgba(14,59,42,.12); }
         .tx-seg label:has(input:focus-visible) { outline: 3px solid #EB6E00; }
-        .tx-map { height: 260px; border-radius: 16px; border: 1px solid #D8E9E0; z-index: 0; }
-        .tx-trip { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 12px; margin-top: 6px; border: 1.5px solid #D8E9E0; border-radius: 14px; background: #fff; cursor: pointer; font-size: 13px; }
-        .tx-trip:has(input:checked) { border-color: #EB6E00; background: #F3F8F5; }
+        .tx-map { height: 260px; border-radius: 16px; border: 1px solid #C3DACD; z-index: 0; }
+        .tx-trip { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 12px; margin-top: 6px; border: 1.5px solid #C3DACD; border-radius: 14px; background: #fff; cursor: pointer; font-size: 13px; }
+        .tx-trip:has(input:checked) { border-color: #EB6E00; background: #E6F0EA; }
         .tx-trip input { position: absolute; opacity: 0; }
         .tx-trip.is-full { opacity: .5; cursor: not-allowed; }
-        .tx-bus { display: grid; gap: 6px; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid #D8E9E0; }
-        .tx-seat { height: 38px; border-radius: 10px 10px 6px 6px; border: 1.5px solid #D8E9E0; background: #F3F8F5; color: #00874F; font-size: 12px; font-weight: 800; cursor: pointer; }
-        .tx-seat:disabled { background: #F3F8F5; border-color: #D8E9E0; color: #8AA99B; cursor: not-allowed; }
+        .tx-bus { display: grid; gap: 6px; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid #C3DACD; }
+        .tx-seat { height: 38px; border-radius: 10px 10px 6px 6px; border: 1.5px solid #C3DACD; background: #E6F0EA; color: #006B3F; font-size: 12px; font-weight: 800; cursor: pointer; }
+        .tx-seat:disabled { background: #E6F0EA; border-color: #C3DACD; color: #8AA99B; cursor: not-allowed; }
         .tx-seat.is-on { background: #EB6E00; border-color: #EB6E00; color: #fff; }
         .tx-seat:focus-visible { outline: 3px solid #EB6E00; outline-offset: 1px; }
         .tx-aisle { visibility: hidden; }
@@ -180,7 +180,7 @@
                             <input id="tx-start" type="datetime-local" name="starts_at" required min="{{ $min }}" value="{{ old('starts_at', $def) }}" class="tp-input">
                             <div id="tx-flight-wrap"><label for="tx-flight" class="tp-label">{{ __('Numéro de vol') }}</label>
                                 <input id="tx-flight" name="flight_number" maxlength="12" value="{{ old('flight_number') }}" class="tp-input uppercase" placeholder="AF702"></div>
-                            <label class="tp-extra mt-3"><input type="checkbox" name="round_trip" value="1" id="tx-rt" @checked(old('round_trip'))><span>{{ __('Aller-retour') }}@if($offer->round_trip_discount_percent) <small class="text-[#00874F] font-bold">−{{ $offer->round_trip_discount_percent }} %</small>@endif</span><span></span></label>
+                            <label class="tp-extra mt-3"><input type="checkbox" name="round_trip" value="1" id="tx-rt" @checked(old('round_trip'))><span>{{ __('Aller-retour') }}@if($offer->round_trip_discount_percent) <small class="text-[#006B3F] font-bold">−{{ $offer->round_trip_discount_percent }} %</small>@endif</span><span></span></label>
                             <div id="tx-return" hidden><label for="tx-ret" class="tp-label">{{ __('Retour le') }}</label><input id="tx-ret" type="datetime-local" name="return_at" min="{{ $min }}" value="{{ old('return_at') }}" class="tp-input"></div>
                         @elseif($offer->mode === 'chauffeur')
                             <div class="tx-seg" role="radiogroup" aria-label="{{ __('Formule') }}">
@@ -215,7 +215,7 @@
                             </div>
                             <span class="tp-label">{{ __('Vos sièges') }}</span>
                             <div class="tx-bus" id="tx-bus" data-url="{{ route('transport-offer.seats', [$offer->slug, '__T__']) }}" role="group" aria-label="{{ __('Plan des sièges') }}"></div>
-                            <p class="tp-note"><span class="inline-block w-3 h-3 rounded bg-[#F3F8F5] border border-[#D8E9E0] align-middle"></span> {{ __('libre') }} · <span class="inline-block w-3 h-3 rounded bg-[#F3F8F5] align-middle"></span> {{ __('pris') }} · <span class="inline-block w-3 h-3 rounded bg-[#EB6E00] align-middle"></span> {{ __('votre choix') }}</p>
+                            <p class="tp-note"><span class="inline-block w-3 h-3 rounded bg-[#E6F0EA] border border-[#C3DACD] align-middle"></span> {{ __('libre') }} · <span class="inline-block w-3 h-3 rounded bg-[#E6F0EA] align-middle"></span> {{ __('pris') }} · <span class="inline-block w-3 h-3 rounded bg-[#EB6E00] align-middle"></span> {{ __('votre choix') }}</p>
                             <div id="tx-seat-inputs"></div>
                         @endif
 
@@ -240,7 +240,7 @@
                         @if($errors->transport->any())<p class="tp-err">{{ $errors->transport->first() }}</p>@endif
                         <p class="tp-err hidden" id="tx-err"></p>
                         <button type="submit" class="tp-submit" id="tx-submit"><i class="fas fa-lock mr-1.5" aria-hidden="true"></i><span id="tx-label">{{ __('Réserver') }}</span></button>
-                        @if($offer->cancellationLabel())<p class="tp-note"><x-icon name="restart" class="text-[#00874F] mr-1" />{{ $offer->cancellationLabel() }}.</p>@endif
+                        @if($offer->cancellationLabel())<p class="tp-note"><x-icon name="restart" class="text-[#006B3F] mr-1" />{{ $offer->cancellationLabel() }}.</p>@endif
                     </form>
                 @endif
                 </div>

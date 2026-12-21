@@ -286,7 +286,7 @@
 
 <style>
     /* Icône choisie : orange plein (le thème admin force les fonds ardoise). */
-    .vt-icon__box { width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid #D8E9E0; background: #fff; color: #B85600; display: flex; align-items: center; justify-content: center; transition: background .15s ease, border-color .15s ease; }
+    .vt-icon__box { width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid #C3DACD; background: #fff; color: #B85600; display: flex; align-items: center; justify-content: center; transition: background .15s ease, border-color .15s ease; }
     .vt-icon:hover .vt-icon__box { border-color: #EB6E00; }
     .vt-icon input:checked + span { background: #EB6E00 !important; border-color: #EB6E00 !important; color: #fff !important; }
     .vt-icon input:focus-visible + span { outline: 3px solid #EB6E00; outline-offset: 2px; }

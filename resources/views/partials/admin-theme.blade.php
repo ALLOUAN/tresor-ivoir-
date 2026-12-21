@@ -1,23 +1,23 @@
 {{--
     Thème de l'administration — aux couleurs du logo, en aplats (aucun dégradé).
-    Palette du logo : vert forêt #00874F · vert feuille #00874F · sarcelle #00874F · orange soleil #EB6E00 / #EB6E00
-                      ambre #EB6E00 · or #EB6E00 · crème #F3F8F5 · noir chaud #0E3B2A.
+    Palette du logo : vert forêt #006B3F · vert feuille #006B3F · sarcelle #006B3F · orange soleil #EB6E00 / #EB6E00
+                      ambre #EB6E00 · or #EB6E00 · crème #E6F0EA · noir chaud #0E3B2A.
     Appliqué seulement au rôle admin (body.adm) ; remplace le pont de thème beige pour ce rôle.
 --}}
 <style>
     html:not(.dark) body.adm {
-        --adm-forest: #00874F; --adm-forest-hover: #00874F; --adm-forest-deep: #00874F;
-        --adm-leaf: #00874F; --adm-teal: #00874F; --adm-orange: #EB6E00; --adm-orange-hover: #EB6E00; --adm-orange-text: #EB6E00;
-        --adm-amber: #EB6E00; --adm-gold: #EB6E00; --adm-cream: #F3F8F5; --adm-page: #F3F8F5; --adm-surface: #ffffff; --adm-tint: #F3F8F5;
-        --adm-line: #F7C396; --adm-ink: #0E3B2A; --adm-soft: #B85600;
+        --adm-forest: #006B3F; --adm-forest-hover: #006B3F; --adm-forest-deep: #006B3F;
+        --adm-leaf: #006B3F; --adm-teal: #006B3F; --adm-orange: #EB6E00; --adm-orange-hover: #EB6E00; --adm-orange-text: #EB6E00;
+        --adm-amber: #EB6E00; --adm-gold: #EB6E00; --adm-cream: #E6F0EA; --adm-page: #E6F0EA; --adm-surface: #ffffff; --adm-tint: #E6F0EA;
+        --adm-line: #C3DACD; --adm-ink: #111111; --adm-soft: #B85600;
         background-color: var(--adm-page) !important; color: var(--adm-ink) !important;
     }
 
     /* ── Barre latérale : vert forêt uni, texte crème, repère ambre ─────────────────────────────── */
     /* Même fond que la carte d'accueil du tableau de bord : vert forêt profond + motifs ivoiriens discrets. */
-    html:not(.dark) body.adm .admin-sidebar { background: #00874F; border-right: 0; box-shadow: none; }
+    html:not(.dark) body.adm .admin-sidebar { background: #006B3F; border-right: 0; box-shadow: none; }
     html:not(.dark) body.adm .admin-sidebar > .ivm .ivm-g { opacity: .05 !important; }
-    html:not(.dark) body.adm .admin-sidebar > .ivm .ivm-g > * { stroke: #D8E9E0 !important; }
+    html:not(.dark) body.adm .admin-sidebar > .ivm .ivm-g > * { stroke: #C3DACD !important; }
     html:not(.dark) body.adm .admin-sidebar > .ivm .ivm-g > circle[fill] { fill: #EB6E00 !important; stroke: #EB6E00 !important; }
     html:not(.dark) body.adm .admin-sidebar > :not(.ivm) { position: relative; z-index: 1; }
 
@@ -26,36 +26,36 @@
     @media (min-width: 1024px) { body.adm-provider .pv-bg { left: 18rem; } }
     body.adm-provider .pv-bg > .ivm .ivm-g { opacity: .05 !important; }
     body.adm-provider .pv-bg > .ivm .ivm-g > :nth-child(odd) { stroke: #B85600 !important; }
-    body.adm-provider .pv-bg > .ivm .ivm-g > :nth-child(even) { stroke: #00874F !important; }
-    html:not(.dark) body.adm .admin-sidebar-brand { background: transparent; border-bottom: 1px solid rgba(243,248,245, .16) !important; }
+    body.adm-provider .pv-bg > .ivm .ivm-g > :nth-child(even) { stroke: #006B3F !important; }
+    html:not(.dark) body.adm .admin-sidebar-brand { background: transparent; border-bottom: 1px solid rgba(230,240,234, .16) !important; }
     html:not(.dark) body.adm .admin-sidebar-brand > div:first-child { background: var(--adm-cream) !important; border-color: var(--adm-gold) !important; }
     html:not(.dark) body.adm .admin-sidebar .text-white,
     html:not(.dark) body.adm .admin-sidebar .text-slate-100 { color: var(--adm-cream) !important; }
     html:not(.dark) body.adm .admin-sidebar .text-slate-500,
     html:not(.dark) body.adm .admin-sidebar .text-slate-400 { color: #DFF0E7 !important; }
     html:not(.dark) body.adm .admin-sidebar .border-slate-800,
-    html:not(.dark) body.adm .admin-sidebar .border-slate-700\/50 { border-color: rgba(243,248,245, .16) !important; }
+    html:not(.dark) body.adm .admin-sidebar .border-slate-700\/50 { border-color: rgba(230,240,234, .16) !important; }
     html:not(.dark) body.adm .admin-sidebar .text-orange-300,
     html:not(.dark) body.adm .admin-sidebar .text-orange-400,
     html:not(.dark) body.adm .admin-sidebar .text-orange-500 { color: var(--adm-amber) !important; }
     html:not(.dark) body.adm .admin-sidebar .role-pill { background: var(--adm-amber); border: 0; box-shadow: none; color: var(--adm-ink) !important; }
     html:not(.dark) body.adm .admin-sidebar .role-pill i { color: var(--adm-ink); }
     html:not(.dark) body.adm .admin-sidebar .nav-section-title { color: var(--adm-amber); font-size: .66rem; letter-spacing: .15em; }
-    html:not(.dark) body.adm .admin-sidebar .nav-section-title::after { background: rgba(243,248,245, .18); }
+    html:not(.dark) body.adm .admin-sidebar .nav-section-title::after { background: rgba(230,240,234, .18); }
     html:not(.dark) body.adm .admin-sidebar .nav-group > summary:hover { color: var(--adm-cream); }
     html:not(.dark) body.adm .admin-sidebar .nav-group > summary:focus-visible { outline-color: var(--adm-amber); }
-    html:not(.dark) body.adm .admin-sidebar .nav-row { color: #D8E9E0; }
-    html:not(.dark) body.adm .admin-sidebar .nav-row:hover { background: #00874F; color: #ffffff; }
+    html:not(.dark) body.adm .admin-sidebar .nav-row { color: #C3DACD; }
+    html:not(.dark) body.adm .admin-sidebar .nav-row:hover { background: #006B3F; color: #ffffff; }
     html:not(.dark) body.adm .admin-sidebar .nav-row.is-active { background: var(--adm-amber); color: var(--adm-ink); box-shadow: none; font-weight: 700; }
-    html:not(.dark) body.adm .admin-sidebar .nav-row-icon { background: rgba(243,248,245, .12); border: 0; color: var(--adm-cream); }
-    html:not(.dark) body.adm .admin-sidebar .nav-row:hover .nav-row-icon { background: rgba(243,248,245, .2); color: #ffffff; }
+    html:not(.dark) body.adm .admin-sidebar .nav-row-icon { background: rgba(230,240,234, .12); border: 0; color: var(--adm-cream); }
+    html:not(.dark) body.adm .admin-sidebar .nav-row:hover .nav-row-icon { background: rgba(230,240,234, .2); color: #ffffff; }
     html:not(.dark) body.adm .admin-sidebar .nav-row.is-active .nav-row-icon { background: var(--adm-ink); color: var(--adm-amber); }
-    html:not(.dark) body.adm .admin-sidebar .nav-scroll { scrollbar-color: rgba(243,248,245, .35) transparent; }
-    html:not(.dark) body.adm .admin-sidebar-footer { background: transparent; border-top: 1px solid rgba(243,248,245, .16); }
+    html:not(.dark) body.adm .admin-sidebar .nav-scroll { scrollbar-color: rgba(230,240,234, .35) transparent; }
+    html:not(.dark) body.adm .admin-sidebar-footer { background: transparent; border-top: 1px solid rgba(230,240,234, .16); }
     html:not(.dark) body.adm .admin-sidebar .user-card { background: var(--adm-forest-deep); border: 0; }
     html:not(.dark) body.adm .admin-sidebar .user-avatar { box-shadow: 0 0 0 2px var(--adm-amber); }
     html:not(.dark) body.adm .admin-sidebar .user-card button,
-    html:not(.dark) body.adm .admin-sidebar .user-card a { background: rgba(243,248,245, .12) !important; border: 0 !important; color: var(--adm-cream) !important; }
+    html:not(.dark) body.adm .admin-sidebar .user-card a { background: rgba(230,240,234, .12) !important; border: 0 !important; color: var(--adm-cream) !important; }
     html:not(.dark) body.adm #sidebar-overlay { background: rgba(14,59,42, .55) !important; }
 
     /* Menu prestataire (liens .sidebar-link et titres de section) : même rendu que les .nav-row de l'admin. */
@@ -63,17 +63,17 @@
         display: flex; align-items: center; gap: .5rem; padding: 1rem .75rem .4rem; margin-top: .15rem;
         font-size: .66rem; font-weight: 700; letter-spacing: .15em; color: var(--adm-amber) !important;
     }
-    html:not(.dark) body.adm .admin-sidebar nav > p.uppercase::after { content: ''; flex: 1; height: 1px; background: rgba(243,248,245, .18); }
+    html:not(.dark) body.adm .admin-sidebar nav > p.uppercase::after { content: ''; flex: 1; height: 1px; background: rgba(230,240,234, .18); }
     html:not(.dark) body.adm .admin-sidebar .sidebar-link {
         gap: .75rem; padding: .4rem .65rem .4rem .5rem; margin-bottom: 1px; border-radius: .75rem;
-        color: #D8E9E0; font-weight: 500; transition: background .18s ease, color .18s ease;
+        color: #C3DACD; font-weight: 500; transition: background .18s ease, color .18s ease;
     }
     html:not(.dark) body.adm .admin-sidebar .sidebar-link > i:first-child {
         width: 2.1rem !important; height: 2.1rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
-        border-radius: .55rem; background: rgba(243,248,245, .12); color: var(--adm-cream); font-size: .8rem;
+        border-radius: .55rem; background: rgba(230,240,234, .12); color: var(--adm-cream); font-size: .8rem;
     }
-    html:not(.dark) body.adm .admin-sidebar .sidebar-link:hover { background: #00874F; color: #ffffff; }
-    html:not(.dark) body.adm .admin-sidebar .sidebar-link:hover > i:first-child { background: rgba(243,248,245, .2); color: #ffffff; }
+    html:not(.dark) body.adm .admin-sidebar .sidebar-link:hover { background: #006B3F; color: #ffffff; }
+    html:not(.dark) body.adm .admin-sidebar .sidebar-link:hover > i:first-child { background: rgba(230,240,234, .2); color: #ffffff; }
     html:not(.dark) body.adm .admin-sidebar .sidebar-link.active { background: var(--adm-amber); color: var(--adm-ink) !important; font-weight: 700; }
     html:not(.dark) body.adm .admin-sidebar .sidebar-link.active > i:first-child { background: var(--adm-ink); color: var(--adm-amber); }
     html:not(.dark) body.adm .admin-sidebar .sidebar-link .text-slate-500,
@@ -99,7 +99,7 @@
     html:not(.dark) body.adm .bg-green-900 { background-color: var(--adm-surface) !important; }
     html:not(.dark) body.adm .bg-green-950\/70 { background-color: var(--adm-tint) !important; }
     html:not(.dark) body.adm .bg-slate-700,
-    html:not(.dark) body.adm .bg-slate-700\/70 { background-color: #F7C396 !important; }
+    html:not(.dark) body.adm .bg-slate-700\/70 { background-color: #FDEFE3 !important; }
     html:not(.dark) body.adm .bg-slate-900 { background-color: var(--adm-tint) !important; }
     html:not(.dark) body.adm .border-slate-800,
     html:not(.dark) body.adm .border-slate-700,
@@ -111,8 +111,8 @@
     html:not(.dark) body.adm .divide-slate-800\/80 > * + * { border-color: var(--adm-line) !important; }
     html:not(.dark) body.adm .text-white,
     html:not(.dark) body.adm .text-slate-100 { color: var(--adm-ink) !important; }
-    html:not(.dark) body.adm .text-slate-200 { color: #0E3B2A !important; }
-    html:not(.dark) body.adm .text-slate-300 { color: #0E3B2A !important; }
+    html:not(.dark) body.adm .text-slate-200 { color: #111111 !important; }
+    html:not(.dark) body.adm .text-slate-300 { color: #111111 !important; }
     html:not(.dark) body.adm .text-slate-400 { color: var(--adm-soft) !important; }
     html:not(.dark) body.adm .text-slate-500 { color: #B85600 !important; }
     html:not(.dark) body.adm .text-slate-600 { color: #EB6E00 !important; }
@@ -129,7 +129,7 @@
     html:not(.dark) body.adm .text-rose-200 { color: #a4223a !important; }
 
     /* cartes et blocs d'état en aplats teintés */
-    html:not(.dark) body.adm .bg-emerald-900\/30 { background-color: #D8E9E0 !important; }
+    html:not(.dark) body.adm .bg-emerald-900\/30 { background-color: #C3DACD !important; }
     html:not(.dark) body.adm .border-emerald-800,
     html:not(.dark) body.adm .border-emerald-500\/30 { border-color: #DFF0E7 !important; }
     html:not(.dark) body.adm .bg-red-900\/30,
@@ -148,10 +148,10 @@
     html:not(.dark) body.adm .text-orange-200,
     html:not(.dark) body.adm .text-orange-100,
     html:not(.dark) body.adm .text-amber-200 { color: #B85600 !important; }
-    html:not(.dark) body.adm [class*="border-orange-500/"] { border-color: #F7C396 !important; }
+    html:not(.dark) body.adm [class*="border-orange-500/"] { border-color: #C3DACD !important; }
     html:not(.dark) body.adm .bg-emerald-500\/20,
     html:not(.dark) body.adm .bg-emerald-500\/15,
-    html:not(.dark) body.adm .bg-emerald-900\/40 { background-color: #D8E9E0 !important; }
+    html:not(.dark) body.adm .bg-emerald-900\/40 { background-color: #C3DACD !important; }
     html:not(.dark) body.adm .text-emerald-200,
     html:not(.dark) body.adm .text-green-200,
     html:not(.dark) body.adm .text-green-300,
@@ -177,12 +177,12 @@
     /* aucun dégradé dans l'administration : bandeaux et tuiles deviennent des aplats */
     html:not(.dark) body.adm [class*="bg-gradient-to-"] { background-image: none !important; }
     html:not(.dark) body.adm .from-green-700,
-    html:not(.dark) body.adm .from-green-500 { background-color: #F7C396 !important; }
-    html:not(.dark) body.adm .from-green-900\/40 { background-color: #D8E9E0 !important; }
-    html:not(.dark) body.adm .from-emerald-900\/40 { background-color: #D8E9E0 !important; }
-    html:not(.dark) body.adm .from-slate-800\/60 { background-color: #F3F8F5 !important; }
+    html:not(.dark) body.adm .from-green-500 { background-color: #FDEFE3 !important; }
+    html:not(.dark) body.adm .from-green-900\/40 { background-color: #C3DACD !important; }
+    html:not(.dark) body.adm .from-emerald-900\/40 { background-color: #C3DACD !important; }
+    html:not(.dark) body.adm .from-slate-800\/60 { background-color: #E6F0EA !important; }
     html:not(.dark) body.adm .from-rose-900\/40 { background-color: #fbe5e4 !important; }
-    html:not(.dark) body.adm .from-orange-900\/40 { background-color: #F3F8F5 !important; }
+    html:not(.dark) body.adm .from-orange-900\/40 { background-color: #E6F0EA !important; }
 
     /* boutons et actions */
     html:not(.dark) body.adm .bg-orange-500,
@@ -196,7 +196,7 @@
     /* formulaires */
     html:not(.dark) body.adm input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
     html:not(.dark) body.adm select,
-    html:not(.dark) body.adm textarea { background-color: #ffffff !important; border-color: #F7C396 !important; color: var(--adm-ink) !important; }
+    html:not(.dark) body.adm textarea { background-color: #ffffff !important; border-color: #C3DACD !important; color: var(--adm-ink) !important; }
     html:not(.dark) body.adm input:focus, html:not(.dark) body.adm select:focus, html:not(.dark) body.adm textarea:focus {
         outline: 2px solid var(--adm-orange); outline-offset: 0; border-color: var(--adm-orange) !important; box-shadow: none !important;
     }
@@ -217,7 +217,7 @@
     html:not(.dark) body.adm main .rounded-xl.border { box-shadow: 0 1px 0 rgba(14,59,42, .04), 0 8px 20px -16px rgba(14,59,42, .35); }
 
     /* messages */
-    html:not(.dark) body.adm #success-toast { background: #D8E9E0 !important; border-color: #DFF0E7 !important; color: var(--adm-forest-deep) !important; box-shadow: 0 10px 24px -12px rgba(14,59,42, .4); }
+    html:not(.dark) body.adm #success-toast { background: #C3DACD !important; border-color: #DFF0E7 !important; color: var(--adm-forest-deep) !important; box-shadow: 0 10px 24px -12px rgba(14,59,42, .4); }
 
     /* ══ Aucun dégradé, nulle part (syntaxes Tailwind v3 et v4) ═══════════════════════════════════ */
     html:not(.dark) body.adm [class*="bg-gradient-to-"],
@@ -232,7 +232,7 @@
     html:not(.dark) body.adm [class*="bg-gradient-to-"]:is([class*="from-orange-4"], [class*="from-orange-5"]) { background-color: var(--adm-orange) !important; }
 
     /* ══ Couleurs : uniquement les aplats du logo ═════════════════════════════════════════════════
-       vert forêt #00874F · vert feuille #00874F · sarcelle #00874F · orange #EB6E00 · ambre #EB6E00 · or #EB6E00 */
+       vert forêt #006B3F · vert feuille #006B3F · sarcelle #006B3F · orange #EB6E00 · ambre #EB6E00 · or #EB6E00 */
     /* rouge / rose (alertes, refus) → orange du logo */
     html:not(.dark) body.adm [class*="text-red-"],
     html:not(.dark) body.adm [class*="text-rose-"],
@@ -246,7 +246,7 @@
     html:not(.dark) body.adm [class*="bg-yellow-"] { background-color: #FDEFE3 !important; }
     html:not(.dark) body.adm [class*="border-red-"],
     html:not(.dark) body.adm [class*="border-rose-"],
-    html:not(.dark) body.adm [class*="border-amber-"] { border-color: #F7C396 !important; }
+    html:not(.dark) body.adm [class*="border-amber-"] { border-color: #C3DACD !important; }
     /* bleu / ciel → sarcelle ; violet → vert feuille ; émeraude / vert → vert forêt */
     html:not(.dark) body.adm [class*="text-blue-"],
     html:not(.dark) body.adm [class*="text-sky-"],
@@ -257,14 +257,14 @@
     html:not(.dark) body.adm [class*="bg-sky-"],
     html:not(.dark) body.adm [class*="bg-cyan-"],
     html:not(.dark) body.adm [class*="bg-indigo-"],
-    html:not(.dark) body.adm [class*="bg-teal-"] { background-color: #D8E9E0 !important; }
+    html:not(.dark) body.adm [class*="bg-teal-"] { background-color: #C3DACD !important; }
     html:not(.dark) body.adm [class*="text-violet-"],
     html:not(.dark) body.adm [class*="text-purple-"] { color: var(--adm-leaf) !important; }
     html:not(.dark) body.adm [class*="bg-violet-"],
-    html:not(.dark) body.adm [class*="bg-purple-"] { background-color: #D8E9E0 !important; }
+    html:not(.dark) body.adm [class*="bg-purple-"] { background-color: #C3DACD !important; }
     html:not(.dark) body.adm [class*="text-emerald-"],
     html:not(.dark) body.adm main [class*="text-green-"] { color: var(--adm-forest) !important; }
-    html:not(.dark) body.adm [class*="bg-emerald-"] { background-color: #D8E9E0 !important; }
+    html:not(.dark) body.adm [class*="bg-emerald-"] { background-color: #C3DACD !important; }
     /* pastilles de compteur pleines (ex. « 3 en attente ») : orange plein */
     html:not(.dark) body.adm span[class~="bg-rose-500"],
     html:not(.dark) body.adm span[class~="bg-red-500"],

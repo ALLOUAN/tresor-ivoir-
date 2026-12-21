@@ -281,20 +281,20 @@
                 <div class="cb-grid mt-2" id="cb_new"></div>
             </div>
             <style>
-                .cb-count { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #F3F8F5; color: #B85600; }
+                .cb-count { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #E6F0EA; color: #B85600; }
                 .cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
                 .cb-grid:empty { display: none; }
-                .cb-item { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 1px solid #D8E9E0; background: #F3F8F5; }
+                .cb-item { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 1px solid #C3DACD; background: #E6F0EA; }
                 .cb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
                 .cb-item.is-new { outline: 2px dashed #EB6E00; outline-offset: -2px; }
-                .cb-item__n { position: absolute; left: 6px; top: 6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: rgba(0,135,79,.85); color: #fff; font-size: 10.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+                .cb-item__n { position: absolute; left: 6px; top: 6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: rgba(0,107,63,.85); color: #fff; font-size: 10.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
                 .cb-item__rm { position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; border: 0; border-radius: 999px; background: rgba(14,59,42,.7); color: #fff; font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
                 .cb-item__rm:hover { background: #b42318; }
                 .cb-drop { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 2px dashed #8AA99B; border-radius: 12px; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
                 .cb-drop:hover { border-color: #EB6E00; background: #FFFFFF; }
                 .cb-drop i { font-size: 20px; color: #EB6E00; }
                 .cb-drop span { display: flex; flex-direction: column; line-height: 1.3; }
-                .cb-drop b { font-size: 13px; color: #0E3B2A; }
+                .cb-drop b { font-size: 13px; color: #111111; }
                 .cb-drop small { font-size: 11px; color: #557466; }
             </style>
 

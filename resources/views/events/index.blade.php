@@ -6,7 +6,7 @@
     <title>{{ __('Événements') }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
         body { font-family: 'Montserrat', sans-serif; }
         .font-serif { font-family: 'Montserrat', serif; }
@@ -49,7 +49,7 @@
         }
         .events-input {
             border: 1px solid rgba(255,255,255,0.10);
-            background: rgba(216,233,224, 0.86);
+            background: rgba(195,218,205, 0.86);
             transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
         }
         .events-input:focus {
@@ -113,7 +113,7 @@
             border-radius: 0.7rem;
             border: 1px solid rgba(235,110,0,0.35);
             background: rgba(235,110,0,0.16);
-            color: #F7C396;
+            color: #FFFFFF;
             font-size: 11px;
             font-weight: 800;
             letter-spacing: 0.02em;
@@ -131,7 +131,7 @@
             border-radius: 0.65rem;
             font-size: 11px;
             font-weight: 800;
-            color: #0E3B2A;
+            color: #111111;
             background: #EB6E00;
             box-shadow: 0 10px 20px rgba(235,110,0,0.28);
             transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
@@ -170,18 +170,18 @@
         }
         html:not(.dark) .events-filter-panel {
             border-color: rgba(14,59,42,0.1);
-            background: rgba(216,233,224, 0.94);
+            background: rgba(195,218,205, 0.94);
             box-shadow: 0 10px 24px rgba(14,59,42,0.06);
         }
         html:not(.dark) .events-input {
             border-color: rgba(14,59,42,0.12);
-            background:#D8E9E0;
-            color: #0E3B2A;
+            background:#C3DACD;
+            color: #111111;
         }
-        html:not(.dark) .events-input::placeholder { color:#24503D; }
+        html:not(.dark) .events-input::placeholder { color:#333333; }
         html:not(.dark) .event-card {
             border-color: rgba(14,59,42,0.1);
-            background: #F3F8F5;
+            background: #E6F0EA;
             box-shadow: 0 10px 24px rgba(14,59,42,0.06);
         }
         html:not(.dark) .event-card:hover {
@@ -190,13 +190,13 @@
         }
         html:not(.dark) .event-cover {
             border-bottom-color: rgba(14,59,42,0.08);
-            background:#D8E9E0;
+            background:#C3DACD;
         }
         html:not(.dark) .event-cover::after {
             background: rgba(255, 255, 255, 0.39);
         }
         html:not(.dark) .event-cover-missing {
-            background: rgba(216,233,224,0.95);
+            background: rgba(195,218,205,0.95);
         }
         html:not(.dark) .event-cta-row {
             border-color: rgba(14,59,42,0.08);

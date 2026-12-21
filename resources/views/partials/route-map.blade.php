@@ -24,7 +24,7 @@
          data-lat="{{ $lat }}" data-lng="{{ $lng }}" data-name="{{ $name }}" data-accent="{{ $accent }}"
          data-route-url="{{ route('directions.route', [$type, $slug]) }}">
         <div class="relative">
-            <div data-route-canvas class="w-full bg-[#F3F8F5]" style="height:{{ $height }};"></div>
+            <div data-route-canvas class="w-full bg-[#E6F0EA]" style="height:{{ $height }};"></div>
 
             {{-- Bandeau de navigation, visible pendant le suivi --}}
             <div data-track-panel hidden
@@ -67,7 +67,7 @@
     @once
     <style>
         [data-route-map] [data-route-mode][aria-pressed="true"] { background: #0E3B2A; color: #fff; }
-        [data-route-map] [data-route-mode][aria-pressed="false"] { background: #fff; color: #24503D; }
+        [data-route-map] [data-route-mode][aria-pressed="false"] { background: #fff; color: #333333; }
         .ti-me { position: relative; width: 22px; height: 22px; }
         .ti-me__dot { position: absolute; inset: 3px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(14,59,42,.4); }
         .ti-me__pulse { position: absolute; inset: -8px; border-radius: 50%; background: rgba(26,115,232,.25); animation: ti-pulse 2s ease-out infinite; }

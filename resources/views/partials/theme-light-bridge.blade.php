@@ -1,8 +1,8 @@
 <style>
     html:not(.dark) {
-        --ti-bg: #D8E9E0;
-        --ti-surface-1: #F3F8F5;
-        --ti-surface-2: #D8E9E0;
+        --ti-bg: #C3DACD;
+        --ti-surface-1: #E6F0EA;
+        --ti-surface-2: #C3DACD;
         --ti-surface-3: #8AA99B;
         --ti-text-1: #0E3B2A;
         --ti-text-2: #0E3B2A;
@@ -12,9 +12,9 @@
         --ti-border-2: #8AA99B;
     }
     html:not(.dark) body { background:var(--ti-bg) !important; color:var(--ti-text-1) !important; }
-    html:not(.dark) .text-white { color:#0E3B2A !important; }
+    html:not(.dark) .text-white { color:#111111 !important; }
     html:not(.dark) .text-gray-100,
-    html:not(.dark) .text-slate-100 { color:#0E3B2A !important; }
+    html:not(.dark) .text-slate-100 { color:#111111 !important; }
     html:not(.dark) .text-gray-200,
     html:not(.dark) .text-slate-200 { color:var(--ti-text-2) !important; }
     html:not(.dark) .text-gray-300,
@@ -22,24 +22,24 @@
     html:not(.dark) .text-gray-400,
     html:not(.dark) .text-slate-400 { color:var(--ti-text-4) !important; }
     html:not(.dark) .text-gray-500,
-    html:not(.dark) .text-slate-500 { color:#24503D !important; }
+    html:not(.dark) .text-slate-500 { color:#333333 !important; }
     html:not(.dark) .text-gray-600,
-    html:not(.dark) .text-slate-600 { color:#24503D !important; }
+    html:not(.dark) .text-slate-600 { color:#333333 !important; }
     html:not(.dark) .text-zinc-100,
     html:not(.dark) .text-neutral-100,
-    html:not(.dark) .text-stone-100 { color:#0E3B2A !important; }
+    html:not(.dark) .text-stone-100 { color:#111111 !important; }
     html:not(.dark) .text-zinc-200,
     html:not(.dark) .text-neutral-200,
-    html:not(.dark) .text-stone-200 { color:#0E3B2A !important; }
+    html:not(.dark) .text-stone-200 { color:#111111 !important; }
     html:not(.dark) .text-zinc-300,
     html:not(.dark) .text-neutral-300,
-    html:not(.dark) .text-stone-300 { color:#24503D !important; }
+    html:not(.dark) .text-stone-300 { color:#333333 !important; }
     html:not(.dark) .text-zinc-400,
     html:not(.dark) .text-neutral-400,
-    html:not(.dark) .text-stone-400 { color:#24503D !important; }
+    html:not(.dark) .text-stone-400 { color:#333333 !important; }
     html:not(.dark) .text-zinc-500,
     html:not(.dark) .text-neutral-500,
-    html:not(.dark) .text-stone-500 { color:#24503D !important; }
+    html:not(.dark) .text-stone-500 { color:#333333 !important; }
     html:not(.dark) .text-zinc-600,
     html:not(.dark) .text-neutral-600,
     html:not(.dark) .text-stone-600,
@@ -49,12 +49,12 @@
     html:not(.dark) .text-slate-800,
     html:not(.dark) .text-zinc-800,
     html:not(.dark) .text-neutral-800,
-    html:not(.dark) .text-stone-800 { color:#24503D !important; }
+    html:not(.dark) .text-stone-800 { color:#333333 !important; }
     html:not(.dark) .text-gray-900,
     html:not(.dark) .text-slate-900,
     html:not(.dark) .text-zinc-900,
     html:not(.dark) .text-neutral-900,
-    html:not(.dark) .text-stone-900 { color:#0E3B2A !important; }
+    html:not(.dark) .text-stone-900 { color:#111111 !important; }
     /* Accent colors: avoid low contrast on light background */
     html:not(.dark) .text-orange-200,
     html:not(.dark) .text-orange-200\/90,
@@ -87,12 +87,12 @@
     html:not(.dark) .text-orange-400\/60 { color:#B85600 !important; }
     html:not(.dark) .text-gold-500\/50,
     html:not(.dark) .text-orange-500\/50 { color:#B85600 !important; }
-    html:not(.dark) .text-dark-400 { color:#24503D !important; }
+    html:not(.dark) .text-dark-400 { color:#333333 !important; }
     html:not(.dark) .text-dark-500 { color:#557466 !important; }
     html:not(.dark) .text-emerald-200,
-    html:not(.dark) .text-emerald-300 { color:#00874F !important; }
+    html:not(.dark) .text-emerald-300 { color:#006B3F !important; }
     html:not(.dark) .text-emerald-400,
-    html:not(.dark) .text-emerald-400\/90 { color:#00874F !important; }
+    html:not(.dark) .text-emerald-400\/90 { color:#006B3F !important; }
     html:not(.dark) .text-red-200,
     html:not(.dark) .text-rose-200 { color:#991b1b !important; }
     html:not(.dark) .text-red-400,
@@ -101,7 +101,7 @@
     html:not(.dark) .placeholder-slate-500::placeholder,
     html:not(.dark) .placeholder-gray-600::placeholder,
     html:not(.dark) .placeholder-slate-600::placeholder { color:#557466 !important; }
-    html:not(.dark) .hover\:text-white:hover { color:#0E3B2A !important; }
+    html:not(.dark) .hover\:text-white:hover { color:#111111 !important; }
     html:not(.dark) a.text-orange-400,
     html:not(.dark) a.text-gold-400,
     html:not(.dark) a.text-orange-400 { color:#B85600 !important; }
@@ -118,11 +118,11 @@
     html:not(.dark) .bg-white\/\[0\.03\] { background-color:rgba(14,59,42,0.03) !important; }
     html:not(.dark) .bg-white\/2 { background-color:rgba(14,59,42,0.02) !important; }
     html:not(.dark) .bg-white\/10 { background-color:rgba(14,59,42,0.06) !important; }
-    html:not(.dark) .bg-green-950\/50 { background-color:rgba(216,233,224, 0.82) !important; }
-    html:not(.dark) .bg-green-950\/55 { background-color:rgba(216,233,224, 0.86) !important; }
+    html:not(.dark) .bg-green-950\/50 { background-color:rgba(195,218,205, 0.82) !important; }
+    html:not(.dark) .bg-green-950\/55 { background-color:rgba(195,218,205, 0.86) !important; }
     html:not(.dark) .bg-green-950,
     html:not(.dark) .bg-dark-900 { background-color:var(--ti-bg) !important; }
-    html:not(.dark) .bg-dark-900\/60 { background-color:rgba(216,233,224, 0.82) !important; }
+    html:not(.dark) .bg-dark-900\/60 { background-color:rgba(195,218,205, 0.82) !important; }
     html:not(.dark) .bg-green-900 { background-color:var(--ti-surface-1) !important; }
     html:not(.dark) .bg-slate-800,
     html:not(.dark) .bg-dark-800 { background-color:var(--ti-surface-2) !important; }
@@ -133,7 +133,7 @@
     html:not(.dark) .bg-dark-700\/40 { background-color:rgba(14,59,42,0.05) !important; }
     html:not(.dark) .bg-dark-700\/50 { background-color:rgba(14,59,42,0.06) !important; }
     html:not(.dark) .hover\:bg-dark-700\/80:hover { background-color:rgba(14,59,42,0.08) !important; }
-    html:not(.dark) .bg-dark-600 { background-color:#D8E9E0 !important; }
+    html:not(.dark) .bg-dark-600 { background-color:#C3DACD !important; }
     html:not(.dark) .bg-slate-700 { background-color:var(--ti-surface-3) !important; }
     html:not(.dark) .border-slate-800 { border-color:var(--ti-border-1) !important; }
     html:not(.dark) .border-slate-700 { border-color:var(--ti-border-2) !important; }
@@ -165,7 +165,7 @@
     html:not(.dark) [class*="text-slate-400/"],
     html:not(.dark) [class*="text-slate-500/"] { color:var(--ti-text-4) !important; }
     html:not(.dark) [class*="text-slate-600/"],
-    html:not(.dark) [class*="text-slate-700/"] { color:#24503D !important; }
+    html:not(.dark) [class*="text-slate-700/"] { color:#333333 !important; }
     html:not(.dark) .border-gold-500\/20 { border-color:rgba(235,110,0,0.22) !important; }
     html:not(.dark) .border-gold-400\/50 { border-color:rgba(235,110,0,0.35) !important; }
     html:not(.dark) .border-gold-500\/25 { border-color:rgba(235,110,0,0.25) !important; }
@@ -186,10 +186,10 @@
     html:not(.dark) input,
     html:not(.dark) select,
     html:not(.dark) textarea { color:var(--ti-text-1) !important; }
-    html:not(.dark) .bg-emerald-500\/10 { background-color:rgba(0,135,79,0.12) !important; }
+    html:not(.dark) .bg-emerald-500\/10 { background-color:rgba(0,107,63,0.12) !important; }
     html:not(.dark) .bg-red-500\/10,
     html:not(.dark) .bg-rose-500\/10 { background-color:rgba(239,68,68,0.10) !important; }
-    html:not(.dark) .bg-green-500\/10 { background-color:rgba(0,135,79,0.12) !important; }
+    html:not(.dark) .bg-green-500\/10 { background-color:rgba(0,107,63,0.12) !important; }
     html:not(.dark) .bg-orange-500\/10,
     html:not(.dark) .bg-gold-500\/10 { background-color:rgba(235,110,0,0.14) !important; }
     html:not(.dark) .bg-gold-500\/15 { background-color:rgba(235,110,0,0.16) !important; }
@@ -207,7 +207,7 @@
     html:not(.dark) .shadow-xl { box-shadow:0 12px 28px rgba(14,59,42,0.08) !important; }
     /* Strong readability fix for article cards in light mode */
     html:not(.dark) .article-card {
-        background:#D8E9E0 !important;
+        background:#C3DACD !important;
         border-color: rgba(14,59,42,0.1) !important;
         box-shadow: 0 12px 24px rgba(14,59,42,0.06);
     }
@@ -218,12 +218,12 @@
     html:not(.dark) .article-card h2,
     html:not(.dark) .article-card h3,
     html:not(.dark) .article-card h4 {
-        color: #0E3B2A !important;
+        color: #111111 !important;
     }
     html:not(.dark) .article-card .text-gray-400,
     html:not(.dark) .article-card .text-gray-500,
     html:not(.dark) .article-card .text-gray-600 {
-        color: #24503D !important;
+        color: #333333 !important;
     }
     html:not(.dark) .article-card .text-orange-400,
     html:not(.dark) .article-card .text-gold-400,
@@ -233,7 +233,7 @@
     }
     /* Category cards section readability */
     html:not(.dark) .cat-card {
-        background:#D8E9E0 !important;
+        background:#C3DACD !important;
         border-color: rgba(14,59,42,0.12) !important;
         box-shadow: 0 10px 24px rgba(14,59,42,0.06);
     }
@@ -241,9 +241,9 @@
         border-color: rgba(235,110,0,0.35) !important;
         box-shadow: 0 14px 28px rgba(235,110,0,0.14);
     }
-    html:not(.dark) .cat-card h3 { color:#0E3B2A !important; }
-    html:not(.dark) .cat-card p.text-gray-500 { color:#24503D !important; }
-    html:not(.dark) .cat-card span.text-gray-600 { color:#24503D !important; }
+    html:not(.dark) .cat-card h3 { color:#111111 !important; }
+    html:not(.dark) .cat-card p.text-gray-500 { color:#333333 !important; }
+    html:not(.dark) .cat-card span.text-gray-600 { color:#333333 !important; }
     html:not(.dark) .cat-card .text-gold-400,
     html:not(.dark) .cat-card .text-gold-400\/70 { color:#B85600 !important; }
     html:not(.dark) .cat-card .bg-white\/5 { background-color:rgba(14,59,42,0.04) !important; }
@@ -257,7 +257,7 @@
     /* Ensure gradient text remains readable in light mode */
     html:not(.dark) .text-transparent.bg-clip-text,
     html:not(.dark) .text-transparent[class*="bg-clip-text"] {
-        color:#0E3B2A !important;
+        color:#111111 !important;
         -webkit-text-fill-color:#0E3B2A !important;
         background-image:none !important;
     }
@@ -311,24 +311,24 @@
     html:not(.dark) .text-green-100\/90,
     html:not(.dark) .text-green-200,
     html:not(.dark) .text-green-200\/80,
-    html:not(.dark) .text-green-200\/90 { color:#00874F !important; }
+    html:not(.dark) .text-green-200\/90 { color:#006B3F !important; }
     html:not(.dark) .text-green-300,
     html:not(.dark) .text-green-300\/70,
     html:not(.dark) .text-green-300\/80,
     html:not(.dark) .text-green-300\/90,
-    html:not(.dark) .text-green-600 { color:#00874F !important; }
+    html:not(.dark) .text-green-600 { color:#006B3F !important; }
     html:not(.dark) .text-green-400,
     html:not(.dark) .text-green-400\/60,
     html:not(.dark) .text-green-400\/70,
     html:not(.dark) .text-green-400\/80,
     html:not(.dark) .text-green-400\/90,
     html:not(.dark) .text-green-500,
-    html:not(.dark) .text-green-500\/70 { color:#00874F !important; }
+    html:not(.dark) .text-green-500\/70 { color:#006B3F !important; }
     html:not(.dark) .text-emerald-100,
     html:not(.dark) .text-emerald-200\/70,
     html:not(.dark) .text-emerald-200\/90,
     html:not(.dark) .text-emerald-300\/80,
-    html:not(.dark) .text-emerald-300\/90 { color:#00874F !important; }
+    html:not(.dark) .text-emerald-300\/90 { color:#006B3F !important; }
     html:not(.dark) .text-emerald-400\/60,
     html:not(.dark) .text-emerald-400\/70,
     html:not(.dark) .text-emerald-400\/80,
@@ -337,7 +337,7 @@
     html:not(.dark) .text-emerald-400\/95,
     html:not(.dark) .text-emerald-500,
     html:not(.dark) .text-emerald-600,
-    html:not(.dark) .text-emerald-600\/80 { color:#00874F !important; }
+    html:not(.dark) .text-emerald-600\/80 { color:#006B3F !important; }
     html:not(.dark) .text-red-100,
     html:not(.dark) .text-red-300 { color:#991b1b !important; }
     html:not(.dark) .text-red-400\/90,
@@ -350,7 +350,7 @@
     html:not(.dark) .text-rose-200\/90,
     html:not(.dark) .text-rose-300,
     html:not(.dark) .text-rose-300\/80 { color:#991b1b !important; }
-    html:not(.dark) .text-slate-950 { color:#0E3B2A !important; }
+    html:not(.dark) .text-slate-950 { color:#111111 !important; }
 
     /* ——— Mêmes classes en variantes hover / group-hover ——— */
     html:not(.dark) .group:hover .group-hover\:text-orange-100,
@@ -362,12 +362,12 @@
     html:not(.dark) .group:hover .group-hover\:text-orange-400\/70,
     html:not(.dark) .group:hover .group-hover\:text-orange-400\/80,
     html:not(.dark) .group:hover .group-hover\:text-gold-400 { color:#B85600 !important; }
-    html:not(.dark) .group:hover .group-hover\:text-gray-400 { color:#24503D !important; }
-    html:not(.dark) .group:hover .group-hover\:text-slate-200 { color:#0E3B2A !important; }
-    html:not(.dark) .group:hover .group-hover\:text-slate-300 { color:#24503D !important; }
-    html:not(.dark) .group:hover .group-hover\:text-green-300 { color:#00874F !important; }
-    html:not(.dark) .group:hover .group-hover\:text-white { color:#0E3B2A !important; }
-    html:not(.dark) .group:hover .group-hover\:text-white\/60 { color:#0E3B2A !important; }
+    html:not(.dark) .group:hover .group-hover\:text-gray-400 { color:#333333 !important; }
+    html:not(.dark) .group:hover .group-hover\:text-slate-200 { color:#111111 !important; }
+    html:not(.dark) .group:hover .group-hover\:text-slate-300 { color:#333333 !important; }
+    html:not(.dark) .group:hover .group-hover\:text-green-300 { color:#006B3F !important; }
+    html:not(.dark) .group:hover .group-hover\:text-white { color:#111111 !important; }
+    html:not(.dark) .group:hover .group-hover\:text-white\/60 { color:#111111 !important; }
     html:not(.dark) .hover\:text-orange-200:hover,
     html:not(.dark) .hover\:text-orange-300:hover,
     html:not(.dark) .hover\:text-gold-200:hover,
@@ -375,17 +375,17 @@
     html:not(.dark) .hover\:text-orange-400:hover,
     html:not(.dark) .hover\:text-orange-400\/90:hover,
     html:not(.dark) .hover\:text-gold-400:hover { color:#B85600 !important; }
-    html:not(.dark) .hover\:text-green-200:hover { color:#00874F !important; }
-    html:not(.dark) .hover\:text-green-300:hover { color:#00874F !important; }
-    html:not(.dark) .hover\:text-emerald-300:hover { color:#00874F !important; }
-    html:not(.dark) .hover\:text-emerald-400:hover { color:#00874F !important; }
-    html:not(.dark) .hover\:text-gray-100:hover { color:#0E3B2A !important; }
-    html:not(.dark) .hover\:text-gray-300:hover { color:#24503D !important; }
-    html:not(.dark) .hover\:text-gray-400:hover { color:#24503D !important; }
+    html:not(.dark) .hover\:text-green-200:hover { color:#006B3F !important; }
+    html:not(.dark) .hover\:text-green-300:hover { color:#006B3F !important; }
+    html:not(.dark) .hover\:text-emerald-300:hover { color:#006B3F !important; }
+    html:not(.dark) .hover\:text-emerald-400:hover { color:#006B3F !important; }
+    html:not(.dark) .hover\:text-gray-100:hover { color:#111111 !important; }
+    html:not(.dark) .hover\:text-gray-300:hover { color:#333333 !important; }
+    html:not(.dark) .hover\:text-gray-400:hover { color:#333333 !important; }
     html:not(.dark) .hover\:text-red-300:hover { color:#991b1b !important; }
     html:not(.dark) .hover\:text-red-400:hover { color:#b91c1c !important; }
     html:not(.dark) .hover\:text-rose-200:hover { color:#991b1b !important; }
     html:not(.dark) .hover\:text-rose-300:hover { color:#991b1b !important; }
-    html:not(.dark) .hover\:text-slate-200:hover { color:#0E3B2A !important; }
-    html:not(.dark) .hover\:text-slate-300:hover { color:#24503D !important; }
+    html:not(.dark) .hover\:text-slate-200:hover { color:#111111 !important; }
+    html:not(.dark) .hover\:text-slate-300:hover { color:#333333 !important; }
 </style>

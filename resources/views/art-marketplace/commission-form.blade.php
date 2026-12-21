@@ -8,32 +8,32 @@
     <meta name="robots" content="noindex">
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    @include('partials.icon-styles')
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         /* Commande sur mesure : formulaire en étapes numérotées + récapitulatif artiste. Charte du site, aplats. */
         .cm { max-width: 1180px; margin: 0 auto; padding: 22px 20px 72px; }
-        .cm-back { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #D8E9E0; color: #B85600; font-size: 13px; font-weight: 700; text-decoration: none; }
+        .cm-back { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #C3DACD; color: #B85600; font-size: 13px; font-weight: 700; text-decoration: none; }
         .cm-back:hover { border-color: #EB6E00; }
         .cm-head { margin: 22px 0 26px; max-width: 760px; }
         .cm-kicker { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #EB6E00; }
         .cm-kicker .ico { font-size: 16px; }
-        .cm-title { margin: 10px 0 0; font-family: 'Montserrat', serif; font-size: clamp(32px, 2.4vw + 18px, 52px); font-weight: 700; line-height: 1.05; letter-spacing: -.015em; color: #0E3B2A; }
-        .cm-lead { margin: 12px 0 0; font-size: 16px; line-height: 1.65; color: #24503D; }
+        .cm-title { margin: 10px 0 0; font-family: 'Montserrat', serif; font-size: clamp(32px, 2.4vw + 18px, 52px); font-weight: 700; line-height: 1.05; letter-spacing: -.015em; color: #111111; }
+        .cm-lead { margin: 12px 0 0; font-size: 16px; line-height: 1.65; color: #333333; }
 
         .cm-grid { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 28px; align-items: start; }
         .cm-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-        .cm-block { padding: 24px; border-radius: 24px; background: #fff; border: 1px solid #D8E9E0; }
+        .cm-block { padding: 24px; border-radius: 24px; background: #fff; border: 1px solid #C3DACD; }
         .cm-block__head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-        .cm-num { flex: none; width: 34px; height: 34px; border-radius: 999px; background: #00874F; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; }
-        .cm-block__head h2 { margin: 0; font-family: 'Montserrat', serif; font-size: 21px; font-weight: 700; color: #0E3B2A; }
+        .cm-num { flex: none; width: 34px; height: 34px; border-radius: 999px; background: #006B3F; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; }
+        .cm-block__head h2 { margin: 0; font-family: 'Montserrat', serif; font-size: 21px; font-weight: 700; color: #111111; }
         .cm-block__head p { margin: 2px 0 0; font-size: 13px; color: #557466; }
         .cm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
         .cm-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
         .cm-field.is-wide { grid-column: 1 / -1; }
-        .cm-field > span:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 700; color: #0E3B2A; }
+        .cm-field > span:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 700; color: #111111; }
         .cm-field > span:first-child em { font-style: normal; font-size: 12px; font-weight: 600; color: #557466; }
-        .cm-input { width: 100%; min-height: 50px; padding: 12px 15px; border-radius: 14px; border: 1.5px solid #D8E9E0; background: #FFFFFF; color: #0E3B2A; font: inherit; font-size: 15px; transition: border-color .15s ease, background .15s ease; }
+        .cm-input { width: 100%; min-height: 50px; padding: 12px 15px; border-radius: 14px; border: 1.5px solid #C3DACD; background: #FFFFFF; color: #111111; font: inherit; font-size: 15px; transition: border-color .15s ease, background .15s ease; }
         textarea.cm-input { min-height: 150px; resize: vertical; line-height: 1.6; }
         .cm-input::placeholder { color: #8AA99B; }
         .cm-input:hover { border-color: #8AA99B; }
@@ -42,64 +42,64 @@
         .cm-err { margin: 0; font-size: 12.5px; font-weight: 600; color: #EB6E00; }
         .cm-hint { margin: 0; font-size: 12.5px; color: #557466; }
         .cm-count.is-low { color: #EB6E00; }
-        .cm-count.is-ok { color: #00874F; }
+        .cm-count.is-ok { color: #006B3F; }
         .cm-sugg { display: flex; flex-wrap: wrap; gap: 6px; }
-        .cm-sugg button { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #D8E9E0; background: #fff; color: #24503D; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+        .cm-sugg button { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #C3DACD; background: #fff; color: #333333; font-size: 12.5px; font-weight: 600; cursor: pointer; }
         .cm-sugg button:hover { border-color: #EB6E00; color: #B85600; }
-        .cm-sugg button.is-on { background: #F3F8F5; border-color: #EB6E00; color: #B85600; }
+        .cm-sugg button.is-on { background: #E6F0EA; border-color: #EB6E00; color: #B85600; }
         .cm-money { position: relative; }
         .cm-money .cm-input { padding-right: 70px; }
         .cm-money b { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 800; color: #557466; pointer-events: none; }
 
         .cm-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 26px 18px; border-radius: 18px; border: 1.5px dashed #8AA99B; background: #FFFFFF; text-align: center; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
-        .cm-drop:hover, .cm-drop.is-over { border-color: #EB6E00; background: #F3F8F5; }
+        .cm-drop:hover, .cm-drop.is-over { border-color: #EB6E00; background: #E6F0EA; }
         .cm-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
         .cm-drop .ico { font-size: 30px; color: #EB6E00; }
-        .cm-drop b { font-size: 14.5px; color: #0E3B2A; }
+        .cm-drop b { font-size: 14.5px; color: #111111; }
         .cm-drop small { font-size: 12.5px; color: #557466; }
         .cm-drop:focus-within { outline: 3px solid #EB6E00; outline-offset: 2px; }
         .cm-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
         .cm-thumbs:empty { display: none; }
-        .cm-thumbs figure { margin: 0; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: #F3F8F5; }
+        .cm-thumbs figure { margin: 0; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: #E6F0EA; }
         .cm-thumbs img { width: 100%; height: 100%; object-fit: cover; }
 
-        .cm-submit { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px; border-radius: 24px; background: #F3F8F5; border: 1px solid #D8E9E0; }
-        .cm-submit p { margin: 0; display: flex; gap: 10px; font-size: 13.5px; line-height: 1.55; color: #24503D; }
-        .cm-submit p .ico { flex: none; font-size: 19px; color: #00874F; }
+        .cm-submit { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px; border-radius: 24px; background: #E6F0EA; border: 1px solid #C3DACD; }
+        .cm-submit p { margin: 0; display: flex; gap: 10px; font-size: 13.5px; line-height: 1.55; color: #333333; }
+        .cm-submit p .ico { flex: none; font-size: 19px; color: #006B3F; }
         .cm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 54px; border-radius: 999px; border: 0; background: #EB6E00; color: #fff; font-size: 15.5px; font-weight: 800; text-decoration: none; cursor: pointer; transition: background .15s ease; }
         .cm-btn:hover { background: #B85600; color: #fff; }
         .cm-btn .ico { font-size: 19px; }
         .cm-btn:focus-visible, .cm-sugg button:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
         .cm-btn[disabled] { opacity: .7; cursor: progress; }
-        .cm-alert { display: flex; gap: 10px; padding: 14px 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #F7C396; color: #B85600; font-size: 14px; }
+        .cm-alert { display: flex; gap: 10px; padding: 14px 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #C3DACD; color: #B85600; font-size: 14px; }
         .cm-alert .ico { flex: none; font-size: 19px; }
-        .cm-note { padding: 28px; border-radius: 24px; background: #fff; border: 1px solid #D8E9E0; text-align: center; }
+        .cm-note { padding: 28px; border-radius: 24px; background: #fff; border: 1px solid #C3DACD; text-align: center; }
         .cm-note .ico { font-size: 40px; color: #EB6E00; }
-        .cm-note h2 { margin: 10px 0 0; font-family: 'Montserrat', serif; font-size: 24px; color: #0E3B2A; }
-        .cm-note p { margin: 8px auto 18px; max-width: 420px; font-size: 14.5px; line-height: 1.6; color: #24503D; }
+        .cm-note h2 { margin: 10px 0 0; font-family: 'Montserrat', serif; font-size: 24px; color: #111111; }
+        .cm-note p { margin: 8px auto 18px; max-width: 420px; font-size: 14.5px; line-height: 1.6; color: #333333; }
 
         /* Récapitulatif artiste */
         .cm-side { position: sticky; top: 140px; display: flex; flex-direction: column; gap: 14px; }
-        .cm-artist { border-radius: 24px; background: #fff; border: 1px solid #D8E9E0; overflow: hidden; }
+        .cm-artist { border-radius: 24px; background: #fff; border: 1px solid #C3DACD; overflow: hidden; }
         .cm-artist__top { display: flex; align-items: center; gap: 14px; padding: 20px 20px 16px; text-decoration: none; color: inherit; }
-        .cm-avatar { flex: none; width: 60px; height: 60px; border-radius: 999px; overflow: hidden; background: #00874F; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat', serif; font-size: 22px; font-weight: 700; border: 3px solid #F3F8F5; }
+        .cm-avatar { flex: none; width: 60px; height: 60px; border-radius: 999px; overflow: hidden; background: #006B3F; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat', serif; font-size: 22px; font-weight: 700; border: 3px solid #E6F0EA; }
         .cm-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .cm-artist__top b { display: block; font-family: 'Montserrat', serif; font-size: 19px; line-height: 1.2; color: #0E3B2A; }
+        .cm-artist__top b { display: block; font-family: 'Montserrat', serif; font-size: 19px; line-height: 1.2; color: #111111; }
         .cm-artist__top small { display: block; margin-top: 2px; font-size: 13px; color: #557466; }
-        .cm-price { padding: 14px 20px; border-top: 1px solid #F3F8F5; border-bottom: 1px solid #F3F8F5; background: #FFFFFF; }
+        .cm-price { padding: 14px 20px; border-top: 1px solid #E6F0EA; border-bottom: 1px solid #E6F0EA; background: #FFFFFF; }
         .cm-price small { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #557466; }
-        .cm-price strong { display: block; margin-top: 2px; font-family: 'Montserrat', serif; font-size: 28px; color: #0E3B2A; }
-        .cm-facts { margin: 0; padding: 16px 20px 20px; list-style: none; display: flex; flex-direction: column; gap: 11px; font-size: 14px; color: #24503D; }
+        .cm-price strong { display: block; margin-top: 2px; font-family: 'Montserrat', serif; font-size: 28px; color: #111111; }
+        .cm-facts { margin: 0; padding: 16px 20px 20px; list-style: none; display: flex; flex-direction: column; gap: 11px; font-size: 14px; color: #333333; }
         .cm-facts li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.45; }
         .cm-facts .ico { flex: none; font-size: 18px; color: #EB6E00; margin-top: 1px; }
-        .cm-steps { padding: 20px; border-radius: 24px; background: #00874F; color: #fff; }
-        .cm-steps h3 { margin: 0 0 14px; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #D8E9E0; }
+        .cm-steps { padding: 20px; border-radius: 24px; background: #006B3F; color: #fff; }
+        .cm-steps h3 { margin: 0 0 14px; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #C3DACD; }
         .cm-steps ol { margin: 0; padding: 0; list-style: none; position: relative; display: flex; flex-direction: column; gap: 14px; }
         .cm-steps ol::before { content: ''; position: absolute; left: 13px; top: 8px; bottom: 8px; width: 2px; background: rgba(255,255,255,.18); }
         .cm-steps li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; font-size: 14px; line-height: 1.45; }
-        .cm-steps li > b { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 999px; background: #fff; color: #00874F; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 800; }
+        .cm-steps li > b { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 999px; background: #fff; color: #006B3F; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 800; }
         .cm-steps li strong { display: block; font-size: 14.5px; }
-        .cm-steps li span span { display: block; margin-top: 2px; font-size: 12.5px; color: #D8E9E0; }
+        .cm-steps li span span { display: block; margin-top: 2px; font-size: 12.5px; color: #C3DACD; }
 
         @media (max-width: 1023px) {
             .cm-grid { grid-template-columns: 1fr; }

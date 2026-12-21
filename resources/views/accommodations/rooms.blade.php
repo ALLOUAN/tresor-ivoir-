@@ -6,53 +6,53 @@
     <title>{{ __('Chambres') }} — {{ $accommodation->name }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
         /* Page « Chambres » : en-tête de l'hôtel, comparatif, cartes de chambres avec carrousel.
            Aplats uniquement, ombre au survol seulement. */
-        .ti-rooms-back { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; background: #ffffff; border: 1px solid #D8E9E0; color: #B85600; font-size: 13px; font-weight: 700; transition: border-color .15s ease; }
+        .ti-rooms-back { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; background: #ffffff; border: 1px solid #C3DACD; color: #B85600; font-size: 13px; font-weight: 700; transition: border-color .15s ease; }
         .ti-rooms-back:hover { border-color: #EB6E00; color: #B85600; }
         .ti-rooms-back i { font-size: 11px; }
 
         /* En-tête */
         .rh { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: center; margin: 20px 0 26px; }
-        .rh__img { width: 112px; height: 112px; border-radius: 26px; object-fit: cover; background: #F3F8F5; }
+        .rh__img { width: 112px; height: 112px; border-radius: 26px; object-fit: cover; background: #E6F0EA; }
         .rh__img.is-icon[hidden] { display: none; }
-        .rh__img.is-icon { display: inline-flex; align-items: center; justify-content: center; color: #EB6E00; font-size: 34px; background: #F3F8F5; }
+        .rh__img.is-icon { display: inline-flex; align-items: center; justify-content: center; color: #EB6E00; font-size: 34px; background: #E6F0EA; }
         .rh__kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #EB6E00; }
         .rh__kicker span { color: #EB6E00; letter-spacing: 0; }
-        .rh__title { margin: 4px 0 0; font-family: 'Montserrat', serif; font-size: clamp(30px, 2.4vw + 18px, 46px); font-weight: 700; line-height: 1.08; letter-spacing: -.01em; color: #0E3B2A; }
-        .rh__facts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; color: #24503D; }
+        .rh__title { margin: 4px 0 0; font-family: 'Montserrat', serif; font-size: clamp(30px, 2.4vw + 18px, 46px); font-weight: 700; line-height: 1.08; letter-spacing: -.01em; color: #111111; }
+        .rh__facts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; color: #333333; }
         .rh__facts li { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; }
         .rh__facts li > i { flex: none; }
         .rh__facts i { font-size: 13px; color: #557466; }
-        .rh__facts b { color: #0E3B2A; }
-        .rh__facts .is-ok { color: #00874F; font-weight: 600; } .rh__facts .is-ok i { color: #00874F; }
+        .rh__facts b { color: #111111; }
+        .rh__facts .is-ok { color: #006B3F; font-weight: 600; } .rh__facts .is-ok i { color: #006B3F; }
 
         /* Comparatif */
-        .rc { margin: 0 0 28px; border-radius: 22px; background: #fff; border: 1px solid #D8E9E0; overflow: hidden; }
-        .rc__title { margin: 0; padding: 16px 20px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #557466; border-bottom: 1px solid #F3F8F5; }
+        .rc { margin: 0 0 28px; border-radius: 22px; background: #fff; border: 1px solid #C3DACD; overflow: hidden; }
+        .rc__title { margin: 0; padding: 16px 20px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #557466; border-bottom: 1px solid #E6F0EA; }
         .rc table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        .rc th { padding: 10px 20px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #557466; text-align: left; background: #F3F8F5; }
-        .rc td { padding: 14px 20px; border-top: 1px solid #F3F8F5; color: #24503D; }
-        .rc td:first-child a { font-weight: 700; color: #0E3B2A; text-decoration: none; }
+        .rc th { padding: 10px 20px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #557466; text-align: left; background: #E6F0EA; }
+        .rc td { padding: 14px 20px; border-top: 1px solid #E6F0EA; color: #333333; }
+        .rc td:first-child a { font-weight: 700; color: #111111; text-decoration: none; }
         .rc td:first-child a:hover { color: #B85600; text-decoration: underline; text-underline-offset: 3px; }
-        .rc td.is-price { font-weight: 800; color: #0E3B2A; white-space: nowrap; text-align: right; }
+        .rc td.is-price { font-weight: 800; color: #111111; white-space: nowrap; text-align: right; }
         .rc th.is-price { text-align: right; }
-        .rc tr.is-best td.is-price { color: #00874F; }
+        .rc tr.is-best td.is-price { color: #006B3F; }
 
         /* Chambres */
         .ti-rooms-list { display: flex; flex-direction: column; gap: 22px; }
-        .rr { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: #ffffff; border: 1px solid #D8E9E0; border-radius: 26px; overflow: hidden; scroll-margin-top: 100px; transition: border-color .2s ease, box-shadow .25s ease; }
+        .rr { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: #ffffff; border: 1px solid #C3DACD; border-radius: 26px; overflow: hidden; scroll-margin-top: 100px; transition: border-color .2s ease, box-shadow .25s ease; }
         .rr:hover { border-color: #8AA99B; box-shadow: 0 26px 50px -36px rgba(14,59,42,.5); }
-        .rr__media { position: relative; min-height: 340px; background: #F3F8F5; }
+        .rr__media { position: relative; min-height: 340px; background: #E6F0EA; }
         .rr__track { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
         .rr__track::-webkit-scrollbar { display: none; }
         .rr__slide { flex: 0 0 100%; scroll-snap-align: start; position: relative; padding: 0; border: 0; background: none; cursor: zoom-in; }
         .rr__slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        .rr__nav { position: absolute; top: 50%; z-index: 2; width: 40px; height: 40px; margin-top: -20px; border: 0; border-radius: 999px; background: #fff; color: #0E3B2A; font-size: 13px; cursor: pointer; opacity: 0; transition: opacity .2s ease, background .15s ease; }
+        .rr__nav { position: absolute; top: 50%; z-index: 2; width: 40px; height: 40px; margin-top: -20px; border: 0; border-radius: 999px; background: #fff; color: #111111; font-size: 13px; cursor: pointer; opacity: 0; transition: opacity .2s ease, background .15s ease; }
         .rr__nav.is-prev { left: 14px; } .rr__nav.is-next { right: 14px; }
         .rr:hover .rr__nav, .rr__nav:focus-visible { opacity: 1; }
         .rr__nav:hover { background: #0E3B2A; color: #fff; }
@@ -65,35 +65,35 @@
 
         .rr__body { display: flex; flex-direction: column; gap: 14px; padding: 24px 26px 22px; min-width: 0; }
         .rr__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
-        .rr__name { margin: 0; font-family: 'Montserrat', serif; font-size: 26px; font-weight: 700; line-height: 1.15; color: #0E3B2A; }
+        .rr__name { margin: 0; font-family: 'Montserrat', serif; font-size: 26px; font-weight: 700; line-height: 1.15; color: #111111; }
         .rr__badges { display: flex; flex-wrap: wrap; gap: 6px; }
-        .rr__badges span { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: #F3F8F5; color: #B85600; font-size: 12px; font-weight: 700; }
-        .rr__specs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: #24503D; }
+        .rr__badges span { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: #E6F0EA; color: #B85600; font-size: 12px; font-weight: 700; }
+        .rr__specs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: #333333; }
         .rr__specs li { display: inline-flex; align-items: center; gap: 8px; }
         .rr__specs i { color: #557466; font-size: 13px; }
-        .rr__text { margin: 0; font-size: 14.5px; line-height: 1.65; color: #24503D; }
+        .rr__text { margin: 0; font-size: 14.5px; line-height: 1.65; color: #333333; }
         .rr__amen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
-        .rr__amen li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #24503D; min-width: 0; }
-        .rr__amen i { flex: none; width: 30px; height: 30px; border-radius: 9px; background: #F3F8F5; color: #0E3B2A; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
-        .rr__cond { display: flex; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 14px; background: #F3F8F5; color: #557466; font-size: 12.5px; line-height: 1.5; }
+        .rr__amen li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #333333; min-width: 0; }
+        .rr__amen i { flex: none; width: 30px; height: 30px; border-radius: 9px; background: #E6F0EA; color: #111111; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+        .rr__cond { display: flex; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 14px; background: #E6F0EA; color: #557466; font-size: 12.5px; line-height: 1.5; }
         .rr__cond i { margin-top: 2px; color: #B85600; }
-        .rr__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-top: auto; padding-top: 16px; border-top: 1px solid #D8E9E0; }
+        .rr__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-top: auto; padding-top: 16px; border-top: 1px solid #C3DACD; }
         .rr__price { margin: 0; line-height: 1.15; }
         .rr__price small { display: block; margin-bottom: 4px; font-size: 12px; color: #557466; }
-        .rr__price strong { font-size: 26px; font-weight: 800; color: #0E3B2A; letter-spacing: -.01em; }
+        .rr__price strong { font-size: 26px; font-weight: 800; color: #111111; letter-spacing: -.01em; }
         .rr__price em { font-style: normal; font-size: 13px; color: #557466; }
         .rr__weekend { display: block; margin-top: 5px; font-size: 12.5px; color: #557466; }
-        .rr__free { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: #00874F; }
+        .rr__free { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: #006B3F; }
         .rr__cta { display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 8px 0 22px; border-radius: 999px; background: #EB6E00; color: #fff; font-size: 14.5px; font-weight: 700; text-decoration: none; transition: background .15s ease; }
         .rr__cta:hover { background: #B85600; color: #fff; }
         .rr__cta span { width: 36px; height: 36px; border-radius: 999px; background: #fff; color: #EB6E00; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
-        .rr__cta.is-line { background: #fff; color: #0E3B2A; border: 1.5px solid #D8E9E0; }
-        .rr__cta.is-line span { background: #F3F8F5; color: #0E3B2A; }
+        .rr__cta.is-line { background: #fff; color: #111111; border: 1.5px solid #C3DACD; }
+        .rr__cta.is-line span { background: #E6F0EA; color: #111111; }
         .rr__cta.is-line:hover { border-color: #EB6E00; color: #B85600; }
         .rr button:focus-visible, .rr a:focus-visible, .rc a:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
 
         .ti-room-empty { padding: 56px 20px; text-align: center; background: #ffffff; border: 1px dashed #8AA99B; border-radius: 30px; color: #557466; }
-        .ti-room-empty span { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 999px; background: #F3F8F5; color: #EB6E00; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .ti-room-empty span { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 999px; background: #E6F0EA; color: #EB6E00; display: flex; align-items: center; justify-content: center; font-size: 24px; }
 
         /* Visionneuse */
         .rl__nav { position: absolute; top: 50%; width: 48px; height: 48px; margin-top: -24px; border: 0; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-size: 16px; cursor: pointer; }
@@ -106,7 +106,7 @@
         .rh__img.is-icon i { font-size: 40px; }
         .rh__facts i { font-size: 16px; color: #EB6E00; }
         .rr__specs i { font-size: 18px; color: #EB6E00; }
-        .rr__amen i { width: 38px; height: 38px; border-radius: 12px; background: #F3F8F5; color: #EB6E00; font-size: 18px; }
+        .rr__amen i { width: 38px; height: 38px; border-radius: 12px; background: #E6F0EA; color: #EB6E00; font-size: 18px; }
         .rr__badges i { font-size: 13px; }
         .rr__count i { font-size: 15px; }
         .rr__nav { font-size: 17px; }
@@ -134,7 +134,7 @@
         @media (prefers-reduced-motion: reduce) { .rr, .rr__dots span { transition: none; } .rr__track { scroll-behavior: auto; } }
     
         .rr__nav:hover { background: #EB6E00; color: #fff; }
-        .rr__cta.is-line { border-color: #EB6E00; color: #B85600; } .rr__cta.is-line span { background: #EB6E00; color: #fff; } .rr__cta.is-line:hover { background: #F3F8F5; }
+        .rr__cta.is-line { border-color: #EB6E00; color: #B85600; } .rr__cta.is-line span { background: #EB6E00; color: #fff; } .rr__cta.is-line:hover { background: #E6F0EA; }
 </style>
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
 </head>

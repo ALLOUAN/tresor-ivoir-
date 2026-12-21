@@ -25,7 +25,7 @@
     .ivm-mark { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-26%); margin: 0; text-align: center; white-space: nowrap; overflow: hidden;
         font-family: 'Montserrat', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; line-height: 1;
         font-size: min(6.8cqw, 34cqh); -webkit-text-fill-color: transparent; opacity: .32; user-select: none; }
-    .ivm-mark span { -webkit-text-stroke: 1.5px #00874F; }
+    .ivm-mark span { -webkit-text-stroke: 1.5px #006B3F; }
     .ivm-mark span + span { -webkit-text-stroke-color: #EB6E00; }
     .ivm-mark.is-dark { opacity: .26; }
     .ivm-mark.is-dark span:first-child { -webkit-text-stroke-color: #FFFFFF; }
@@ -34,7 +34,7 @@
     @container (max-height: 160px) { .ivm-mark { display: none; } }
     /* Couleurs des motifs (palette du site, aplats) : orange terre cuite, vert forêt, ocre, brun ; points pleins assortis. */
     .ivm-g > :nth-child(4n+1) { stroke: #EB6E00; }
-    .ivm-g > :nth-child(4n+2) { stroke: #00874F; }
+    .ivm-g > :nth-child(4n+2) { stroke: #006B3F; }
     .ivm-g > :nth-child(4n+3) { stroke: #EB6E00; }
     .ivm-g > :nth-child(4n+4) { stroke: #B85600; }
     .ivm-g > circle[fill] { fill: #EB6E00; stroke: #EB6E00; }
@@ -424,9 +424,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     <rect x="0" width="22" height="16" fill="#EB6E00"/>
                     <rect x="4" y="5" width="4" height="6" fill="#EB6E00"/><rect x="14" y="5" width="4" height="6" fill="#EB6E00"/>
                     <rect x="24" width="10" height="16" fill="#EB6E00"/>
-                    <rect x="36" width="22" height="16" fill="#00874F"/>
-                    <rect x="40" y="0" width="4" height="4" fill="#D8E9E0"/><rect x="50" y="12" width="4" height="4" fill="#D8E9E0"/>
-                    <rect x="60" width="6" height="16" fill="#D8E9E0"/>
+                    <rect x="36" width="22" height="16" fill="#006B3F"/>
+                    <rect x="40" y="0" width="4" height="4" fill="#C3DACD"/><rect x="50" y="12" width="4" height="4" fill="#C3DACD"/>
+                    <rect x="60" width="6" height="16" fill="#C3DACD"/>
                     <rect x="68" width="22" height="16" fill="#EB6E00"/>
                     <rect x="72" y="6" width="14" height="4" fill="#0E3B2A"/>
                 </pattern>

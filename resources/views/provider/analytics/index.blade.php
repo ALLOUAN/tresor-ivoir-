@@ -195,7 +195,7 @@ function isDarkMode() {
 function palette() {
     const dark = isDarkMode();
     return {
-        surface: dark ? '#D8E9E0' : '#D8E9E0',
+        surface: dark ? '#C3DACD' : '#C3DACD',
         ring: dark ? 'rgba(255, 255, 255,0.9)' : 'rgba(255,255,255,0.9)',
         tick: dark ? '#8AA99B' : '#24503D',
         gridX: dark ? 'rgba(255, 255, 255,0.35)' : 'rgba(14,59,42,0.08)',
@@ -255,7 +255,7 @@ function buildAnalyticsCharts() {
     const defaults = chartDefaults(p);
 
     const viewsCtx = viewsCanvas.getContext('2d');
-    const viewsGradient = 'rgba(0,135,79,0.14)';   // aplat (pas de dégradé)
+    const viewsGradient = 'rgba(0,107,63,0.14)';   // aplat (pas de dégradé)
 
     viewsChart?.destroy();
     viewsChart = new Chart(viewsCanvas, {
@@ -264,12 +264,12 @@ function buildAnalyticsCharts() {
             labels,
             datasets: [{
                 data: viewsData,
-                borderColor: '#00874F',
+                borderColor: '#006B3F',
                 backgroundColor: viewsGradient,
                 borderWidth: 2.5,
                 pointRadius: 0,
                 pointHoverRadius: 4,
-                pointBackgroundColor: '#00874F',
+                pointBackgroundColor: '#006B3F',
                 pointHoverBorderWidth: 2,
                 pointHoverBorderColor: p.surface,
                 fill: true,
@@ -314,8 +314,8 @@ function buildAnalyticsCharts() {
                 datasets: [{
                     data: doughnutData,
                     backgroundColor: [
-                        '#00874F',
-                        '#00874F',
+                        '#006B3F',
+                        '#006B3F',
                         '#EB6E00',
                     ],
                     borderColor: p.ring,

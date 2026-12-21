@@ -9,7 +9,7 @@
     <title>{{ __('Découvertes') }} — {{ $siteBrand['site_name'] }}</title>
     <meta name="description" content="Explorez la Côte d'Ivoire rubrique par rubrique : patrimoine, art de vivre, gastronomie, nature et destinations d'exception.">
     @include('partials.theme-init')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <link rel="preconnect" href="https://fonts.googleapis.com">
         <style>
         * { box-sizing: border-box; }
@@ -17,7 +17,7 @@
         .font-elegant { font-family: 'Montserrat', Georgia, serif; }
         .font-plus    { font-family: 'Montserrat', 'Montserrat', system-ui, sans-serif; }
         ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background:#D8E9E0; }
+        ::-webkit-scrollbar-track { background:#C3DACD; }
         ::-webkit-scrollbar-thumb { background: #EB6E00; border-radius: 3px; }
         .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
         .reveal.visible { opacity: 1; transform: translateY(0); }
@@ -42,7 +42,7 @@
 @include('partials.public-top-nav')
 
 {{-- ── HERO ──────────────────────────────────────────────────────────────── --}}
-<section class="relative pt-24 sm:pt-32 pb-16 sm:pb-20 overflow-hidden" style="background: #D8E9E0;">
+<section class="relative pt-24 sm:pt-32 pb-16 sm:pb-20 overflow-hidden" style="background: #C3DACD;">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 relative">
         <div class="max-w-2xl">
             <p class="text-gold-400 text-sm tracking-[.25em] uppercase font-elegant mb-3">{{ __('Explorer par thème') }}</p>
@@ -147,7 +147,7 @@
                 <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-line">{{ __('Dernières publications') }}</h2>
             </div>
             <a href="{{ route('articles.index') }}"
-               class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-gold-500/25 bg-dark-800/70 text-sm text-gold-300 hover:text-gold-200 hover:border-gold-400/50 hover:bg-[#D8E9E0] transition-all duration-300 font-semibold group hover:-translate-y-0.5">
+               class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-gold-500/25 bg-dark-800/70 text-sm text-gold-300 hover:text-gold-200 hover:border-gold-400/50 hover:bg-[#C3DACD] transition-all duration-300 font-semibold group hover:-translate-y-0.5">
                 <span>{{ __('Voir tout') }}</span>
                 <i class="fas fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
             </a>

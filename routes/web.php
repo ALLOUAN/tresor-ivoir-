@@ -293,9 +293,9 @@ Route::get('/', function () {
             ->get()
         : collect();
 
-    // Onglets « secteur » de la section Annuaire : les établissements de chaque secteur
-    // tels qu'ils apparaissent sur la page de listing du secteur (hôtels, restaurants…).
-    $homeSectorShowcase = \App\Support\HomeSectorShowcase::build($homeProviderCategories);
+    // Onglets « secteur » de la section Annuaire : les OFFRES de chaque secteur (chambres, plats,
+    // activités, circuits, trajets), pas la liste des établissements ou des prestataires.
+    $homeSectorShowcase = \App\Support\HomeSectorShowcase::buildOffers($homeProviderCategories);
     $homeSectorFeatured = \App\Support\HomeSectorShowcase::featured($homeSectorShowcase);
 
     // Repli pour un secteur sans page dédiée : ses prestataires actifs (annuaire).
@@ -1008,6 +1008,10 @@ Route::middleware(['auth', 'role:admin', LogAdminActions::class])
         Route::put('/administration/art-image', [ArtSectionImageController::class, 'update'])->name('administration.art-image.update');
         Route::patch('/administration/art-image/toggle', [ArtSectionImageController::class, 'toggle'])->name('administration.art-image.toggle');
         Route::delete('/administration/art-image', [ArtSectionImageController::class, 'destroy'])->name('administration.art-image.destroy');
+        Route::get('/administration/bannieres-sections', [\App\Http\Controllers\Admin\HomeSectionBannerController::class, 'index'])->name('administration.section-banners');
+        Route::put('/administration/bannieres-sections/{section}', [\App\Http\Controllers\Admin\HomeSectionBannerController::class, 'update'])->name('administration.section-banners.update');
+        Route::patch('/administration/bannieres-sections/{section}/toggle', [\App\Http\Controllers\Admin\HomeSectionBannerController::class, 'toggle'])->name('administration.section-banners.toggle');
+        Route::delete('/administration/bannieres-sections/{section}', [\App\Http\Controllers\Admin\HomeSectionBannerController::class, 'destroy'])->name('administration.section-banners.destroy');
         Route::get('/administration/search-image', [SearchPageImageController::class, 'edit'])->name('administration.search-image');
         Route::put('/administration/search-image', [SearchPageImageController::class, 'update'])->name('administration.search-image.update');
         Route::patch('/administration/search-image/toggle', [SearchPageImageController::class, 'toggle'])->name('administration.search-image.toggle');

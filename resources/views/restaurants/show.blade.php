@@ -8,10 +8,10 @@
     @include('partials.share-meta', ['title' => $restaurant->name, 'description' => $restaurant->short_description ?: $restaurant->description, 'image' => $restaurant->cover_image ?: ($restaurant->media->first()?->url ?: $restaurant->thumbnail)])
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
         html { scroll-behavior: smooth; }
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
         .btn-primary { background: #C0392B; box-shadow: 0 12px 28px rgba(192,57,43,0.3); color: #fff; transition: transform .2s ease, filter .2s ease; }
         .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.05); }
@@ -25,25 +25,25 @@
         .bento-icon { width: 2.2rem; height: 2.2rem; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; background: rgba(192, 57, 43, 0.12); color: #C0392B; }
         .section-kicker { letter-spacing: .22em; }
         /* « Notre carte » : une feuille de menu, pas une grille de tuiles. */
-        .menu-sheet { background: #FFFFFF; border: 1px solid #D8E9E0; border-radius: 6px; padding: 26px 28px 22px; }
+        .menu-sheet { background: #FFFFFF; border: 1px solid #C3DACD; border-radius: 6px; padding: 26px 28px 22px; }
         .menu-group + .menu-group { margin-top: 26px; }
         .menu-group__title { display: flex; align-items: center; gap: 14px; margin-bottom: 10px;
             font-family: var(--font-serif, Georgia, serif); font-style: italic; font-size: 19px; font-weight: 600; color: #8a2b1f; }
-        .menu-group__title::after { content: ''; flex: 1; height: 1px; background: #D8E9E0; }
+        .menu-group__title::after { content: ''; flex: 1; height: 1px; background: #C3DACD; }
         .menu-item { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; }
-        .menu-item + .menu-item { border-top: 1px dashed #D8E9E0; }
+        .menu-item + .menu-item { border-top: 1px dashed #C3DACD; }
         .menu-item__img { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
         .menu-item__line { display: flex; align-items: baseline; gap: 8px; }
-        .menu-item__name { font-size: 15px; font-weight: 600; color: #0E3B2A; text-decoration: none; }
+        .menu-item__name { font-size: 15px; font-weight: 600; color: #111111; text-decoration: none; }
         a.menu-item__name:hover { color: #B85600; text-decoration: underline; text-underline-offset: 3px; }
-        .menu-item.is-picked { margin: 0 -12px; padding: 9px 12px; border-radius: 12px; background: #F3F8F5; border-top-color: transparent; }
+        .menu-item.is-picked { margin: 0 -12px; padding: 9px 12px; border-radius: 12px; background: #E6F0EA; border-top-color: transparent; }
         .menu-item.is-picked + .menu-item { border-top-color: transparent; }
         .menu-item.is-picked .menu-item__name { color: #B85600; }
         .menu-item__dots { flex: 1; min-width: 16px; border-bottom: 1px dotted #8AA99B; transform: translateY(-4px); }
-        .menu-item__price { flex-shrink: 0; font-size: 14px; font-weight: 700; color: #0E3B2A; font-variant-numeric: tabular-nums; }
+        .menu-item__price { flex-shrink: 0; font-size: 14px; font-weight: 700; color: #111111; font-variant-numeric: tabular-nums; }
         .menu-item__desc { margin-top: 2px; font-size: 13px; line-height: 1.5; color: #557466; }
         .menu-sheet__more { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; padding-top: 14px;
-            border-top: 1px solid #D8E9E0; width: 100%; font-size: 13px; font-weight: 600; color: #a5341f; }
+            border-top: 1px solid #C3DACD; width: 100%; font-size: 13px; font-weight: 600; color: #a5341f; }
         .menu-sheet__more:hover { color: #7c2416; }
         @media (max-width: 639px) { .menu-sheet { padding: 20px 16px 16px; } .menu-item__name { font-size: 14px; } }
         .review-card { border: 1px solid rgba(14,59,42,0.07); background: #ffffff; box-shadow: 0 8px 22px rgba(14,59,42,0.05); }
@@ -53,12 +53,78 @@
     </style>
     @include('partials.detail-theme')
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
+    <style>
+        /* ════════ Fiche restaurant — design 2026 (même esprit que « Notre carte ») ════════
+           Limité à cette page (.rx) : les composants detail-* restent inchangés pour les autres secteurs.
+           En-tête en carte flottante avec liseré drapeau, galerie arrondie, onglets en barre blanche,
+           carte des plats en cartes avec prix en pastille, modules latéraux en cartes douces. */
+        .rx { --rx-shadow: 0 18px 44px -32px rgba(14,59,42,.55); --rx-flag: linear-gradient(90deg, #EB6E00 0 33.33%, #fff 33.33% 66.66%, #006B3F 66.66% 100%); }
+        .rx .hx-back { border-radius: 999px; }
+        .rx .hx-head { position: relative; margin-top: 16px; padding: 26px 28px; border-radius: 28px; background: #fff; box-shadow: var(--rx-shadow); }
+        .rx .hx-head::before { content: ''; position: absolute; top: 0; left: 28px; width: 120px; height: 5px; border-radius: 0 0 4px 4px; background: var(--rx-flag); box-shadow: 0 0 0 1px rgba(14,59,42,.12); }
+        .rx .hx-title { font-size: clamp(30px, 2vw + 20px, 46px); letter-spacing: -.01em; }
+        .rx .hx-pill { border-radius: 999px; }
+        .rx .hx-meta > span { padding: 6px 12px; border-radius: 999px; background: #E6F0EA; font-weight: 600; }
+        .rx .hx-meta .hx-rate { background: #FDEFE3; }
+        .rx .hx-gal { border-radius: 30px; overflow: hidden; box-shadow: var(--rx-shadow); }
+        .rx .hx-gal__main, .rx .hx-gal__main img { border-radius: 24px; }
+        .rx .hx-gal__thumb { border-radius: 16px; overflow: hidden; }
+
+        /* Plat choisi (?item=…) : carte mise en avant */
+        .rx .hx-pick { position: relative; overflow: hidden; border: 0 !important; border-radius: 26px; background: #fff !important; box-shadow: var(--rx-shadow), inset 4px 0 0 #EB6E00; }
+        .rx .hx-pick::before { content: ''; position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 5px; background: var(--rx-flag); }
+
+        /* Onglets : barre blanche flottante, onglet actif orange */
+        .rx .hx-tabs { padding: 6px; border: 0; border-radius: 18px; background: #fff; box-shadow: var(--rx-shadow); }
+        .rx .hx-tabs a { border-radius: 12px; }
+
+        /* Aperçu : faits en cartes */
+        .rx .hx-lead { font-size: 18px; line-height: 1.6; }
+        .rx .hx-facts > * { border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: var(--rx-shadow); }
+        .rx .hx-facts__icon { border-radius: 12px; background: #FDEFE3 !important; color: #EB6E00 !important; }
+
+        /* Titres de section */
+        .rx section h2.font-serif { font-size: 28px; letter-spacing: -.01em; }
+        .rx .section-kicker { display: inline-flex; align-items: center; gap: 8px; }
+        .rx .section-kicker::before { content: ''; width: 20px; height: 12px; border-radius: 2px; background: var(--rx-flag); box-shadow: 0 0 0 1px rgba(14,59,42,.18); }
+
+        /* Notre carte : une carte par catégorie, plats en lignes, prix en pastille */
+        .rx .menu-sheet { padding: 22px; border: 0; border-radius: 28px; background: #fff; box-shadow: var(--rx-shadow); }
+        .rx .menu-group__title { font-family: 'Montserrat', sans-serif; font-style: normal; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #B85600; }
+        .rx .menu-group__title::after { background: #E6F0EA; }
+        .rx .menu-item { align-items: center; gap: 14px; margin: 0 -10px; padding: 12px 10px; border-radius: 16px; transition: background .15s ease; }
+        .rx .menu-item + .menu-item { border-top: 0; }
+        .rx .menu-item:hover { background: #E6F0EA; }
+        .rx .menu-item__img { width: 54px; height: 54px; border-radius: 14px; }
+        .rx .menu-item__dots { display: none; }
+        .rx .menu-item__line { justify-content: space-between; gap: 12px; }
+        .rx .menu-item__name { font-size: 15.5px; font-weight: 700; }
+        .rx .menu-item__price { padding: 5px 12px; border-radius: 999px; background: #E6F0EA; color: #006B3F; font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+        .rx .menu-item.is-picked { margin: 0 -10px; background: #FDEFE3; box-shadow: inset 0 0 0 1.5px #EB6E00; }
+        .rx .menu-item.is-picked .menu-item__price { background: #EB6E00; color: #fff; }
+        .rx .menu-sheet__more { justify-content: center; height: 48px; margin-top: 16px; padding: 0; border: 0; border-radius: 999px; background: #EB6E00; color: #fff !important; font-size: 14px; font-weight: 700; }
+        .rx .menu-sheet__more:hover { background: #B85600; color: #fff !important; }
+
+        /* Équipements, carte, modules latéraux */
+        .rx .bento-card { border: 0; border-radius: 18px !important; box-shadow: var(--rx-shadow); }
+        .rx .hx-map, .rx .dx-map-card { border-radius: 24px; overflow: hidden; }
+        .rx .contact-card, .rx aside > div, .rx #reserver { border: 0 !important; border-radius: 26px !important; box-shadow: var(--rx-shadow) !important; }
+        .rx #contact-card { position: relative; overflow: hidden; }
+        .rx #contact-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: var(--rx-flag); }
+        .rx .related-tile { border: 0; border-radius: 24px; }
+        @media (max-width: 767px) {
+            .rx .hx-head { padding: 22px 18px; border-radius: 22px; }
+            .rx .hx-head::before { left: 18px; }
+            .rx .menu-sheet { padding: 16px 14px; border-radius: 22px; }
+            .rx .menu-item__line { flex-wrap: wrap; }
+        }
+    </style>
 </head>
 <body class="dx text-[#0E3B2A]">
     @include('partials.page-background')
     @include('partials.public-top-nav')
 
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <div class="rx max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
 
         @php
             $photos = $restaurant->media;
@@ -73,11 +139,11 @@
 
                 {{-- ── EN-TÊTE + DESCRIPTION ──────────────────────────────── --}}
                 @if($restaurant->daily_special && $restaurant->daily_special_date?->isToday())
-                    <div class="rounded-2xl border border-[#EB6E00]/60 bg-[#F3F8F5] px-5 py-4 flex items-center gap-4">
+                    <div class="rounded-2xl border border-[#EB6E00]/60 bg-[#E6F0EA] px-5 py-4 flex items-center gap-4">
                         <span class="w-11 h-11 rounded-xl bg-[#EB6E00] text-[#0E3B2A] flex items-center justify-center shrink-0"><i class="fas fa-bowl-food"></i></span>
                         <div class="min-w-0">
                             <p class="text-xs font-bold text-[#EB6E00]">{{ __('Plat du jour') }}</p>
-                            <p class="font-semibold">{{ $restaurant->daily_special }}@if($restaurant->daily_special_price_xof) · <span class="text-[#00874F]">{{ number_format((int) $restaurant->daily_special_price_xof, 0, ',', ' ') }} FCFA</span>@endif</p>
+                            <p class="font-semibold">{{ $restaurant->daily_special }}@if($restaurant->daily_special_price_xof) · <span class="text-[#006B3F]">{{ number_format((int) $restaurant->daily_special_price_xof, 0, ',', ' ') }} FCFA</span>@endif</p>
                         </div>
                     </div>
                 @endif

@@ -7,13 +7,13 @@
     @include('partials.share-meta', ['title' => __('Offrez un bon cadeau chez :name', ['name' => $provider->name]), 'description' => __('Un cadeau qui fait plaisir : un bon à utiliser chez :name, envoyé par e-mail en quelques secondes.', ['name' => $provider->name]), 'image' => $provider->cover_url ?: $provider->logo_url])
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    @include('partials.icon-styles')
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
         .gc-card { border: 1px solid rgba(14,59,42,0.07); background: #FFFFFF; box-shadow: 0 10px 28px rgba(14,59,42,0.06); }
-        .gc-amount input:checked + span { background: #00874F; color: #fff; border-color: #00874F; }
-        .gc-preview { background: #00874F; color: #fff; }
+        .gc-amount input:checked + span { background: #006B3F; color: #fff; border-color: #006B3F; }
+        .gc-preview { background: #006B3F; color: #fff; }
     </style>
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
 </head>
@@ -27,7 +27,7 @@
         <p class="text-[#557466] mt-2 max-w-2xl">{{ __('Le bénéficiaire reçoit son bon par e-mail, avec un code à présenter sur place. Valable :n mois.', ['n' => \App\Models\GiftCard::VALIDITY_MONTHS]) }}</p>
 
         @if(session('success'))
-            <div class="mt-5 rounded-xl bg-[#00874F]/10 text-[#00874F] font-semibold px-4 py-3"><i class="fas fa-circle-check mr-1"></i> {{ session('success') }}</div>
+            <div class="mt-5 rounded-xl bg-[#006B3F]/10 text-[#006B3F] font-semibold px-4 py-3"><i class="fas fa-circle-check mr-1"></i> {{ session('success') }}</div>
         @endif
         @if(session('error') || $errors->any())
             <div class="mt-5 rounded-xl bg-red-50 text-red-700 px-4 py-3 text-sm">{{ session('error') ?? $errors->first() }}</div>

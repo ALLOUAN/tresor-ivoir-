@@ -8,10 +8,10 @@
     <meta name="description" content="{{ \Illuminate\Support\Str::limit($tour->summary ?: strip_tags((string) $tour->description), 155) }}">
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    @include('partials.icon-styles')
     <style>
         html { scroll-behavior: smooth; }
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
     </style>
     @include('partials.detail-theme')
@@ -128,7 +128,7 @@
                     <p class="hx-kicker">{{ __('Le prix comprend') }}</p>
                     <h2 class="tp-h2">{{ __('Inclus et non inclus') }}</h2>
                     <div class="tp-incl">
-                        @if($incl)<div class="tp-box"><h3 class="text-[#00874F]">{{ __('Inclus') }}</h3><ul class="tp-list">@foreach($incl as $l)<li><i class="fas fa-check text-[#00874F]" aria-hidden="true"></i>{{ $l }}</li>@endforeach</ul></div>@endif
+                        @if($incl)<div class="tp-box"><h3 class="text-[#006B3F]">{{ __('Inclus') }}</h3><ul class="tp-list">@foreach($incl as $l)<li><i class="fas fa-check text-[#006B3F]" aria-hidden="true"></i>{{ $l }}</li>@endforeach</ul></div>@endif
                         @if($excl)<div class="tp-box"><h3 class="text-[#a3341f]">{{ __('Non inclus') }}</h3><ul class="tp-list">@foreach($excl as $l)<li><i class="fas fa-xmark text-[#a3341f]" aria-hidden="true"></i>{{ $l }}</li>@endforeach</ul></div>@endif
                     </div>
                 </section>

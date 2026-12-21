@@ -10,7 +10,7 @@
     <meta name="description" content="Des adresses, des sites et des événements choisis selon vos goûts, votre budget et votre façon de voyager.">
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     @include('partials.ai-styles')
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
 </head>
@@ -46,11 +46,11 @@
         {{-- Questionnaire de démarrage (3 questions) --}}
         <details class="ai-card" {{ $hasProfile ? '' : 'open' }}>
             <summary class="cursor-pointer select-none px-5 py-4 flex items-center justify-between gap-3 list-none">
-                <span class="font-bold" style="color:#0E3B2A"><i class="fas fa-sliders mr-2" style="color:#EB6E00"></i>
+                <span class="font-bold" style="color:#111111"><i class="fas fa-sliders mr-2" style="color:#EB6E00"></i>
                     {{ $hasProfile ? __('Mes préférences') : __('Dites-nous ce que vous aimez (3 questions)') }}</span>
                 <span class="ai-link text-sm">{{ $hasProfile ? __('Modifier') : __('Répondre') }}</span>
             </summary>
-            <form method="POST" action="{{ route('ai.profile.save') }}" class="px-5 pb-5 space-y-6" style="border-top:1px solid #D8E9E0">
+            <form method="POST" action="{{ route('ai.profile.save') }}" class="px-5 pb-5 space-y-6" style="border-top:1px solid #C3DACD">
                 @csrf
                 <div class="pt-5">
                     <span class="ai-label">{{ __('1. Qu\'aimez-vous voyager ?') }} <span class="ai-muted font-normal">{{ __('(plusieurs choix possibles)') }}</span></span>
@@ -129,7 +129,7 @@
         {{-- Transparence et données --}}
         <section class="ai-card p-5 sm:p-6 grid gap-6 md:grid-cols-[1fr_auto] items-start">
             <div>
-                <h2 class="font-bold mb-2" style="color:#0E3B2A"><i class="fas fa-shield-halved mr-2" style="color:#00874F"></i>{{ __('Comment ça marche, et vos données') }}</h2>
+                <h2 class="font-bold mb-2" style="color:#111111"><i class="fas fa-shield-halved mr-2" style="color:#006B3F"></i>{{ __('Comment ça marche, et vos données') }}</h2>
                 <p class="ai-muted text-sm leading-relaxed">
                     {{ __('Chaque suggestion est classée selon sa proximité avec vos goûts, sa qualité (notes, mise en avant, nouveauté), votre budget et, quand c\'est possible, les choix de visiteurs semblables à vous. Nous gardons une place pour les adresses encore peu connues. Nous enregistrons uniquement les fiches que vous consultez et vos préférences, sans lien avec votre identité si vous n\'êtes pas connecté ; le signal « Ne pas suivre » de votre navigateur est respecté.') }}
                 </p>

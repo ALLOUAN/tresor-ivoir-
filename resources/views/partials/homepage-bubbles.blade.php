@@ -36,6 +36,8 @@
     .hp-bubble-sm { width: 44px; height: 44px; font-size: 16px; }
     .hp-bubble-md { width: 60px; height: 60px; font-size: 20px; }
     .hp-bubble-lg { width: 78px; height: 78px; font-size: 26px; }
+    /* Mobile et tablette : pas de pastilles flottantes, elles cachaient les titres et les boutons. */
+    @media (max-width: 1023px) { .hp-bubble-layer { display: none !important; } }
     @media (max-width: 640px) {
         .hp-bubble-sm { width: 36px; height: 36px; font-size: 13px; }
         .hp-bubble-md { width: 48px; height: 48px; font-size: 16px; }
@@ -60,7 +62,7 @@
     /* Lightbox */
     #hp-bubble-modal { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; padding: 1rem; }
     #hp-bubble-modal.is-open { display: flex; }
-    #hp-bubble-modal .hp-modal-backdrop { position: absolute; inset: 0; background: rgba(0,107,63, .82); backdrop-filter: blur(4px); }
+    #hp-bubble-modal .hp-modal-backdrop { position: absolute; inset: 0; background: rgba(0,85,47, .82); backdrop-filter: blur(4px); }
     #hp-bubble-modal .hp-modal-panel {
         position: relative; width: 100%; max-width: 640px; max-height: 90vh;
         background: #0E3B2A; border-radius: 20px; overflow: hidden;

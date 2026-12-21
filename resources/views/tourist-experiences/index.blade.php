@@ -6,9 +6,9 @@
     <title>{{ __('Sites Touristiques') }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
         .hero-experience {
             background:
@@ -22,7 +22,7 @@
             box-shadow: 0 10px 28px rgba(14,59,42,0.06);
             transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
         }
-        .venue-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0,135,79,0.14); border-color: rgba(0,135,79,0.3); }
+        .venue-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0,107,63,0.14); border-color: rgba(0,107,63,0.3); }
         .venue-cover { position: relative; overflow: hidden; background: #0E3B2A; }
         .venue-cover img { transition: transform .5s ease; }
         .venue-card:hover .venue-cover img { transform: scale(1.06); }
@@ -51,7 +51,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                     <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Ville') }}</label>
-                    <select name="ville" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                    <select name="ville" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                         <option value="">{{ __('Toutes villes') }}</option>
                         @foreach($cities as $c)
                             <option value="{{ $c->id }}" @selected((string) $cityId === (string) $c->id)>{{ $c->name }}</option>
@@ -60,7 +60,7 @@
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold uppercase tracking-wide text-[#557466] mb-1">{{ __('Trier par') }}</label>
-                    <select name="tri" class="w-full bg-[#F3F8F5] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
+                    <select name="tri" class="w-full bg-[#E6F0EA] border border-black/10 rounded-lg px-3 py-2.5 text-sm">
                         <option value="pertinence" @selected($sort==='pertinence')>{{ __('Pertinence') }}</option>
                         <option value="recent" @selected($sort==='recent')>{{ __('Plus récent') }}</option>
                         <option value="popularite" @selected($sort==='popularite')>{{ __('Popularité') }}</option>

@@ -5,7 +5,7 @@
 --}}
 <style>
     .prose-content {
-        --pd-ink: #0E3B2A; --pd-body: #24503D; --pd-soft: #557466; --pd-accent: #EB6E00; --pd-line: #D8E9E0;
+        --pd-ink: #111111; --pd-body: #333333; --pd-soft: #557466; --pd-accent: #EB6E00; --pd-line: #C3DACD;
         font-family: var(--font-sans, 'Montserrat', system-ui, sans-serif);
         font-size: clamp(1.02rem, .98rem + .2vw, 1.1rem); line-height: 1.8; color: var(--pd-body); letter-spacing: -.006em;
         overflow-wrap: anywhere; counter-reset: pd-h;
@@ -60,7 +60,7 @@
     .prose-content blockquote::before {
         content: '“'; position: absolute; left: 50%; top: -1.1rem; transform: translateX(-50%); width: 3.2rem; height: 3.2rem; border-radius: 50%;
         background: var(--pd-accent); color: #fff; font: 800 2.4rem/3.6rem var(--font-serif, 'Montserrat', serif); text-align: center;
-        box-shadow: 0 0 0 8px #F3F8F5;
+        box-shadow: 0 0 0 8px #E6F0EA;
     }
     .prose-content blockquote p { max-width: none; margin: 0 0 .8rem; font-size: 1.22em; line-height: 1.55; letter-spacing: -.015em; color: var(--pd-ink); font-weight: 500; }
     .prose-content blockquote p:last-child { margin-bottom: 0; }
@@ -85,8 +85,8 @@
     .prose-content a { color: var(--pd-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--pd-accent); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: color .2s; }
     .prose-content a:hover { color: var(--pd-accent); }
     .prose-content hr { border: 0; border-top: 1px solid var(--pd-line); margin: 3rem 0; }
-    .prose-content code { padding: .12em .4em; border-radius: 6px; background: #F3F8F5; color: #B85600; font-size: .9em; }
-    .prose-content pre { margin: 1.6rem 0; padding: 1.1rem 1.25rem; border-radius: 16px; background: #0E3B2A; color: #F3F8F5; overflow-x: auto; }
+    .prose-content code { padding: .12em .4em; border-radius: 6px; background: #E6F0EA; color: #B85600; font-size: .9em; }
+    .prose-content pre { margin: 1.6rem 0; padding: 1.1rem 1.25rem; border-radius: 16px; background: #0E3B2A; color: #E6F0EA; overflow-x: auto; }
     .prose-content pre code { background: none; color: inherit; padding: 0; }
     .prose-content table { width: 100%; margin: 1.8rem 0; border-collapse: collapse; display: block; overflow-x: auto; font-size: .95rem; }
     .prose-content th { text-align: left; padding: .7rem .9rem; border-bottom: 2px solid var(--pd-ink); font-weight: 700; color: var(--pd-ink); }

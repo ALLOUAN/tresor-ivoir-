@@ -5,19 +5,25 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Accommodation;
 use App\Models\Article;
+use App\Models\ArtworkOrder;
 use App\Models\Event;
 use App\Models\Invoice;
 use App\Models\LeisureVenue;
 use App\Models\Media;
 use App\Models\Payment;
+use App\Models\PayoutRequest;
 use App\Models\Provider;
 use App\Models\ProviderCategory;
+use App\Models\ProviderDebt;
 use App\Models\Restaurant;
 use App\Models\ReviewReply;
 use App\Models\TouristExperience;
 use App\Models\TransportCompany;
 use App\Models\TravelAgency;
 use App\Models\User;
+use App\Models\Wallet;
+use App\Models\WalletTopup;
+use App\Models\WalletTransaction;
 use App\Services\ImageUploadSecurityService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -411,8 +417,29 @@ class ProviderManagementController extends Controller
 
     public function destroy(Provider $provider): RedirectResponse
     {
-        DB::transaction(function () use ($provider): void {
+        // Le portefeuille bloque la suppression (clé étrangère RESTRICT). Vide, on le supprime avec
+        // la fiche ; s'il porte un historique d'argent (solde, mouvements, retraits, dettes, ventes
+        // d'œuvres), on refuse : ces traces comptables doivent rester, la suspension suffit.
+        $wallet = Wallet::where('provider_id', $provider->id)->first();
+        $hasMoneyHistory = ($wallet && (
+                $wallet->balance_available_xof > 0
+                || $wallet->balance_pending_xof > 0
+                || WalletTransaction::where('wallet_id', $wallet->id)->exists()
+                || WalletTopup::where('wallet_id', $wallet->id)->exists()
+                || PayoutRequest::where('wallet_id', $wallet->id)->exists()
+            ))
+            || ProviderDebt::where('provider_id', $provider->id)->exists()
+            || PayoutRequest::where('provider_id', $provider->id)->exists()
+            || ArtworkOrder::where('provider_id', $provider->id)->exists();
+
+        if ($hasMoneyHistory) {
+            return back()->with('error', "Suppression impossible : ce prestataire a un historique financier (portefeuille, retraits, dettes ou ventes). Suspendez-le plutôt.");
+        }
+
+        DB::transaction(function () use ($provider, $wallet): void {
             $provider->loadMissing('user');
+
+            $wallet?->delete();
 
             // Purge explicit FK dependents that are not configured with cascade.
             // Invoices référencent payments via payment_id → supprimer invoices en premier.

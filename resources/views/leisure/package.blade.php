@@ -7,12 +7,12 @@
     <title>{{ $package->name }}@if($place) — {{ $place->name }}@endif — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    @include('partials.icon-styles')
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .lx-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
-        .lx-slot { padding: 10px 4px; border-radius: 12px; border: 1.5px solid #D8E9E0; background: #fff; font-weight: 800; cursor: pointer; }
-        .lx-slot:disabled { background: #F3F8F5; color: #8AA99B; border-style: dashed; text-decoration: line-through; cursor: not-allowed; }
+        .lx-slot { padding: 10px 4px; border-radius: 12px; border: 1.5px solid #C3DACD; background: #fff; font-weight: 800; cursor: pointer; }
+        .lx-slot:disabled { background: #E6F0EA; color: #8AA99B; border-style: dashed; text-decoration: line-through; cursor: not-allowed; }
         .lx-slot.is-active { background: #EB6E00; border-color: #EB6E00; color: #fff; }
         .lx-slot:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
     </style>
@@ -44,7 +44,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-10 items-start">
         <div class="lg:col-span-3 space-y-8 min-w-0">
             @if($package->description)<p class="hx-text">{{ $package->description }}</p>@endif
-            @if($incl)<div class="tp-box"><h3 class="text-[#00874F]">{{ __('La formule comprend') }}</h3><ul class="tp-list">@foreach($incl as $l)<li><i class="fas fa-check text-[#00874F]" aria-hidden="true"></i>{{ $l }}</li>@endforeach</ul></div>@endif
+            @if($incl)<div class="tp-box"><h3 class="text-[#006B3F]">{{ __('La formule comprend') }}</h3><ul class="tp-list">@foreach($incl as $l)<li><i class="fas fa-check text-[#006B3F]" aria-hidden="true"></i>{{ $l }}</li>@endforeach</ul></div>@endif
             <div class="tp-incl">
                 <div class="tp-box"><h3>{{ __('Tarifs') }}</h3><ul class="tp-list">
                     <li><i class="fas fa-calendar text-[#EB6E00]" aria-hidden="true"></i>{{ __('Du lundi au vendredi : :a', ['a' => $fmt($package->weekday_price_xof)]) }}</li>

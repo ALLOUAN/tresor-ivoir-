@@ -8,16 +8,16 @@
     @endif
     <title>{{ __('Réinitialiser le mot de passe') }} — {{ $siteBrand['site_name'] }}</title>
     @include('partials.theme-init')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
         @include('partials.theme-light-bridge')
     <style>
-        html:not(.dark) [style*="background:#D8E9E0"] { background:#D8E9E0 !important; }
-        html:not(.dark) [style*="background:#D8E9E0"] { background:#D8E9E0 !important; }
-        html:not(.dark) input[style*="background:#D8E9E0"] { background:#D8E9E0 !important; color:#0E3B2A !important; border-color:#8AA99B !important; }
+        html:not(.dark) [style*="background:#C3DACD"] { background:#C3DACD !important; }
+        html:not(.dark) [style*="background:#C3DACD"] { background:#C3DACD !important; }
+        html:not(.dark) input[style*="background:#C3DACD"] { background:#C3DACD !important; color:#111111 !important; border-color:#8AA99B !important; }
     </style>
     <link rel="stylesheet" href="{{ asset('css/tw-44f8161d.css') }}?v={{ @filemtime(public_path('css/tw-44f8161d.css')) }}">
 </head>
-<body class="min-h-screen flex items-center justify-center p-4 font-sans" style="background:#D8E9E0">
+<body class="min-h-screen flex items-center justify-center p-4 font-sans" style="background:#C3DACD">
     @include('partials.page-background')
 
     <div class="w-full max-w-md py-8">
@@ -29,7 +29,7 @@
         </div>
 
         {{-- Card --}}
-        <div class="rounded-2xl border border-white/10 p-8 shadow-2xl" style="background:#D8E9E0">
+        <div class="rounded-2xl border border-white/10 p-8 shadow-2xl" style="background:#C3DACD">
 
             <div class="flex items-center gap-3 mb-6">
                 <div class="w-10 h-10 rounded-xl bg-gold-500/15 flex items-center justify-center">
@@ -67,7 +67,7 @@
                         <input id="email" name="email" type="email" required
                                value="{{ old('email', request('email')) }}" placeholder="vous@exemple.ci"
                                class="w-full pl-9 pr-3 py-2.5 rounded-lg text-sm text-white placeholder:text-gray-600 transition focus:outline-none focus:ring-2 focus:ring-orange-500/30 @error('email') ring-1 ring-red-500/60 @enderror"
-                               style="background:#D8E9E0; border: 1px solid rgba(255,255,255,0.1)">
+                               style="background:#C3DACD; border: 1px solid rgba(255,255,255,0.1)">
                     </div>
                     @error('email')<p class="text-red-400 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
@@ -82,7 +82,7 @@
                         <input id="password" name="password" type="password" required
                                placeholder="{{ __('8 caractères minimum') }}"
                                class="w-full pl-9 pr-10 py-2.5 rounded-lg text-sm text-white placeholder:text-gray-600 transition focus:outline-none focus:ring-2 focus:ring-orange-500/30 @error('password') ring-1 ring-red-500/60 @enderror"
-                               style="background:#D8E9E0; border: 1px solid rgba(255,255,255,0.1)">
+                               style="background:#C3DACD; border: 1px solid rgba(255,255,255,0.1)">
                         <button type="button" onclick="togglePwd('password', this)"
                                 class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-400 transition text-xs">
                             <i class="fas fa-eye"></i>
@@ -101,7 +101,7 @@
                         <input id="password_confirmation" name="password_confirmation" type="password" required
                                placeholder="{{ __('Répétez le mot de passe') }}"
                                class="w-full pl-9 pr-10 py-2.5 rounded-lg text-sm text-white placeholder:text-gray-600 transition focus:outline-none focus:ring-2 focus:ring-orange-500/30"
-                               style="background:#D8E9E0; border: 1px solid rgba(255,255,255,0.1)">
+                               style="background:#C3DACD; border: 1px solid rgba(255,255,255,0.1)">
                         <button type="button" onclick="togglePwd('password_confirmation', this)"
                                 class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-400 transition text-xs">
                             <i class="fas fa-eye"></i>

@@ -200,6 +200,141 @@ class HomeSectorShowcase
     }
 
     /**
+     * Comme build(), mais avec les OFFRES de chaque secteur au lieu des établissements : chambres
+     * (hôtels), plats (restaurants), activités (sites et loisirs), circuits (agences), trajets
+     * (transports). Une offre par établissement d'abord, puis la suivante, pour varier les adresses.
+     *
+     * @return array<string, array{items: Collection, index_url: string}>
+     */
+    public static function buildOffers(Collection $roots, int $limit = 4): array
+    {
+        $out = [];
+        foreach ($roots as $root) {
+            $cfg = self::SECTORS[$root->slug] ?? null;
+            if (! $cfg) {
+                continue;
+            }
+            $out[$root->slug] = [
+                'items' => self::offerCards($root->slug, $root->name_fr, $limit),
+                'index_url' => route($cfg['index']),
+            ];
+        }
+
+        return $out;
+    }
+
+    /** @return Collection<int, array<string, mixed>> */
+    private static function offerCards(string $slug, string $sectorName, int $limit): Collection
+    {
+        $places = self::query($slug)->limit(30)->get();
+        $perPlace = [];
+
+        if ($slug === 'hotels') {
+            foreach ($places as $place) {
+                $perPlace[] = collect($place->room_types ?? [])
+                    ->filter(fn ($r) => ! empty($r['name']))
+                    ->map(fn ($r, $i) => self::offerCard($place, $slug, $sectorName, [
+                        'name' => $r['name'],
+                        'url' => route('accommodations.rooms', $place->slug).'#chambre-'.(\Illuminate\Support\Str::slug($r['name']) ?: $i),
+                        'images' => (array) ($r['photos'] ?? []),
+                        'badge' => __('Chambre'),
+                        'description' => collect([
+                            ! empty($r['max_adults']) ? trans_choice(':count adulte|:count adultes', (int) $r['max_adults']) : null,
+                            ! empty($r['area_m2']) ? $r['area_m2'].' m²' : null,
+                        ])->filter()->implode(' · '),
+                        'price' => (int) ($r['price_xof'] ?? 0) ?: null,
+                        'price_unit' => __('/ nuit'),
+                        'cta' => __('Réserver'),
+                    ]))->values();
+            }
+        } else {
+            [$model, $badge, $cta] = match ($slug) {
+                'restaurants' => [\App\Models\MenuItem::class, __('Plat'), __('Voir la carte')],
+                'agences-voyages' => [\App\Models\TourPackage::class, __('Circuit'), __('Voir le circuit')],
+                'transports' => [\App\Models\TransportOffer::class, __('Trajet'), __('Réserver')],
+                default => [\App\Models\Activity::class, __('Activité'), __('Réserver')],
+            };
+            $byProvider = $model::query()
+                ->whereIn('provider_id', $places->pluck('provider_id')->filter()->unique())
+                ->where('is_available', true)
+                ->when($slug === 'restaurants', fn ($q) => $q->with('category'))
+                ->orderByDesc('is_featured')->orderBy('sort_order')->orderBy('id')
+                ->get()->groupBy('provider_id');
+
+            foreach ($places as $place) {
+                $perPlace[] = ($byProvider[$place->provider_id] ?? collect())->map(fn ($o) => self::offerCard($place, $slug, $sectorName, [
+                    'name' => $o->name,
+                    'url' => match ($slug) {
+                        'restaurants' => route('restaurant.menu', $place->slug),
+                        'agences-voyages' => $o->slug ? route('travel-agency.tour', [$place->slug, $o->slug]) : route('travel-agency.tours', $place->slug),
+                        'transports' => $o->slug ? route('transport-offer.show', $o->slug) : route('transport-company.offers', $place->slug),
+                        default => $o->slug ? route('activity.show', $o->slug) : route(self::SECTORS[$slug]['page'], $place->slug),
+                    },
+                    'images' => (array) ($o->images ?? []),
+                    'badge' => $badge,
+                    'description' => match ($slug) {
+                        'restaurants' => $o->category?->name_fr ?: \Illuminate\Support\Str::limit((string) $o->description, 70),
+                        'agences-voyages' => collect([$o->duration_days ? trans_choice(':count jour|:count jours', (int) $o->duration_days) : null, \Illuminate\Support\Str::limit((string) ($o->summary ?: $o->description), 60)])->filter()->implode(' · '),
+                        'transports' => $o->route_from && $o->route_to ? $o->route_from.' → '.$o->route_to : \Illuminate\Support\Str::limit((string) $o->description, 70),
+                        default => collect([$o->duration_minutes ? self::duration((int) $o->duration_minutes) : null, \Illuminate\Support\Str::limit((string) $o->description, 60)])->filter()->implode(' · '),
+                    },
+                    'price' => (int) ($o->price_xof ?? 0) ?: null,
+                    'price_unit' => match ($slug) {
+                        'restaurants', 'transports' => '',
+                        default => __('/ pers.'),
+                    },
+                    'cta' => $cta,
+                ]))->values();
+            }
+        }
+
+        // Tourniquet : 1re offre de chaque établissement, puis la 2e, etc.
+        $picked = collect();
+        $rounds = collect($perPlace)->map->count()->max() ?? 0;
+        for ($round = 0; $round < $rounds && $picked->count() < $limit; $round++) {
+            foreach ($perPlace as $offers) {
+                if ($picked->count() < $limit && ($o = $offers->get($round)) !== null) {
+                    $picked->push($o);
+                }
+            }
+        }
+
+        return $picked;
+    }
+
+    /** Carte d'offre : celle de l'établissement (lieu, note, itinéraire), avec le nom, la photo et le prix de l'offre. */
+    private static function offerCard($place, string $slug, string $sectorName, array $offer): array
+    {
+        $base = self::card($place, $slug, $sectorName);
+        $images = collect($offer['images'])->filter(fn ($u) => is_string($u) && $u !== '')->values();
+
+        return array_merge($base, [
+            'name' => $offer['name'],
+            'url' => $offer['url'],
+            'image' => $images[0] ?? $base['image'],
+            'hover_image' => $images[1] ?? null,
+            'photo_count' => $images->count(),
+            'stars' => null,
+            'amenities' => collect(),
+            'badge' => $offer['badge'],
+            'description' => $offer['description'] !== '' ? $offer['description'] : null,
+            'price' => $offer['price'],
+            'price_unit' => $offer['price_unit'],
+            'cta' => $offer['cta'],
+            'free_cancellation' => false,
+            'provider_id' => null, // le favori porte sur un établissement, pas sur une offre
+            // « Chez Pullman Abidjan · Abidjan »
+            // (pas de « Chez Chez Fatou » quand le nom commence déjà par « Chez »)
+            'location' => trim((preg_match('/^chez\b/iu', $place->name) ? $place->name : __('Chez :name', ['name' => $place->name])).($place->city?->name ? ' · '.$place->city->name : '')),
+        ]);
+    }
+
+    private static function duration(int $minutes): string
+    {
+        return $minutes < 60 ? $minutes.' min' : intdiv($minutes, 60).' h'.($minutes % 60 ? ' '.str_pad((string) ($minutes % 60), 2, '0', STR_PAD_LEFT) : '');
+    }
+
+    /**
      * Vue « Tous » : mélange de tous les secteurs en tourniquet — d'abord l'établissement
      * mis en avant de chaque secteur, puis le suivant de chacun, etc., jusqu'à $count cartes.
      *

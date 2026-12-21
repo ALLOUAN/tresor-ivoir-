@@ -7,9 +7,9 @@
     @include('partials.share-meta', ['title' => $bundle->localized('title'), 'description' => $bundle->localized('summary') ?: $bundle->localized('description'), 'image' => $bundle->cover_image, 'url' => route('bundles.show', $bundle)])
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    @include('partials.icon-styles')
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
         .bento-card { border: 1px solid rgba(14,59,42,0.07); background: #FFFFFF; box-shadow: 0 10px 28px rgba(14,59,42,0.06); }
         .contact-card { border: 1px solid rgba(14,59,42,0.08); background: #FFFFFF; box-shadow: 0 20px 50px rgba(14,59,42,0.1); }
@@ -59,7 +59,7 @@
                     <h2 class="font-serif text-2xl font-bold mb-3">{{ __('Ce qui est compris') }}</h2>
                     <ul class="bento-card rounded-2xl p-5 space-y-2.5">
                         @foreach($bundle->highlights as $h)
-                            <li class="flex items-start gap-2.5 text-sm"><i class="fas fa-circle-check text-[#00874F] mt-0.5"></i><span>{{ $h }}</span></li>
+                            <li class="flex items-start gap-2.5 text-sm"><i class="fas fa-circle-check text-[#006B3F] mt-0.5"></i><span>{{ $h }}</span></li>
                         @endforeach
                     </ul>
                 </section>
@@ -70,8 +70,8 @@
                     <h2 class="font-serif text-2xl font-bold mb-3">{{ __('Les adresses de votre séjour') }}</h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         @foreach($items as $item)
-                            <a href="{{ $item['url'] ?? '#' }}" class="bento-card rounded-2xl p-4 flex items-center gap-3 hover:border-[#00874F]/40 transition">
-                                <span class="w-10 h-10 rounded-xl bg-[#00874F]/10 text-[#00874F] flex items-center justify-center shrink-0"><i class="fas fa-map-pin"></i></span>
+                            <a href="{{ $item['url'] ?? '#' }}" class="bento-card rounded-2xl p-4 flex items-center gap-3 hover:border-[#006B3F]/40 transition">
+                                <span class="w-10 h-10 rounded-xl bg-[#006B3F]/10 text-[#006B3F] flex items-center justify-center shrink-0"><i class="fas fa-map-pin"></i></span>
                                 <span class="min-w-0">
                                     <span class="block text-xs text-[#557466]">{{ $item['label'] }}</span>
                                     <span class="block font-semibold truncate">{{ $item['model']->name }}</span>
@@ -87,7 +87,7 @@
             <div class="lg:sticky lg:top-24 space-y-3">
                 <div class="bento-card rounded-2xl p-5">
                     <p class="text-sm text-[#557466]">{{ __('Prix par personne') }}</p>
-                    <p class="text-3xl font-extrabold text-[#00874F]">{{ number_format($bundle->price_xof, 0, ',', ' ') }} FCFA</p>
+                    <p class="text-3xl font-extrabold text-[#006B3F]">{{ number_format($bundle->price_xof, 0, ',', ' ') }} FCFA</p>
                     <p class="text-xs text-[#557466] mt-1">{{ __('Le prix final est confirmé par l\'organisateur, puis réglé en ligne de façon sécurisée.') }}</p>
                 </div>
                 @include('partials.booking-request-form', ['type' => 'bundle', 'target' => $bundle])
@@ -102,7 +102,7 @@
                 @foreach($others as $o)
                     <a href="{{ route('bundles.show', $o) }}" class="bento-card rounded-2xl p-4">
                         <p class="font-semibold">{{ $o->localized('title') }}</p>
-                        <p class="text-sm text-[#00874F] font-bold mt-1">{{ number_format($o->price_xof, 0, ',', ' ') }} FCFA <span class="text-xs text-[#557466] font-normal">{{ __('/ personne') }}</span></p>
+                        <p class="text-sm text-[#006B3F] font-bold mt-1">{{ number_format($o->price_xof, 0, ',', ' ') }} FCFA <span class="text-xs text-[#557466] font-normal">{{ __('/ personne') }}</span></p>
                     </a>
                 @endforeach
             </div>

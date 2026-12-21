@@ -57,7 +57,7 @@
             @if($pcShowSector)
                 <p class="ti-place-card__sector"><i class="fas {{ $it['icon'] }}" aria-hidden="true"></i>{{ $it['sector'] }}</p>
             @elseif($it['location'] !== '')
-                <p class="ti-place-card__location"><i class="fas fa-location-dot" aria-hidden="true"></i>{{ $it['location'] }}</p>
+                <p class="ti-place-card__location"><i class="fas fa-location-dot" aria-hidden="true"></i><span class="ti-place-card__loc-txt">{{ $it['location'] }}</span></p>
             @else
                 <span></span>
             @endif
@@ -69,7 +69,7 @@
         </div>
         <h3 class="ti-place-card__name"><a href="{{ $it['url'] }}" class="ti-place-card__link">{{ $it['name'] }}</a></h3>
         @if($pcShowSector && $it['location'] !== '')
-            <p class="ti-place-card__location"><i class="fas fa-location-dot" aria-hidden="true"></i>{{ $it['location'] }}</p>
+            <p class="ti-place-card__location"><i class="fas fa-location-dot" aria-hidden="true"></i><span class="ti-place-card__loc-txt">{{ $it['location'] }}</span></p>
         @endif
         @if($pcAmenities->isNotEmpty())
             <ul class="ti-place-card__amenities" aria-label="{{ __('Équipements') }}">
@@ -95,7 +95,7 @@
         @if($it['price'])
             <span class="ti-place-card__price">
                 <small>{{ __('À partir de') }}</small>
-                <strong>{{ number_format($it['price'], 0, ',', ' ') }} {{ __('FCFA') }}</strong><em> {{ __('/ nuit') }}</em>
+                <strong>{{ number_format($it['price'], 0, ',', ' ') }} {{ __('FCFA') }}</strong>@if(($it['price_unit'] ?? __('/ nuit')) !== '')<em> {{ $it['price_unit'] ?? __('/ nuit') }}</em>@endif
             </span>
         @else
             <span></span>

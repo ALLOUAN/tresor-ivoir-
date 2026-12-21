@@ -8,10 +8,10 @@
     @include('partials.share-meta', ['title' => $venue->name, 'description' => $venue->short_description ?: $venue->description, 'image' => $venue->cover_image ?: ($venue->media->first()?->url ?: $venue->thumbnail)])
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        @include('partials.icon-styles')
     <style>
         html { scroll-behavior: smooth; }
-        body { font-family: 'Montserrat', sans-serif; background: #F3F8F5; color: #0E3B2A; }
+        body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; }
         .font-serif { font-family: 'Montserrat', serif; }
         .btn-primary { background: #8E44AD; box-shadow: 0 12px 28px rgba(142,68,173,0.3); color: #fff; transition: transform .2s ease, filter .2s ease; }
         .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.05); }

@@ -25,11 +25,11 @@
             --ti-gold: #EB6E00;
             --ti-gold-soft: rgba(235,110,0, 0.18);
             --ti-sunset: #EB6E00;
-            --ti-palm: #00874F;
-            --ti-lagoon: #00874F;
+            --ti-palm: #006B3F;
+            --ti-lagoon: #006B3F;
         }
         .checkout-glass {
-            background:#D8E9E0;
+            background:#C3DACD;
             border: 1px solid #8AA99B;
             box-shadow: 0 12px 32px rgba(14,59,42,0.06);
         }
@@ -37,8 +37,8 @@
             box-shadow: 0 0 0 1px var(--ti-gold-soft), 0 8px 22px rgba(235,110,0,0.12);
         }
         .checkout-input {
-            background-color:#D8E9E0 !important;
-            color: #0E3B2A !important;
+            background-color:#C3DACD !important;
+            color: #111111 !important;
             border-color: #8AA99B !important;
             transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
         }
@@ -46,7 +46,7 @@
             color: #557466 !important;
         }
         .checkout-input:focus {
-            box-shadow: 0 0 0 3px rgba(0,135,79,0.15);
+            box-shadow: 0 0 0 3px rgba(0,107,63,0.15);
             transform: translateY(-1px);
         }
         .checkout-input:-webkit-autofill,
@@ -57,12 +57,12 @@
             transition: background-color 9999s ease-out 0s;
         }
         select.checkout-input option {
-            background:#D8E9E0;
-            color: #0E3B2A;
+            background:#C3DACD;
+            color: #111111;
         }
         .checkout-submit {
             background: var(--ti-sunset);
-            color: #0E3B2A;
+            color: #111111;
             box-shadow: 0 10px 28px rgba(235,110,0,0.22);
         }
         .checkout-submit:hover {
@@ -71,7 +71,7 @@
         .checkout-badge-premium {
             border-color: rgba(235,110,0,0.35);
             background: rgba(235,110,0, 0.12);
-            color: #0E3B2A;
+            color: #111111;
         }
         .checkout-total {
             color: #B85600;
@@ -134,12 +134,12 @@
                             <div>
                                 <label class="mb-1.5 block text-sm font-semibold text-gray-200">{{ __('Prénom') }} <span class="text-red-400">*</span></label>
                                 <input type="text" id="customer_name" value="{{ e($u->first_name) }}" placeholder="{{ __('Prénom') }}"
-                                       class="checkout-input w-full rounded-xl border border-white/10 bg-dark-900 px-3 py-2.5 text-sm text-white placeholder:text-gray-600 focus:border-[#00874F]/60 focus:outline-none">
+                                       class="checkout-input w-full rounded-xl border border-white/10 bg-dark-900 px-3 py-2.5 text-sm text-white placeholder:text-gray-600 focus:border-[#006B3F]/60 focus:outline-none">
                             </div>
                             <div>
                                 <label class="mb-1.5 block text-sm font-semibold text-gray-200">{{ __('Nom') }} <span class="text-red-400">*</span></label>
                                 <input type="text" id="customer_surname" value="{{ e($u->last_name) }}" placeholder="{{ __('Nom') }}"
-                                       class="checkout-input w-full rounded-xl border border-white/10 bg-dark-900 px-3 py-2.5 text-sm text-white placeholder:text-gray-600 focus:border-[#00874F]/60 focus:outline-none">
+                                       class="checkout-input w-full rounded-xl border border-white/10 bg-dark-900 px-3 py-2.5 text-sm text-white placeholder:text-gray-600 focus:border-[#006B3F]/60 focus:outline-none">
                             </div>
                         </div>
                         <div>
@@ -152,7 +152,7 @@
                             <div class="flex">
                                 <span class="inline-flex shrink-0 items-center gap-1.5 rounded-l-xl border border-r-0 border-white/10 bg-dark-900 px-3 py-2.5 text-sm text-gray-300">🇨🇮 +225</span>
                                 <input type="tel" id="customer_phone" value="{{ old('billing_phone', $u->phone ? preg_replace('/^\+225/', '', $u->phone) : '') }}" placeholder="07 08 75 85 00"
-                                       class="checkout-input min-w-0 flex-1 rounded-r-xl border border-white/10 bg-dark-900 px-3 py-2.5 text-sm text-white placeholder:text-gray-600 focus:border-[#00874F]/60 focus:outline-none">
+                                       class="checkout-input min-w-0 flex-1 rounded-r-xl border border-white/10 bg-dark-900 px-3 py-2.5 text-sm text-white placeholder:text-gray-600 focus:border-[#006B3F]/60 focus:outline-none">
                             </div>
                             <p class="mt-1 text-xs text-gray-500">{{ __('Format : 0707267572 ou 07 07 26 75 72') }}</p>
                         </div>
@@ -171,13 +171,13 @@
                         <div class="flex gap-2">
                             <input type="text" id="promo-input" placeholder="{{ __('EX : IVOIRE20') }}"
                                    class="checkout-input flex-1 rounded-xl border border-white/10 bg-dark-900 px-3 py-2.5 text-sm uppercase tracking-wider text-white placeholder:normal-case placeholder:text-gray-600 focus:border-gold-500/50 focus:outline-none">
-                            <button type="button" id="promo-btn" class="rounded-xl bg-[#00874F]/20 px-4 py-2.5 text-sm font-medium text-emerald-200 transition hover:bg-[#00874F]/30">{{ __('Appliquer') }}</button>
+                            <button type="button" id="promo-btn" class="rounded-xl bg-[#006B3F]/20 px-4 py-2.5 text-sm font-medium text-emerald-200 transition hover:bg-[#006B3F]/30">{{ __('Appliquer') }}</button>
                         </div>
                         <p id="promo-message" class="mt-1.5 hidden text-xs"></p>
                     </div>
 
                     <label class="flex cursor-pointer items-start gap-3 select-none">
-                        <input type="checkbox" id="cgu-check" class="mt-1 h-4 w-4 shrink-0 rounded border-white/20 bg-dark-900 text-[#00874F] focus:ring-[#00874F]/50">
+                        <input type="checkbox" id="cgu-check" class="mt-1 h-4 w-4 shrink-0 rounded border-white/20 bg-dark-900 text-[#006B3F] focus:ring-[#006B3F]/50">
                         <span class="text-sm leading-relaxed text-gray-400">
                             {{ __('J\'accepte les') }} <a href="#" class="font-medium text-[#B85600] underline hover:text-[#B85600]">{{ __('conditions générales') }}</a>
                             {{ __('et la') }} <a href="#" class="font-medium text-[#B85600] underline hover:text-[#B85600]">{{ __('politique de confidentialité') }}</a>.
@@ -371,8 +371,8 @@
                 </dl>
 
                 <div class="mt-5 flex flex-wrap gap-2">
-                    <span class="inline-flex items-center gap-1 rounded-full bg-[#00874F]/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 ring-1 ring-[#00874F]/35"><i class="fas fa-shield-halved"></i> {{ __('SSL') }}</span>
-                    <span class="inline-flex items-center gap-1 rounded-full bg-[#00874F]/15 px-2.5 py-1 text-[11px] font-semibold text-green-200 ring-1 ring-[#00874F]/35"><i class="fas fa-lock"></i> {{ __('Chiffré') }}</span>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-[#006B3F]/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 ring-1 ring-[#006B3F]/35"><i class="fas fa-shield-halved"></i> {{ __('SSL') }}</span>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-[#006B3F]/15 px-2.5 py-1 text-[11px] font-semibold text-green-200 ring-1 ring-[#006B3F]/35"><i class="fas fa-lock"></i> {{ __('Chiffré') }}</span>
                     <span class="inline-flex items-center gap-1 rounded-full bg-[#EB6E00]/12 px-2.5 py-1 text-[11px] font-semibold text-[#B85600] ring-1 ring-[#EB6E00]/40"><i class="fas fa-circle-check"></i> {{ __('CynetPay') }}</span>
                 </div>
             </div>
@@ -673,7 +673,7 @@
             if (promoMsg)   promoMsg.classList.add('hidden');
             if (els.discountRow) els.discountRow.classList.add('hidden');
             document.querySelectorAll('.cycle-card').forEach(c => {
-                c.classList.remove('border-2', 'border-[#00874F]', 'bg-emerald-50/50', 'border-gold-500', 'bg-gold-500/10', 'border-[#EB6E00]', 'bg-[#EB6E00]/10', 'border-orange-500', 'bg-orange-500/8');
+                c.classList.remove('border-2', 'border-[#006B3F]', 'bg-emerald-50/50', 'border-gold-500', 'bg-gold-500/10', 'border-[#EB6E00]', 'bg-[#EB6E00]/10', 'border-orange-500', 'bg-orange-500/8');
                 c.classList.add('border');
                 if (isPublicCheckout) {
                     c.classList.add('border-white/10', 'bg-dark-900');
