@@ -192,6 +192,136 @@
         }
         @media (prefers-reduced-motion: reduce) { .cat-panel { animation: none; } }
     </style>
+    <style>
+        /* ═══ Abonnements — maquette « Choisissez votre offre » (surcharge de présentation) ═══ */
+        body { background: #FFFFFF; }
+        .ab-wrap { max-width: 1180px; }
+        html body .ab-page i.ico, html body .ab-page .ico { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; width: auto !important; height: auto !important; border-radius: 0 !important; }
+        html body .ab-page .ico > svg { width: 1.15em !important; height: 1.15em !important; }
+
+        /* Héros */
+        .ab-hero { overflow: hidden; background: linear-gradient(180deg, #FFFFFF 0%, #FFF8EF 100%); border: 0; }
+        .ab-hero .ivm { display: none; }
+        .ab-hero__woman { position: absolute; left: max(0px, calc(50% - 720px)); bottom: 26px; height: min(90%, 400px); width: auto; max-width: 30vw; object-fit: cover; object-position: center top; z-index: 0; -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent 100%); mask-image: linear-gradient(90deg, #000 78%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 14%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+        .ab-hero__city { position: absolute; right: max(0px, calc(50% - 720px)); bottom: 26px; width: clamp(170px, 19vw, 300px); height: auto; z-index: 0; -webkit-mask-image: linear-gradient(270deg, #000 70%, transparent 100%); mask-image: linear-gradient(270deg, #000 70%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 16%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+        .ab-hero__wave { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; width: 100%; height: 44px; display: block; }
+        .ab-hero__in { max-width: 760px; padding: 26px 20px 74px; }
+        .ab-hero__card { padding: 0; border: 0; border-radius: 0; background: none; }
+        .ab-kicker { gap: 10px; padding: 7px 18px; border: 2px solid #F6C9A0; background: #FFFFFF; color: #0B3D24; font-size: 14px; letter-spacing: .02em; box-shadow: 0 6px 16px -10px rgba(235,110,0,.6); }
+        html body .ab-kicker .ico { font-size: 19px !important; color: #EB6E00; }
+        .ab-title { margin-top: 16px; font-size: clamp(32px, 2.4vw + 16px, 50px); font-weight: 900; line-height: 1.08; color: #0B3D24; }
+        .ab-title em { display: block; font-style: normal; color: #EB6E00; }
+        .ab-lead { max-width: 560px; margin-top: 12px; font-size: 16px; line-height: 1.55; color: #222222; }
+        .ab-feats { display: flex; justify-content: center; margin: 20px 0 0; padding: 0; list-style: none; }
+        .ab-feats li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 22px; font-size: 13.5px; font-weight: 800; color: #111111; }
+        .ab-feats li + li { border-left: 1.5px solid #E5DCCF; }
+        html body .ab-feats .ico { font-size: 30px !important; color: #EB6E00; }
+        .ab-billing { margin-top: 18px; }
+
+        /* Secteurs */
+        .ab-step h2 { font-size: clamp(22px, 1vw + 18px, 30px); font-weight: 800; }
+        .ab-step b { width: 40px; height: 40px; background: #0B5A33; font-size: 17px; }
+        .ab-step span { color: #333333; }
+        .ab-cats { gap: 14px; }
+        .category-card { min-height: 78px; padding: 14px 16px; border: 1.5px solid #EDE6DB; border-radius: 16px; box-shadow: 0 8px 20px -16px rgba(17,17,17,.35); }
+        .category-card .ab-cat__ic { width: 50px; height: 50px; border-radius: 50%; font-size: 20px; }
+        .category-card b { font-size: 14.5px; font-weight: 800; }
+        .category-card small { color: #555555; }
+        .category-card.is-selected { border: 2.5px solid #EB6E00; background: #FFF4E8; box-shadow: 0 12px 24px -16px rgba(235,110,0,.7); }
+        .category-card.is-selected .ab-cat__ic { background: #EB6E00; }
+        .category-card .ab-check { background: #EB6E00; }
+
+        /* Bandeau du forfait */
+        .ab-band { position: relative; display: flex; align-items: center; gap: 18px; min-height: 92px; margin: 0 0 26px; padding: 14px 22px; overflow: hidden; border-radius: 18px; background: linear-gradient(90deg, #EAF3EC 0%, #F6FAF7 45%, #FFFFFF 60%); box-shadow: 0 10px 26px -20px rgba(17,17,17,.45); }
+        .ab-band::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: linear-gradient(180deg, #EB6E00, #F6A23C); }
+        .ab-band__ic { flex: none; display: flex; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 50%; background: #EB6E00; color: #fff; font-size: 24px; box-shadow: 0 8px 18px -8px rgba(235,110,0,.8); }
+        .ab-band h2 { position: relative; z-index: 1; margin: 0; font-size: clamp(22px, 1.2vw + 16px, 32px); font-weight: 800; color: #111111; }
+        .ab-band__img { position: absolute; right: 0; top: 0; bottom: 0; width: 38%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%); mask-image: linear-gradient(90deg, transparent 0%, #000 35%); }
+
+        /* Cartes forfait */
+        .ab-grid { gap: 22px; align-items: stretch; }
+        .pl-card { padding: 24px 22px 0; overflow: hidden; border: 1.5px solid #ECE6DC; border-radius: 20px; box-shadow: 0 14px 30px -22px rgba(17,17,17,.4); }
+        .pl-card.is-popular { overflow: visible; padding-top: 30px; border: 3px solid #0B5A33; box-shadow: 0 22px 40px -24px rgba(11,90,51,.6); }
+        .pl-card__ribbon { left: 50%; right: auto; top: -17px; transform: translateX(-50%); height: 32px; padding: 0 18px; border-radius: 10px 10px 0 0; background: #0B5A33; font-size: 12px; white-space: nowrap; }
+        html body .pl-card__ribbon .ico { color: #F6B400; font-size: 16px !important; }
+        .pl-card__head { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 12px; align-items: start; }
+        .pl-card__medal { grid-row: span 2; width: 56px; height: auto; }
+        .pl-card__head h3 { margin: 2px 0 0; font-size: 26px; font-weight: 800; color: #111111; }
+        .pl-card__head p { min-height: 0; margin: 2px 0 0; font-size: 12.5px; line-height: 1.4; color: #333333; }
+        .pl-card__price { margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: #F4F7F3; }
+        .pl-card.is-popular .pl-card__price { background: #FFF1E3; }
+        .pl-amount b { font-size: 36px; font-weight: 900; }
+        .pl-card.is-popular .pl-amount b { color: #EB6E00; }
+        .pl-amount span { font-size: 17px; font-weight: 700; color: #111111; }
+        .pl-note { font-size: 13px; color: #444444; }
+        .pl-cta { height: 44px; margin-top: 16px; border-width: 2px; color: #EB6E00; font-size: 16px; }
+        .pl-card.is-popular .pl-cta { box-shadow: 0 10px 20px -12px rgba(235,110,0,.9); }
+        .pl-inc { margin: 20px 0 10px; font-size: 13.5px; letter-spacing: .02em; color: #0B5A33; }
+        .pl-feats { gap: 7px; padding-bottom: 18px; }
+        .pl-feats li { gap: 12px; font-size: 14.5px; }
+        .pl-tick { width: 18px; height: 18px; background: none; color: #1E8E3E; font-size: 17px; }
+        .pl-feats li.is-no .pl-tick { background: none; }
+        .pl-card__kente { display: block; height: 22px; margin: auto -22px 0; background: url('{{ asset('images/abonnements/kente.jpg') }}') repeat-x left center / auto 100%; }
+        .pl-card.is-popular .pl-card__kente { border-radius: 0 0 16px 16px; }
+
+        /* Garanties */
+        .ab-g { padding: 18px 20px; border: 1px solid #ECE6DC; border-radius: 16px; box-shadow: 0 10px 24px -20px rgba(17,17,17,.4); }
+        .ab-g > span { width: 52px; height: 52px; border-radius: 50%; font-size: 24px; }
+        .ab-g b { font-size: 16px; font-weight: 800; }
+        .ab-g small { color: #333333; }
+
+        /* FAQ */
+        .ab-faq { margin-top: 60px; }
+        .ab-label { padding-left: 12px; border-left: 4px solid #EB6E00; font-size: 14px; letter-spacing: .04em; }
+        .ab-faq h2 { margin-top: 14px; font-size: clamp(28px, 1.4vw + 18px, 38px); font-weight: 900; line-height: 1.1; }
+        .ab-faq h2 em { display: block; font-style: normal; color: #EB6E00; }
+        .ab-faq p.ab-sub { color: #222222; }
+        .ab-faq__art { display: block; width: 100%; max-width: 340px; height: auto; margin-top: 18px; opacity: .22; filter: saturate(.6); }
+        .ab-faq details { border: 1.5px solid #ECE6DC; border-radius: 14px; box-shadow: 0 8px 20px -18px rgba(17,17,17,.4); }
+        .ab-faq summary { font-weight: 800; }
+        .ab-faq summary::after { content: ''; width: 28px; height: 28px; background: #FFF1E3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23EB6E00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 16px no-repeat; }
+        .ab-faq details[open] summary::after { content: ''; background-color: #EB6E00; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E"); }
+
+        /* Appel final */
+        .ab-cta { grid-template-columns: minmax(0, 1fr) auto; min-height: 220px; padding: 34px 40px 64px; border-radius: 24px; background: #02542C; }
+        .ab-cta .ivm { display: none; }
+        .ab-cta__txt { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 18px; }
+        .ab-cta__bubble { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: #EB6E00; color: #fff; font-size: 30px; }
+        html body .ab-cta__bubble .ico { font-size: 30px !important; }
+        .ab-cta h2 { font-size: clamp(24px, 1.2vw + 18px, 32px); font-weight: 900; }
+        .ab-cta h2 em { display: block; font-style: normal; color: #F39A2E; }
+        .ab-cta p { grid-column: 1 / -1; margin-top: 12px; color: #FFFFFF; max-width: 46ch; }
+        .ab-cta__tags { grid-column: 1 / -1; justify-self: start; margin-top: 12px; padding: 6px 14px; border: 1.5px solid rgba(255,255,255,.85); border-radius: 999px; font-size: 12.5px; font-weight: 800; }
+        .ab-cta__btns { align-self: start; padding-left: 28px; border-left: 1.5px solid rgba(255,255,255,.4); }
+        .ab-btn { height: 46px; font-weight: 800; }
+        .ab-btn.is-white { color: #0B5A33; }
+        .ab-btn.is-ghost { background: #EB6E00; border: 2px solid #FFFFFF; }
+        .ab-btn.is-ghost:hover { background: #D46200; }
+        .ab-cta__sky { position: absolute; right: 24px; bottom: 0; width: min(46%, 440px); height: auto; z-index: 1; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 92%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 25%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 92%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 25%); mask-composite: intersect; }
+        .ab-cta > .ab-cta__sky, .ab-cta > .ab-cta__wave { position: absolute; }
+        .ab-cta__wave { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 30px; z-index: 0; }
+
+        /* Images détourées (Mian, monument) : pas de fondu, posées sur la vague. */        .ab-hero__woman.is-cut { height: min(96%, 410px); max-width: none; bottom: 18px; left: max(8px, calc(50% - 700px)); -webkit-mask-image: none; mask-image: none; object-fit: contain; }        .ab-hero__city.is-cut { width: clamp(220px, 24vw, 380px); bottom: 20px; right: max(0px, calc(50% - 720px)); -webkit-mask-image: none; mask-image: none; }        .ab-band__img[src*="lodge"] { width: 30%; object-fit: contain; object-position: right center; background: #fff; }        @media (max-width: 1100px) { .ab-hero__woman, .ab-hero__city { opacity: .35; } }
+        @media (max-width: 1023px) {
+            .ab-cta__btns { padding-left: 0; border-left: 0; }
+            .ab-band__img { width: 30%; }
+            .pl-card.is-popular { margin-top: 12px; }
+        }
+        @media (max-width: 640px) {
+            .ab-hero__woman, .ab-hero__city { display: none; }
+            .ab-hero__in { padding: 22px 14px 54px; }
+            .ab-title { font-size: clamp(24px, 7vw, 30px); }
+            .ab-feats li { padding: 0 10px; font-size: 11.5px; }
+            html body .ab-feats .ico { font-size: 24px !important; }
+            .ab-band { min-height: 72px; padding: 12px 14px 12px 18px; }
+            .ab-band__ic { width: 46px; height: 46px; font-size: 19px; }
+            .ab-band__img { display: none; }
+            .ab-cta { padding: 26px 20px 60px; }
+            .ab-cta__txt { grid-template-columns: 48px minmax(0, 1fr); column-gap: 12px; }
+            .ab-cta__bubble { width: 48px; height: 48px; }
+            .ab-cta__sky { width: 70%; right: 0; }
+        }
+    </style>
     <link rel="stylesheet" href="{{ asset('css/tw-a2d53ae5.css') }}?v={{ @filemtime(public_path('css/tw-a2d53ae5.css')) }}">
 </head>
 <body class="antialiased">
@@ -206,13 +336,20 @@
 @endphp
 
 {{-- ══ HÉROS ══ --}}
-<section class="ab-hero">
-    @include('partials.ivorian-motifs', ['culture' => 'national'])
+<section class="ab-hero ab-page">
+    <img class="ab-hero__woman is-cut" src="{{ asset('images/abonnements/mian.webp') }}" alt="" width="560" height="841" fetchpriority="high">
+    <img class="ab-hero__city is-cut" src="{{ asset('images/abonnements/monument.webp') }}" alt="" width="800" height="600">
+    <svg class="ab-hero__wave" viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 360 4, 760 44, 1440 14 L1440 44 L0 44 Z" fill="#FFFFFF"/><path d="M0 28 C 360 2, 760 42, 1440 12" fill="none" stroke="#006B3F" stroke-width="5"/><path d="M0 36 C 380 12, 780 48, 1440 22" fill="none" stroke="#EB6E00" stroke-width="4"/></svg>
     <div class="ab-hero__in">
         <div class="ab-hero__card">
-            <span class="ab-kicker"><x-icon name="star-shine" />{{ __('Visibilité & croissance') }}</span>
+            <span class="ab-kicker"><i class="fas fa-bullhorn ico" aria-hidden="true"></i>{{ __('Visibilité & croissance') }}</span>
             <h1 class="ab-title">{{ __('Choisissez votre offre') }} <em>{{ __('et faites-vous connaître') }}</em></h1>
             <p class="ab-lead">{{ __('Référencez votre activité sur le premier magazine culturel et touristique de Côte d\'Ivoire et touchez des milliers de visiteurs qualifiés.') }}</p>
+            <ul class="ab-feats">
+                <li><i class="fas fa-chart-column ico" aria-hidden="true"></i>{{ __('Présence média crédible') }}</li>
+                <li><i class="fas fa-users ico" aria-hidden="true"></i>{{ __('Visibilité durable') }}</li>
+                <li><i class="fas fa-bullseye ico" aria-hidden="true"></i>{{ __('Accompagnement dédié') }}</li>
+            </ul>
 
             @if($showMonthly || $showYearly)
                 <div class="ab-billing" role="group" aria-label="{{ __('Période de facturation') }}">
@@ -227,11 +364,6 @@
                 </div>
             @endif
 
-            <ul class="ab-trust">
-                <li><x-icon name="shield-check" />{{ __('Paiement sécurisé CinetPay') }}</li>
-                <li><x-icon name="restart" />{{ __('Mensuel sans engagement') }}</li>
-                <li><x-icon name="chat-round-dots" />{{ __('Accompagnement dédié') }}</li>
-            </ul>
         </div>
     </div>
 </section>
@@ -242,7 +374,7 @@
         : null;
 @endphp
 
-<main class="ab-wrap">
+<main class="ab-wrap ab-page">
     {{-- ══ ÉTAPE 1 : SECTEUR ══ --}}
     <section style="padding-top: 40px" aria-labelledby="ab-step1">
         <div class="ab-step"><b>1</b><h2 id="ab-step1">{{ __('Vos secteurs d\'activité') }}</h2><span>{{ __('Choisissez un ou plusieurs secteurs') }}</span></div>
@@ -268,7 +400,11 @@
         @foreach($rootCategories as $cat)
             @php $catPlans = $plansByCategory[$cat->slug] ?? collect(); @endphp
             <div class="cat-panel {{ in_array($cat->slug, $selectedSlugs, true) ? '' : 'hidden' }}" data-category-panel="{{ $cat->slug }}">
-                <div class="ab-step"><b>2</b><h2>{{ __('Votre forfait') }} · {{ $cat->localized('name') }}</h2></div>
+                <div class="ab-band">
+                    <span class="ab-band__ic"><i class="fas {{ $cat->icon ?: ($sectorIcons[$cat->slug] ?? 'fa-tag') }}" aria-hidden="true"></i></span>
+                    <h2>{{ __('Votre forfait') }} – {{ $cat->localized('name') }}</h2>
+                    <img class="ab-band__img" src="{{ asset('images/abonnements/'.($cat->slug === 'hotels' ? 'lodge' : 'ville').'.jpg') }}" alt="" loading="lazy">
+                </div>
                 @if($catPlans->isEmpty())
                     <p class="ab-empty">{{ __('Aucun forfait actif pour cette catégorie pour le moment.') }}</p>
                 @else
@@ -283,9 +419,9 @@
 
         {{-- Garanties --}}
         <div class="ab-guar">
-            <div class="ab-g lc c2"><span><x-icon name="shield-check" /></span><div><b>{{ __('Paiement sécurisé') }}</b><small>{{ __('CinetPay, Mobile Money, carte bancaire') }}</small></div></div>
-            <div class="ab-g lc c1"><span><x-icon name="restart" /></span><div><b>{{ __('Résiliation libre') }}</b><small>{{ __('Sans engagement pour les offres mensuelles') }}</small></div></div>
-            <div class="ab-g lc c3"><span><x-icon name="chat-round-dots" /></span><div><b>{{ __('Support dédié') }}</b><small>{{ __('Une équipe disponible pour vous accompagner') }}</small></div></div>
+            <div class="ab-g lc c2"><span><i class="fas fa-shield-halved" aria-hidden="true"></i></span><div><b>{{ __('Paiement sécurisé') }}</b><small>{{ __('CinetPay, Mobile Money, carte bancaire') }}</small></div></div>
+            <div class="ab-g lc c1"><span><i class="fas fa-file-lines" aria-hidden="true"></i></span><div><b>{{ __('Résiliation libre') }}</b><small>{{ __('Sans engagement pour les offres mensuelles') }}</small></div></div>
+            <div class="ab-g lc c1"><span><i class="fas fa-headset" aria-hidden="true"></i></span><div><b>{{ __('Support dédié') }}</b><small>{{ __('Une équipe disponible pour vous accompagner') }}</small></div></div>
         </div>
     </section>
 
@@ -293,8 +429,9 @@
     <section class="ab-faq" aria-labelledby="ab-faq-t">
         <div>
             <p class="ab-label">{{ __('Questions fréquentes') }}</p>
-            <h2 id="ab-faq-t">{{ __('Tout savoir avant de vous abonner') }}</h2>
+            <h2 id="ab-faq-t">{{ __('Tout savoir avant') }} <em>{{ __('de vous abonner ?') }}</em></h2>
             <p class="ab-sub">{{ __('Une autre question ? Notre équipe vous répond.') }}</p>
+            <img class="ab-faq__art" src="{{ asset('images/abonnements/savane.webp') }}" alt="" width="720" height="437" loading="lazy">
         </div>
         <div>
             <details open>
@@ -322,14 +459,16 @@
 
     {{-- ══ APPEL FINAL ══ --}}
     <section class="ab-cta">
-        @include('partials.ivorian-motifs', ['culture' => 'national', 'band' => false])
-        <div>
-            <h2>{{ __('Besoin d\'un conseil pour choisir ?') }}</h2>
+        <svg class="ab-cta__wave" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 C 300 30, 700 0, 1200 18 L1200 30 L0 30 Z" fill="#FFFFFF"/><path d="M0 8 C 300 28, 700 -4, 1200 14" fill="none" stroke="#EB6E00" stroke-width="5"/></svg>
+        <div class="ab-cta__txt">
+            <span class="ab-cta__bubble"><i class="fas fa-comment-dots" aria-hidden="true"></i></span>
+            <h2>{{ __('Besoin d\'un conseil') }} <em>{{ __('pour choisir ?') }}</em></h2>
             <p>{{ __('Dites-nous ce que vous proposez : nous vous orientons vers la formule la plus adaptée.') }}</p>
+            <span class="ab-cta__tags">{{ __("Hôtels & Hébergements • Restauration • Loisirs • Tourisme") }}</span>
         </div>
         <div class="ab-cta__btns">
-            <button type="button" class="ab-btn is-white" onclick="window.openContactModal && window.openContactModal()"><x-icon name="chat-round-dots" />{{ __('Contactez-nous') }}</button>
-            <a href="{{ route('register', ['role' => 'provider']) }}" class="ab-btn is-ghost"><x-icon name="shop" />{{ __('Créer un compte prestataire') }}</a>
+            <button type="button" class="ab-btn is-white" onclick="window.openContactModal && window.openContactModal()"><i class="fas fa-phone" aria-hidden="true"></i>{{ __('Contactez-nous') }}</button>
+            <a href="{{ route('register', ['role' => 'provider']) }}" class="ab-btn is-ghost"><i class="fas fa-calendar-check" aria-hidden="true"></i>{{ __('Créer un compte prestataire') }}</a>
         </div>
     </section>
 </main>

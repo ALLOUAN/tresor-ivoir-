@@ -36,7 +36,8 @@
     @endif
 
     <header class="pl-card__head">
-        <span class="pl-card__ic"><x-icon :name="$tierIcons[$i % 3]" /></span>
+        @php $medal = in_array($plan->code, ['bronze', 'silver', 'gold'], true) ? $plan->code : ['bronze', 'silver', 'gold'][$i % 3]; @endphp
+        <img class="pl-card__medal" src="{{ asset('images/abonnements/'.$medal.'.png') }}" alt="" width="54" height="66" loading="lazy">
         <h3>{{ $plan->localized('name') }}</h3>
         <p>{{ $plan->benefits_text ?: __('Boostez votre visibilité auprès de milliers de voyageurs.') }}</p>
     </header>
@@ -71,4 +72,5 @@
             </li>
         @endforeach
     </ul>
+    <span class="pl-card__kente" aria-hidden="true"></span>
 </article>
