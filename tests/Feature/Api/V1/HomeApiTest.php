@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Api\V1;
 
+use App\Models\Accommodation;
 use App\Models\Article;
 use App\Models\ArticleCategory;
 use App\Models\Event;
 use App\Models\EventCategory;
+use App\Models\ProviderCategory;
+use App\Models\TouristCity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -67,6 +70,36 @@ class HomeApiTest extends TestCase
         $this->assertSame(['Choix de la rédaction', 'Ancien article'], array_column($res->json('data.featured'), 'title'));
         $this->assertSame(['Fête des Ignames'], array_column($res->json('data.upcoming_events'), 'title'));
         $this->assertFalse($res->json('data.for_you.personalized'));
+    }
+
+    public function test_home_lists_the_offers_of_each_sector_like_the_site_directory_tabs(): void
+    {
+        ProviderCategory::create(['slug' => 'hotels', 'name_fr' => 'Hôtels & Hébergements', 'name_en' => 'Hotels & Accommodations', 'is_active' => true, 'sort_order' => 1]);
+        ProviderCategory::create(['slug' => 'restaurants', 'name_fr' => 'Restaurants', 'name_en' => 'Restaurants', 'is_active' => true, 'sort_order' => 2]);
+        ProviderCategory::create(['slug' => 'inactif', 'name_fr' => 'Inactif', 'name_en' => 'Inactive', 'is_active' => false, 'sort_order' => 3]);
+        $city = TouristCity::create(['name' => 'Abidjan', 'slug' => 'abidjan', 'is_active' => true]);
+        $stay = fn (string $name, array $rooms) => Accommodation::create([
+            'city_id' => $city->id, 'name' => $name, 'slug' => Str::slug($name), 'type' => 'hotel', 'is_active' => true, 'room_types' => $rooms,
+        ]);
+        $stay('Hôtel Lagune', [['name' => 'Suite', 'price_xof' => 90000, 'max_adults' => 2, 'area_m2' => 40], ['name' => 'Standard', 'price_xof' => 45000]]);
+        $stay('Chez Awa', [['name' => 'Case', 'price_xof' => 20000]]);
+
+        $offers = $this->getJson('/api/v1/home', ['Accept-Language' => 'fr'])->assertOk()->json('data.sector_offers');
+
+        $this->assertSame(['hotels', 'restaurants'], array_column($offers, 'slug'), 'secteurs actifs, dans l\'ordre du site');
+        [$hotels, $restaurants] = $offers;
+        $this->assertSame(['Hôtels & Hébergements', 'stay'], [$hotels['name'], $hotels['icon']]);
+        $this->assertStringEndsWith('/residences-hotels', $hotels['web_url']);
+        $this->assertSame([], $restaurants['items'], 'secteur sans offre : onglet vide');
+
+        // Une offre par établissement d'abord, puis la suivante : la 2e chambre de l'Hôtel Lagune arrive en dernier.
+        $this->assertSame('Standard', $hotels['items'][2]['name']);
+        $suite = collect($hotels['items'])->firstWhere('name', 'Suite');
+        $this->assertSame(['Chambre', '2 adultes · 40 m²', 90000, '/ nuit', 'Chez Hôtel Lagune · Abidjan'], [$suite['badge'], $suite['description'], $suite['price'], $suite['price_unit'], $suite['location']]);
+        $this->assertStringContainsString('/residences-hotels/hotel-lagune/chambres', $suite['web_url']);
+        $this->assertSame('Chez Awa · Abidjan', collect($hotels['items'])->firstWhere('name', 'Case')['location'], 'pas de « Chez Chez Awa »');
+
+        $this->assertSame('Hotels & Accommodations', $this->getJson('/api/v1/home', ['Accept-Language' => 'en'])->json('data.sector_offers.0.name'));
     }
 
     public function test_home_is_public_and_ignores_an_invalid_token(): void

@@ -34,7 +34,7 @@ class DirectoryController extends Controller
     public const ART = 'art-creations';
 
     /** Pictogramme de chaque secteur (nom stable, l'application choisit l'icône). */
-    private const ICONS = [
+    public const ICONS = [
         'hotels' => 'stay', 'restaurants' => 'food', 'sites-touristiques' => 'site', 'agences-voyages' => 'agency',
         'loisirs-culture' => 'leisure', 'transports' => 'transport', self::ART => 'art',
     ];

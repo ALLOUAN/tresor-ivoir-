@@ -199,6 +199,14 @@ class HomeSectorShowcase
         return $out;
     }
 
+    /** Secteurs en onglets de la section Annuaire de l'accueil (site et application) : 6 catégories racine actives. */
+    public static function homeRoots(): Collection
+    {
+        return \Illuminate\Support\Facades\Schema::hasTable('provider_categories')
+            ? ProviderCategory::where('is_active', true)->whereNull('parent_id')->orderBy('sort_order')->limit(6)->get()
+            : collect();
+    }
+
     /**
      * Comme build(), mais avec les OFFRES de chaque secteur au lieu des établissements : chambres
      * (hôtels), plats (restaurants), activités (sites et loisirs), circuits (agences), trajets

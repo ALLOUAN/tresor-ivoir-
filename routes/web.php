@@ -285,13 +285,7 @@ Route::get('/', function () {
             ->get()
         : collect();
 
-    $homeProviderCategories = Schema::hasTable('provider_categories')
-        ? ProviderCategory::where('is_active', true)
-            ->whereNull('parent_id')
-            ->orderBy('sort_order')
-            ->limit(6)
-            ->get()
-        : collect();
+    $homeProviderCategories = \App\Support\HomeSectorShowcase::homeRoots();
 
     // Onglets « secteur » de la section Annuaire : les OFFRES de chaque secteur (chambres, plats,
     // activités, circuits, trajets), pas la liste des établissements ou des prestataires.

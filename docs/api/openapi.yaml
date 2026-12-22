@@ -452,7 +452,8 @@ paths:
       summary: Écran d'accueil en un seul appel
       description: |
         « À la une » (positions 1 à 5 choisies par la rédaction, complétées par les derniers articles publiés —
-        mêmes règles que l'accueil du site), sélection « Pour vous » (8 suggestions) et prochains événements (6).
+        mêmes règles que l'accueil du site), sélection « Pour vous » (8 suggestions), prochains événements (6) et
+        vitrine « Annuaire » (`sector_offers` : les onglets de secteur de l'accueil du site, 4 offres chacun).
         Jeton facultatif : connecté, la sélection tient compte du profil et de l'historique du compte ;
         un jeton invalide est ignoré (jamais de 401).
       security:
@@ -476,7 +477,7 @@ paths:
                 properties:
                   data:
                     type: object
-                    required: [featured, for_you, upcoming_events]
+                    required: [featured, for_you, upcoming_events, sector_offers]
                     properties:
                       featured:
                         type: array
@@ -490,6 +491,11 @@ paths:
                         maxItems: 6
                         items:
                           $ref: '#/components/schemas/EventSummary'
+                      sector_offers:
+                        type: array
+                        maxItems: 6
+                        items:
+                          $ref: '#/components/schemas/SectorOffers'
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
@@ -3903,8 +3909,12 @@ paths:
       operationId: listNearby
       summary: Lieux autour d'une position
       description: |
-        Lieux ayant une position exacte à moins de `radius` km : ouverts d'abord, puis les plus proches,
-        puis les mieux notés (60 au plus). Distances calculées localement (aucun appel à un service payant) ;
+        Lieux ayant une position exacte à moins de `radius` km (60 au plus). Tri `open` (par défaut) : ouverts
+        d'abord, puis les plus proches, puis les mieux notés ; tri `distance` : du plus proche au plus éloigné.
+        Avec `auto=1`, le rayon est élargi (2, 5, 10, 25, 50 km) tant qu'il y a moins de 6 lieux ; `meta.radius`
+        donne alors le rayon couvert et `meta.widened` vaut vrai. `meta.where` situe la position (ville du site la
+        plus proche, villes voisines à moins de 90 km) ; avec `gps=1`, le quartier et la commune sont demandés au
+        géocodage inversé de Google (`source: google`), sinon seules les villes du site sont utilisées (`local`). Distances calculées localement (aucun appel à un service payant) ;
         temps à pied (4,5 km/h) et en voiture (25 km/h) estimés avec un détour moyen de 30 %.
         Les horaires sont évalués à l'heure d'Abidjan.
       parameters:
@@ -3932,6 +3942,17 @@ paths:
           in: query
           description: Écarte les lieux fermés à l'heure actuelle (les lieux aux horaires inconnus sont gardés).
           schema: { type: boolean, default: false }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [open, distance], default: open }
+        - name: auto
+          in: query
+          description: Élargit le rayon s'il y a trop peu de lieux (à ne pas envoyer quand l'utilisateur a choisi son rayon).
+          schema: { type: boolean, default: false }
+        - name: gps
+          in: query
+          description: La position vient du GPS de l'appareil (quartier et commune dans meta.where).
+          schema: { type: boolean, default: false }
       responses:
         '200':
           description: Lieux triés.
@@ -3948,10 +3969,41 @@ paths:
                       $ref: '#/components/schemas/NearbyPlace'
                   meta:
                     type: object
-                    required: [count, radius, category, open_now, now]
+                    required: [count, radius, radius_asked, widened, where, category, open_now, now]
                     properties:
                       count: { type: integer, minimum: 0 }
-                      radius: { type: number }
+                      radius: { type: number, description: Rayon couvert (plus grand que radius_asked si élargi). }
+                      radius_asked: { type: number }
+                      widened: { type: boolean }
+                      where:
+                        type: object
+                        required: [label, locality, commune, area, city, nearby_cities, source]
+                        properties:
+                          label: { type: string, example: 'Riviera 3, Cocody, Abidjan', description: Vide si la position n'est pas située. }
+                          locality: { type: [string, 'null'] }
+                          commune: { type: [string, 'null'] }
+                          area: { type: [string, 'null'] }
+                          city:
+                            type: [object, 'null']
+                            description: Ville du site où l'on se trouve ; nulle à plus de 35 km de la plus proche.
+                            required: [id, name, distance_km]
+                            properties:
+                              id: { type: integer }
+                              name: { type: string }
+                              distance_km: { type: number }
+                          nearby_cities:
+                            type: array
+                            maxItems: 3
+                            items:
+                              type: object
+                              required: [id, name, lat, lng, distance_km]
+                              properties:
+                                id: { type: integer }
+                                name: { type: string }
+                                lat: { type: number }
+                                lng: { type: number }
+                                distance_km: { type: number }
+                          source: { type: string, enum: [google, local] }
                       category: { type: string }
                       open_now: { type: boolean }
                       now:
@@ -4236,6 +4288,7 @@ components:
                 linkedin_url: { type: [string, 'null'] }
                 instagram_url: { type: [string, 'null'] }
                 youtube_url: { type: [string, 'null'] }
+                tiktok_url: { type: [string, 'null'] }
                 whatsapp_phone: { type: [string, 'null'] }
         pages:
           type: array
@@ -4361,6 +4414,36 @@ components:
         published_at: { type: [string, 'null'], format: date-time }
         is_featured: { type: boolean, description: Choisi par la rédaction pour « À la une ». }
         web_url: { type: string, format: uri }
+    SectorOffers:
+      type: object
+      description: |
+        Onglet de la section Annuaire de l'accueil : les offres d'un secteur (chambres, plats, activités, circuits,
+        trajets), une par établissement d'abord, puis la suivante. Liste vide si le secteur n'a pas encore d'offre.
+      required: [slug, name, icon, web_url, items]
+      properties:
+        slug: { type: string, example: hotels }
+        name: { type: string, example: Hôtels & Hébergements }
+        icon: { type: string, enum: [stay, food, site, agency, leisure, transport, art, directory] }
+        web_url: { type: string, format: uri, description: Page de liste du secteur sur le site. }
+        items:
+          type: array
+          maxItems: 4
+          items:
+            type: object
+            required: [name, badge, description, location, image, price, price_unit, cta, rating, reviews, verified, web_url]
+            properties:
+              name: { type: string, example: Chambre Supérieure }
+              badge: { type: string, example: Chambre, description: "Nature de l'offre (Chambre, Plat, Activité, Circuit, Trajet)." }
+              description: { type: [string, 'null'], example: 2 adultes · 32 m² }
+              location: { type: [string, 'null'], example: Chez Sofitel Abidjan Hôtel Ivoire · Abidjan }
+              image: { type: [string, 'null'], format: uri, description: "Photo de l'offre, sinon celle de l'établissement." }
+              price: { type: [integer, 'null'], description: Prix en FCFA. }
+              price_unit: { type: [string, 'null'], example: / nuit }
+              cta: { type: string, example: Réserver }
+              rating: { type: [number, 'null'], description: Note moyenne de l'établissement. }
+              reviews: { type: integer, minimum: 0 }
+              verified: { type: boolean }
+              web_url: { type: string, format: uri, description: "Page de l'offre sur le site (l'application l'ouvre chez elle si elle la connaît)." }
     Recommendations:
       type: object
       required: [personalized, collaborative_share, items]
@@ -4566,7 +4649,7 @@ components:
     NearbyPlace:
       type: object
       additionalProperties: false
-      required: [key, type, type_label, title, category, city, lat, lng, distance_km, walk_minutes, drive_minutes,
+      required: [key, type, type_label, title, category, city, in_user_city, lat, lng, distance_km, walk_minutes, drive_minutes,
         open_status, open_until, rating, price, currency, verified, image, web_url, path, directions_url]
       properties:
         key: { type: string, description: "Identifiant stable « type:id »." }
@@ -4577,6 +4660,7 @@ components:
         title: { type: string }
         category: { type: [string, 'null'] }
         city: { type: [string, 'null'] }
+        in_user_city: { type: boolean, description: "Lieu situé dans la ville de meta.where.city (signalé, jamais exclu)." }
         lat: { type: number }
         lng: { type: number }
         distance_km: { type: number, minimum: 0, description: À vol d'oiseau. }
