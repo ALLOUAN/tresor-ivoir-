@@ -42,6 +42,16 @@
     html .footer-ultra .ftx-side { position: absolute; top: 0; bottom: 0; z-index: 0; height: 100%; width: auto; max-width: none; object-fit: cover; pointer-events: none; user-select: none; }
     html .footer-ultra .ftx-side--l { left: 0; object-position: right center; }
     html .footer-ultra .ftx-side--r { right: 0; object-position: left center; }
+    /* Collage « Cultures » à gauche : photos réelles des peuples (page /cultures), recadrées sur le sujet. */
+    html .footer-ultra .ftx-collage { position: absolute; left: 0; top: 0; bottom: 0; z-index: 0; width: max(190px, calc((100% - 1280px) / 2 + 40px)); background: #023B1A url('/images/footer/kente.jpg') left top / 120px auto repeat; pointer-events: none; user-select: none; }
+    html .footer-ultra .ftx-collage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(2,59,26,.55), rgba(2,59,26,.82) 85%, #023B1A); }
+    html .footer-ultra .ftx-ph { position: absolute; z-index: 1; width: 80%; max-width: 290px; aspect-ratio: 4 / 5; padding: 7px; background: #fff; border-radius: 6px; box-shadow: 0 18px 30px -14px rgba(0,0,0,.65); }
+    html .footer-ultra .ftx-ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 2% 50%; border-radius: 2px; }
+    html .footer-ultra .ftx-ph:nth-child(1) { top: 2%; left: 5%; transform: rotate(-6deg); }
+    html .footer-ultra .ftx-ph:nth-child(2) { top: 25%; left: 12%; transform: rotate(5deg); }
+    html .footer-ultra .ftx-ph:nth-child(3) { top: 48%; left: 4%; transform: rotate(-4deg); }
+    html .footer-ultra .ftx-ph:nth-child(4) { top: 71%; left: 13%; transform: rotate(6deg); }
+    html .footer-ultra .ftx-ph:nth-child(n+5) { display: none; }
     html .footer-ultra .footer-ultra-inner { position: relative; z-index: 1; box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 44px 32px 26px; }
 
     /* ── Encart d'inscription ── */
@@ -132,7 +142,7 @@
     html .footer-ultra a:focus-visible, html .footer-ultra button:focus-visible, html .footer-ultra summary:focus-visible { outline: 3px solid #F6A04D; outline-offset: 3px; border-radius: 8px; }
 
     @media (max-width: 1279px) {
-        html .footer-ultra .ftx-side { opacity: .35; }
+        html .footer-ultra .ftx-side, html .footer-ultra .ftx-collage { opacity: .35; }
         html .footer-ultra .nlx { grid-template-columns: minmax(0, 1fr) 150px minmax(0, 40%); }
         html .footer-ultra .nlx-title { white-space: normal; }
         html .footer-ultra .nlx-eleph { width: 112px; top: 34px; left: -14px; }
@@ -142,7 +152,7 @@
         html .footer-ultra .fx-colwrap, html .footer-ultra .fx-follow { padding-left: 26px; }
     }
     @media (max-width: 1023px) {
-        html .footer-ultra .ftx-side { display: none; }
+        html .footer-ultra .ftx-side, html .footer-ultra .ftx-collage { display: none; }
         html .footer-ultra .footer-ultra-inner { padding: 32px 24px 24px; }
         html .footer-ultra .nlx { grid-template-columns: minmax(0, 1fr); margin-bottom: 28px; border-radius: 28px; }
         html .footer-ultra .nlx-pitch { padding: 18px 24px 22px; }
@@ -194,7 +204,22 @@
 </div>
 
 <footer class="footer-ultra">
-    <img class="ftx-side ftx-side--l" src="{{ asset('images/footer/deco-gauche.jpg') }}" alt="" width="452" height="724" loading="lazy" decoding="async">
+    @php
+        // Photos des peuples de la page Cultures : deux masques (Sénoufo, Gouro) entre la danse et la pêche.
+        $ftxSlugs = ['abron-brong', 'senoufo', 'gouro', 'godie'];
+        $ftxCulture = rescue(fn () => \App\Models\CulturalPeople::whereIn('slug', $ftxSlugs)->where('is_active', true)
+            ->whereNotNull('thumbnail')->where('thumbnail', '!=', '')->get(['slug', 'name', 'thumbnail'])
+            ->sortBy(fn ($p) => array_search($p->slug, $ftxSlugs))->values(), collect(), false);
+    @endphp
+    @if($ftxCulture->count() >= 3)
+        <div class="ftx-collage" aria-hidden="true">
+            @foreach($ftxCulture as $ftxP)
+                <span class="ftx-ph"><img src="{{ $ftxP->thumbnail }}" alt="" loading="lazy" decoding="async"></span>
+            @endforeach
+        </div>
+    @else
+        <img class="ftx-side ftx-side--l" src="{{ asset('images/footer/deco-gauche.jpg') }}" alt="" width="452" height="724" loading="lazy" decoding="async">
+    @endif
     <img class="ftx-side ftx-side--r" src="{{ asset('images/footer/deco-droite.jpg') }}" alt="" width="480" height="724" loading="lazy" decoding="async">
 
     <div class="footer-ultra-inner">
