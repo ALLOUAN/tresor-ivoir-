@@ -186,6 +186,107 @@
         .sp-stepper button { background: #EB6E00; color: #fff; } .sp-stepper button:hover { background: #B85600; }
         .sp-stepper button { font-size: 22px; font-weight: 700; line-height: 1; }
         .sp-city__check { font-size: 14px; font-weight: 900; }
+
+        /* ═══ Maquette « Mon séjour » (2026-12) : bandeau vert, étapes en cartes, colonne de droite ═══ */
+        body { background: #FFFFFF; }
+        html body .sp i.ico { width: auto !important; height: auto !important; min-width: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+        html body .sp .ico > svg { width: 1.15em !important; height: 1.15em !important; }
+        .sp { max-width: 1240px; padding: 0 24px 64px; }
+        .sp-hero { position: relative; overflow: hidden; align-items: flex-end; margin: 0 calc(50% - 50vw) 24px; padding: 26px max(24px, calc(50vw - 596px)) 28px calc(max(24px, calc(50vw - 596px)) + 26px); background: linear-gradient(100deg, #0A4A2A 0%, #006B3F 55%, #0F7A47 100%); color: #fff; }
+        .sp-hero::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 22px; background: repeating-linear-gradient(180deg, #EB6E00 0 16px, #F4B860 16px 22px, #006B3F 22px 30px, #111111 30px 34px); }
+        .sp-hero::after { content: ''; position: absolute; right: -60px; top: -80px; width: 420px; height: 420px; border-radius: 50%; border: 46px solid rgba(255,255,255,.05); pointer-events: none; }
+        .sp-hero > * { position: relative; z-index: 1; }
+        .sp-kicker { padding: 7px 14px; border-radius: 999px; background: #EB6E00; color: #fff; font-weight: 800; letter-spacing: .02em; }
+        html body .sp-kicker .ico { font-size: 16px !important; }
+        .sp-title { font-size: clamp(40px, 3vw + 22px, 64px); font-weight: 900; color: #fff; }
+        .sp-title em { font-style: normal; color: #EB6E00; }
+        .sp-lead { max-width: 560px; font-size: 16.5px; color: #fff; }
+        .sp-perks { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 18px 0 0; padding: 0; list-style: none; }
+        .sp-perks li { display: inline-flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 700; color: #fff; }
+        html body .sp-perks .ico { font-size: 24px !important; color: #F4B860; }
+        .sp-steps-mini li { height: 44px; padding: 0 18px; border: 0; background: #fff; color: #111111; font-size: 14px; font-weight: 700; box-shadow: 0 8px 18px -10px rgba(0,0,0,.45); }
+        html body .sp-steps-mini .ico { font-size: 19px !important; color: #EB6E00; }
+
+        .sp-grid { gap: 24px; }
+        @media (min-width: 1024px) { .sp-grid { grid-template-columns: minmax(0, 1fr) 330px; } }
+        .sp-step { padding: 20px 22px; border-radius: 20px; border: 1px solid #E5E9E6; box-shadow: 0 12px 30px -26px rgba(17,17,17,.6); }
+        .sp-step__head { margin-bottom: 16px; }
+        .sp-step__n { width: 48px; height: 48px; border-radius: 14px; background: #FFF1E2; }
+        html body .sp-step__n .ico { font-size: 25px !important; color: #EB6E00; }
+        .sp-step__title { font-size: 21px; font-weight: 800; color: #111111; }
+        .sp-step__sub { font-size: 13.5px; color: #333333; }
+        .sp-step__badge { background: #F3F5F4; border: 1px solid #E5E9E6; color: #111111; }
+        .sp-step__badge.is-full { background: #EAF5EE; color: #006B3F; }
+        .sp-search { background: #F5F9F6; border-color: #DCE8DF; }
+        .sp-city__card { height: 112px; border-radius: 14px; }
+        .sp-city.has-img .sp-city__card::after { background: linear-gradient(0deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,0) 60%); }
+        .sp-city__name { font-size: 15.5px; }
+        .sp-city__check { width: 24px; height: 24px; background: rgba(255,255,255,.25); border: 2px solid #fff; }
+        .sp-city input:checked + .sp-city__card { border-color: #EB6E00; box-shadow: 0 0 0 2px #EB6E00; }
+        .sp-more { color: #EB6E00; }
+
+        .sp-field label, .sp-field > span { font-size: 13.5px; letter-spacing: 0; text-transform: none; color: #111111; }
+        .sp-stepper { height: 60px; background: #fff; border: 1px solid #DCE2DE; }
+        .sp-stepper button { width: 44px; height: 44px; border-radius: 10px; }
+        .sp-input { background: #fff; border-color: #DCE2DE; }
+
+        .sp-budget__val input { width: 7.2ch; border-bottom-color: transparent; font-size: 34px; font-weight: 900; color: #006B3F; }
+        .sp-budget__val span { font-size: 22px; font-weight: 900; color: #006B3F; }
+        .sp-budget__per { padding: 7px 14px; border-radius: 999px; background: #EAF5EE; font-size: 13.5px; }
+        .sp-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .sp-preset { height: auto; min-height: 54px; padding: 8px 12px; border-radius: 12px; flex-wrap: wrap; justify-content: flex-start; line-height: 1.2; text-align: left; }
+        .sp-preset small { flex-basis: 100%; padding-left: 26px; font-size: 12px; }
+        .sp-preset.is-on { background: #FFF6EC; border-color: #EB6E00; }
+
+        .sp-tile span { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #F7F8F7; border: 1.5px solid #ECEFED; }
+        html body .sp .sp-tile span i.ico { width: 40px !important; height: 40px !important; flex: none; border-radius: 10px !important; background: #fff !important; font-size: 22px !important; color: #EB6E00; }
+        .sp-tile input:checked + span { background: #FFF6EC; border-color: #EB6E00; }
+        html body .sp .sp-tile input:checked + span i.ico { background: #EB6E00 !important; color: #fff; }
+
+        .sp-pace > span { position: relative; padding: 16px 44px 16px 16px; border-radius: 14px; background: #fff; border: 1.5px solid #E5E9E6; }
+        .sp-pace > span::after { content: ''; position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #C9D2CC; background: #fff; }
+        .sp-pace input:checked + span { background: #FFF6EC; border-color: #EB6E00; }
+        .sp-pace input:checked + span::after { border-color: #EB6E00; background: #EB6E00; box-shadow: inset 0 0 0 4px #fff; }
+        .sp-pace > span { align-items: flex-start; }
+        .sp-pace b { font-size: 16px; }
+        .sp-pace small { color: #333333; }
+        .sp-submit--end { width: auto; align-self: flex-end; padding: 0 30px; margin-top: 4px; }
+
+        .sp-side { display: flex; flex-direction: column; gap: 18px; }
+        .sp-sum { position: static; padding: 20px; border-radius: 20px; border: 1px solid #E5E9E6; box-shadow: 0 16px 36px -26px rgba(17,17,17,.55); }
+        .sp-sum__title { font-size: 25px; font-weight: 800; }
+        html body .sp .sp-sum__title i.ico { width: 46px !important; height: 46px !important; border-radius: 12px !important; background: #FFF1E2 !important; font-size: 24px !important; }
+        html body .sp .sp-sum__list li i.ico { width: 36px !important; height: 36px !important; border-radius: 10px !important; background: #FFF1E2 !important; color: #EB6E00; font-size: 18px !important; }
+        .sp-sum__list small { color: #333333; font-weight: 600; }
+        .sp-sum__list b { font-weight: 800; color: #111111; }
+        .sp-sum__note { color: #333333; }
+        .sp-why { padding: 20px; border-radius: 20px; background: #F2F8F4; border: 1px solid #E1ECE5; }
+        .sp-why h2 { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; font-size: 19px; font-weight: 800; line-height: 1.25; color: #006B3F; }
+        html body .sp-why h2 .ico { font-size: 26px !important; color: #EB6E00; }
+        .sp-why ul { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+        .sp-why li { display: flex; align-items: flex-start; gap: 10px; font-size: 14.5px; line-height: 1.35; color: #333333; }
+        .sp-why__tick { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: #1E9C55; color: #fff; }
+        /* Visuel « Créez votre séjour idéal » : seule la photo (haut de l'image) est reprise ; le texte est du vrai texte,
+           net à toutes les tailles (l'image source ne fait que 203 px de large). */
+        .sp-promo { position: relative; overflow: hidden; display: flex; align-items: flex-end; min-height: 300px; padding: 0 24px 46px; border-radius: 20px; background: #3A1D0C var(--sp-promo-img) center top / 106% auto no-repeat; box-shadow: 0 16px 36px -26px rgba(17,17,17,.55); }
+        .sp-promo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40,18,6,0) 28%, rgba(40,18,6,.82) 58%, #2A1307 78%); }
+        .sp-promo::after { content: ''; position: absolute; left: -10%; right: -10%; bottom: -34px; height: 64px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: #1E9C55; box-shadow: 0 -8px 0 #fff, 0 -16px 0 #EB6E00; transform: rotate(-4deg); }
+        .sp-promo p { position: relative; z-index: 1; margin: 0; font-size: 27px; font-weight: 900; line-height: 1.15; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+        .sp-promo em { font-style: normal; color: #F4B860; }
+
+        @media (max-width: 1023px) {
+            .sp-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+            .sp-side .sp-sum { grid-column: 1 / -1; }
+        }
+        @media (max-width: 767px) {
+            .sp { padding: 0 14px 64px; }
+            .sp-hero { padding: 20px 16px 22px 34px; }
+            .sp-hero::before { width: 12px; }
+            .sp-perks { gap: 8px 16px; } .sp-perks li { font-size: 13px; }
+            .sp-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sp-side { grid-template-columns: minmax(0, 1fr); }
+            .sp-submit--end { width: 100%; }
+        }
 </style>
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
 </head>
@@ -220,10 +321,15 @@
 
 <main class="sp">
     <header class="sp-hero">
-        <div>
-            <p class="sp-kicker"><x-icon name="routing" />{{ __('Planificateur') }}</p>
-            <h1 class="sp-title">{{ __('Mon séjour') }}</h1>
+        <div class="sp-hero__txt">
+            <p class="sp-kicker"><x-icon name="routing" />{{ __('Planificateur de voyage') }}</p>
+            <h1 class="sp-title">{{ __('Mon') }} <em>{{ __('séjour') }}</em></h1>
             <p class="sp-lead">{{ __('Dites-nous où, combien de temps et ce que vous aimez : nous composons un programme jour par jour, prêt à réserver.') }}</p>
+            <ul class="sp-perks">
+                <li><x-icon name="routing" />{{ __('Programme jour par jour') }}</li>
+                <li><x-icon name="wallet-money" />{{ __('Budget estimé en FCFA') }}</li>
+                <li><x-icon name="map-point" />{{ __('Adresses à réserver') }}</li>
+            </ul>
         </div>
         <ol class="sp-steps-mini" aria-hidden="true">
             <li><x-icon name="map-point" />{{ __('Destinations') }}</li>
@@ -237,6 +343,8 @@
             <ul class="list-disc pl-5">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
         </div>
     @endif
+
+    @include('partials.deco-divider', ['motif' => 'monuments', 'class' => 'sp-deco'])
 
     <div class="sp-grid">
         <form method="POST" action="{{ route('trip.store') }}" class="sp-form" id="trip-form">
@@ -388,8 +496,10 @@
                     @endforeach
                 </div>
             </section>
+            <button type="submit" class="sp-submit sp-submit--end"><x-icon name="routing" />{{ __('Composer mon séjour') }}</button>
         </form>
 
+        <div class="sp-side">
         {{-- Résumé en direct --}}
         <aside class="sp-sum" id="sp-summary" aria-label="{{ __('Votre séjour') }}">
             <p class="sp-sum__title"><x-icon name="routing" />{{ __('Votre séjour') }}</p>
@@ -403,6 +513,20 @@
             <button type="submit" form="trip-form" class="sp-submit"><x-icon name="routing" />{{ __('Composer mon séjour') }}</button>
             <p class="sp-sum__note">{{ __('Le programme est calculé à partir des adresses publiées sur la plateforme. Vous gardez la main : chaque étape renvoie vers sa fiche pour réserver.') }}</p>
         </aside>
+
+        <section class="sp-why" aria-labelledby="sp-why-title">
+            <h2 id="sp-why-title"><x-icon name="verified-check" />{{ __('Pourquoi planifier avec :s ?', ['s' => $siteBrand['site_name']]) }}</h2>
+            <ul>
+                @foreach([__('Un programme jour par jour, selon vos envies'), __('Des adresses publiées sur la plateforme'), __('Une estimation du budget en FCFA'), __('Votre rythme : calme, équilibré ou soutenu'), __('Chaque étape renvoie vers sa fiche pour réserver')] as $w)
+                    <li><span class="sp-why__tick" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.2 6.3 4.8 8.8 9.8 3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{{ $w }}</li>
+                @endforeach
+            </ul>
+        </section>
+
+        <div class="sp-promo" style="--sp-promo-img:url('{{ asset('images/trip/sejour-ideal.png') }}')">
+            <p>{{ __('Créez votre séjour idéal en') }} <em>{{ __('Côte d\'Ivoire') }}</em></p>
+        </div>
+        </div>
     </div>
 
     @if($recent->isNotEmpty())

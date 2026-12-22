@@ -182,6 +182,7 @@ class SiteSetting extends Model
                 'linkedin_url' => $o?->linkedin_url,
                 'instagram_url' => $o?->instagram_url,
                 'youtube_url' => $o?->youtube_url,
+                'tiktok_url' => $o?->tiktok_url,
                 'whatsapp_phone' => $o?->whatsapp_phone,
             ],
         ];

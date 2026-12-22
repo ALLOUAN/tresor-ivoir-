@@ -1187,6 +1187,7 @@
         @include('partials.home.section-banner', [
             'uid' => 'anx',
             'titleSize' => 3.3,
+            'bannerKey' => 'annuaire',
             'photo' => \App\Models\HomeSectionBanner::urlFor('annuaire'),
             'photoPos' => '50% 55%',
             'badgeIcon' => $anxIco['all'],
@@ -1196,7 +1197,7 @@
             'lead1' => __('Hôtels, restaurants, guides touristiques, artisans…'),
             'lead2' => __('Découvrez notre sélection d\'adresses de qualité, vérifiées et notées.'),
             'stats' => array_merge(
-                [['icon' => $anxIco['pin'], 'value' => \App\Models\Provider::where('status', 'active')->count(), 'label' => __('Adresses vérifiées'), 'url' => route('providers.index')]],
+                [['icon' => $anxIco['pin'], 'value' => \App\Models\Provider::where('status', 'active')->count(), 'label' => \App\Models\HomeSectionBanner::text('annuaire', 'stat_label', __('Adresses vérifiées')), 'url' => route('providers.index')]],
                 ($homeProviderCategories ?? collect())->take(3)->map(fn ($pc) => [
                     'icon' => $anxIco[$pc->slug] ?? $anxIco['all'],
                     'label' => $pc->localized('name'),
@@ -1266,7 +1267,7 @@
                 <nav class="anx-tiles" id="anx-tiles" @if(($homeProviderCategories ?? collect())->isNotEmpty()) role="tablist" aria-label="{{ __('Secteurs de l\'annuaire') }}" @endif>
                     @if(($homeProviderCategories ?? collect())->isNotEmpty())
                         <button type="button" role="tab" id="annuaire-tab-all" aria-selected="true" aria-controls="annuaire-panel-all" data-annuaire-tab="all" class="annuaire-tab anx-tile is-active">
-                            <span class="anx-tile__ico">{!! $anxIco['all'] !!}</span><span class="anx-tile__label">{{ __('Toutes les adresses') }}</span>
+                            <span class="anx-tile__ico">{!! $anxIco['all'] !!}</span><span class="anx-tile__label">{{ \App\Models\HomeSectionBanner::text('annuaire', 'all_label', __('Toutes les adresses')) }}</span>
                         </button>
                         @foreach($homeProviderCategories as $pc)
                             <button type="button" role="tab" id="annuaire-tab-{{ $pc->slug }}" aria-selected="false" aria-controls="annuaire-panel-{{ $pc->slug }}" data-annuaire-tab="{{ $pc->slug }}" class="annuaire-tab anx-tile">
@@ -1279,7 +1280,7 @@
                 </nav>
 
                 <div class="anx-feat-head">
-                    <h3 class="anx-feat-title">{{ __('Nos adresses à la une') }}</h3>
+                    <h3 class="anx-feat-title">{{ \App\Models\HomeSectionBanner::text('annuaire', 'featured_title', __('Nos adresses à la une')) }}</h3>
                     <a href="{{ route('establishments.index') }}" class="anx-all">{{ __('Voir tout') }}{!! $anxIco['arrow'] !!}</a>
                 </div>
 
@@ -2652,6 +2653,8 @@ html body .text-\[\#0E3B2A\] { color: #111111 !important; }
 }
 </style>
 
+@include('partials.deco-divider', ['motif' => 'ivoire', 'class' => 'mt-10 sm:mt-14'])
+
 <section id="regions-touristiques" class="rgx-section py-12 sm:py-16 relative overflow-hidden"
     @if($regionsImage && $regionsImage->isVisible())
         style="--regions-bg-image: url('{{ $regionsImage->image_url }}');"
@@ -2708,6 +2711,7 @@ html body .text-\[\#0E3B2A\] { color: #111111 !important; }
         @include('partials.home.section-banner', [
             'uid' => 'rgx',
             'titleSize' => 3.7,
+            'bannerKey' => 'regions',
             'photo' => \App\Models\HomeSectionBanner::urlFor('regions'),
             'photoPos' => '50% 40%',
             'badgeIcon' => $rgIco['pin-fill'],
@@ -3035,6 +3039,7 @@ html body .text-\[\#0E3B2A\] { color: #111111 !important; }
         @include('partials.home.section-banner', [
             'uid' => 'clx',
             'titleSize' => 3.9,
+            'bannerKey' => 'cultures',
             'photo' => \App\Models\HomeSectionBanner::urlFor('cultures'),
             'badgeIcon' => $clxIco['heritage'],
             'badge' => __('Patrimoine vivant'),
@@ -3216,6 +3221,7 @@ html body .text-\[\#0E3B2A\] { color: #111111 !important; }
         @include('partials.home.section-banner', [
             'uid' => 'evx',
             'titleSize' => 3.7,
+            'bannerKey' => 'evenements',
             'photo' => \App\Models\HomeSectionBanner::urlFor('evenements'),
             'photoPos' => '50% 20%',
             'badgeIcon' => $evxIco['calendar'],
@@ -3404,6 +3410,7 @@ html body .text-\[\#0E3B2A\] { color: #111111 !important; }
         {{-- Bandeau --}}
         @include('partials.home.section-banner', [
             'uid' => 'artx',
+            'bannerKey' => 'art',
             'photo' => \App\Models\HomeSectionBanner::urlFor('art'),
             'photoPos' => '60% 25%',
             'badgeIcon' => $axIco['peintures'],

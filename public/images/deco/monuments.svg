@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 130" role="presentation">
+  <!-- Séparateur « monuments » : basilique, paillote, rocher, palmier. -->
+  <g id="w">
+    <path d="M20 102 C170 84 320 78 440 94 C320 86 175 94 20 106 Z" fill="#EB6E00"/>
+    <path d="M70 110 C210 96 330 92 440 102 C330 98 215 104 70 114 Z" fill="#006B3F"/>
+  </g>
+  <use href="#w" transform="translate(1200 0) scale(-1 1)"/>
+
+  <!-- Rocher -->
+  <path d="M452 110 C456 90 470 78 486 76 C502 74 516 88 520 110 Z" fill="#006B3F"/>
+  <!-- Paillote -->
+  <g fill="#EB6E00">
+    <path d="M522 72 L556 50 L590 72 Z"/>
+    <rect x="528" y="72" width="4" height="38"/>
+    <rect x="580" y="72" width="4" height="38"/>
+    <rect x="550" y="72" width="12" height="2" opacity=".6"/>
+  </g>
+  <!-- Basilique -->
+  <g fill="#006B3F">
+    <rect x="604" y="78" width="96" height="32"/>
+    <path d="M620 78 C620 46 684 46 684 78 Z"/>
+    <path d="M636 50 C636 22 668 22 668 50 Z"/>
+    <rect x="650" y="8" width="4" height="16"/>
+    <rect x="645" y="12" width="14" height="3"/>
+    <rect x="598" y="56" width="10" height="54"/>
+    <rect x="696" y="56" width="10" height="54"/>
+    <path d="M598 56 L603 44 L608 56 Z M696 56 L701 44 L706 56 Z"/>
+  </g>
+  <g fill="#fff">
+    <path d="M614 110 L614 92 C614 86 622 86 622 92 L622 110 Z M630 110 L630 92 C630 86 638 86 638 92 L638 110 Z M646 110 L646 90 C646 82 658 82 658 90 L658 110 Z M666 110 L666 92 C666 86 674 86 674 92 L674 110 Z M682 110 L682 92 C682 86 690 86 690 92 L690 110 Z"/>
+  </g>
+  <!-- Palmier -->
+  <g fill="#EB6E00">
+    <path d="M724 110 C724 88 728 66 738 48 L742 50 C733 67 730 89 730 110 Z"/>
+    <path d="M740 48 C724 38 708 40 696 52 C712 46 726 46 740 50 Z"/>
+    <path d="M740 48 C732 32 716 26 702 28 C718 32 730 38 740 50 Z"/>
+    <path d="M740 48 C748 30 764 24 778 26 C764 32 752 38 741 50 Z"/>
+    <path d="M740 48 C758 40 774 44 784 56 C770 50 756 48 741 51 Z"/>
+  </g>
+  <rect x="446" y="109" width="346" height="3" fill="#EB6E00"/>
+</svg>

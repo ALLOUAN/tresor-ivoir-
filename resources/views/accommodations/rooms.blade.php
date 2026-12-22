@@ -142,172 +142,21 @@
     @include('partials.page-background')
     @include('partials.public-top-nav')
 
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        <a href="{{ route('accommodations.show', $accommodation->slug) }}" class="ti-rooms-back">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ $accommodation->name }}
-        </a>
-
-        @php
-            $rooms = collect($accommodation->room_types ?? []);
-            $roomPrices = $rooms->pluck('price_xof')->filter(fn ($p) => (int) $p > 0);
-            $hotelPhoto = $accommodation->cover_image ?: $accommodation->thumbnail;
-            $freeDays = (new \App\Models\Reservation(['accommodation_id' => $accommodation->id]))->setRelation('accommodation', $accommodation)->freeCancellationDays();
-            $hotelResponse = $accommodation->provider?->responseBadge();
-            $rates = app(\App\Services\RoomRates::class);
-            $where = collect([$accommodation->quartier, $accommodation->city?->name])->filter()->join(', ');
-            $fmt = fn ($v) => number_format((int) $v, 0, ',', ' ');
-            $roomId = fn ($r, $i) => 'chambre-'.(\Illuminate\Support\Str::slug($r['name'] ?? '') ?: $i);
-            // Icône d'un équipement d'après son libellé (présentation seulement).
-            $amenIcon = function (string $label): string {
-                $l = \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($label));
-                foreach ([
-                    'clim' => 'snowflake', 'wifi' => 'wi-fi-router', 'wi-fi' => 'wi-fi-router', 'tv' => 'tv', 'televi' => 'tv',
-                    'minibar' => 'wineglass', 'coffre' => 'safe-square', 'bureau' => 'case', 'vue' => 'city',
-                    'baignoire' => 'bath', 'douche' => 'bath', 'nespresso' => 'cup-hot', 'cafe' => 'cup-hot', 'bouilloire' => 'cup-hot',
-                    'balcon' => 'window-frame', 'terrasse' => 'umbrella', 'piscine' => 'swimming', 'cuisine' => 'chef-hat',
-                    'parking' => 'map-point', 'petit-dej' => 'cup-hot', 'petit dej' => 'cup-hot', 'lit' => 'bed', 'salon' => 'sofa',
-                    'peignoir' => 'hanger', 'fer' => 'hanger', 'seche' => 'snowflake',
-                ] as $k => $icon) {
-                    if (str_contains($l, $k)) {
-                        return $icon;
-                    }
-                }
-
-                return 'check-circle';
-            };
-        @endphp
-
-        {{-- En-tête : l'établissement --}}
-        <header class="rh">
-            @if($hotelPhoto)
-                <img src="{{ $hotelPhoto }}" alt="" class="rh__img" decoding="async" onerror="this.nextElementSibling.hidden = false; this.remove()">
-                <span class="rh__img is-icon" aria-hidden="true" hidden><x-icon name="buildings" /></span>
-            @else
-                <span class="rh__img is-icon" aria-hidden="true"><x-icon name="buildings" /></span>
-            @endif
-            <div class="min-w-0">
-                <p class="rh__kicker">{{ __('Chambres & logements') }} · {{ $accommodation->type_label }}@if((int) $accommodation->stars > 0) <span>{{ str_repeat('★', (int) $accommodation->stars) }}</span>@endif</p>
-                <h1 class="rh__title">{{ $accommodation->name }}</h1>
-                <ul class="rh__facts">
-                    @if($where)<li><x-icon name="map-point" />{{ $where }}</li>@endif
-                    @if($rooms->isNotEmpty())<li><x-icon name="bed" />{{ trans_choice(':count type de chambre|:count types de chambres', $rooms->count()) }}</li>@endif
-                    @if($roomPrices->isNotEmpty())<li><x-icon name="tag-price" />{{ __('Dès') }}&nbsp;<b>{{ $fmt($roomPrices->min()) }} {{ __('FCFA') }}</b>&nbsp;{{ __('/ nuit') }}</li>@endif
-                    @if($roomPrices->isNotEmpty() && $freeDays > 0)<li class="is-ok"><x-icon name="restart" />{{ trans_choice('Annulation gratuite jusqu\'à :n jour avant|Annulation gratuite jusqu\'à :n jours avant', $freeDays, ['n' => $freeDays]) }}</li>@endif
-                    @if($hotelResponse)<li class="is-ok"><x-icon name="bolt" />{{ $hotelResponse }}</li>@endif
-                </ul>
-            </div>
-        </header>
-
-        @if($rooms->isNotEmpty())
-            {{-- Comparatif rapide --}}
-            @if($rooms->count() > 1)
-                <div class="rc">
-                    <p class="rc__title">{{ __('Comparer les chambres') }}</p>
-                    <table>
-                        <thead><tr><th scope="col">{{ __('Chambre') }}</th><th scope="col">{{ __('Voyageurs') }}</th><th scope="col">{{ __('Surface') }}</th><th scope="col" class="is-price">{{ __('Prix / nuit') }}</th></tr></thead>
-                        <tbody>
-                            @foreach($rooms as $i => $room)
-                                <tr class="{{ (int) ($room['price_xof'] ?? 0) > 0 && (int) $room['price_xof'] === (int) $roomPrices->min() ? 'is-best' : '' }}">
-                                    <td><a href="#{{ $roomId($room, $i) }}">{{ $room['name'] ?? __('Chambre') }}</a></td>
-                                    <td>{{ $room['max_adults'] ?? 2 }}</td>
-                                    <td>{{ ! empty($room['area_m2']) ? $room['area_m2'].' m²' : '—' }}</td>
-                                    <td class="is-price">{{ ! empty($room['price_xof']) ? $fmt($room['price_xof']).' '.__('FCFA') : __('Sur demande') }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
-
-            <div class="ti-rooms-list">
-                @foreach($rooms as $i => $room)
-                    @php
-                        $roomPhotos = array_values(array_filter((array) ($room['photos'] ?? [])));
-                        $roomName = $room['name'] ?? __('Chambre');
-                        $roomBadges = $rates->badges($room);
-                        $roomAmenities = is_array($room['amenities'] ?? null) ? $room['amenities'] : array_filter([$room['amenities'] ?? null]);
-                    @endphp
-                    <article class="rr" id="{{ $roomId($room, $i) }}">
-                        <div class="rr__media" data-rr-photos='@json($roomPhotos)'>
-                            @if($roomPhotos)
-                                <div class="rr__track" data-rr-track>
-                                    @foreach($roomPhotos as $p => $photo)
-                                        <button type="button" class="rr__slide" data-rr-zoom="{{ $p }}" aria-label="{{ __('Agrandir la photo :n de :name', ['n' => $p + 1, 'name' => $roomName]) }}">
-                                            <img src="{{ $photo }}" alt="{{ $p === 0 ? $roomName : '' }}" loading="lazy" decoding="async">
-                                        </button>
-                                    @endforeach
-                                </div>
-                                <span class="rr__count"><x-icon name="gallery" />{{ trans_choice(':count photo|:count photos', count($roomPhotos)) }}</span>
-                                @if(count($roomPhotos) > 1)
-                                    <button type="button" class="rr__nav is-prev" data-rr-step="-1" aria-label="{{ __('Photo précédente') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
-                                    <button type="button" class="rr__nav is-next" data-rr-step="1" aria-label="{{ __('Photo suivante') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
-                                    <div class="rr__dots" aria-hidden="true">@foreach($roomPhotos as $p => $photo)<span class="{{ $p === 0 ? 'is-on' : '' }}"></span>@endforeach</div>
-                                @endif
-                            @else
-                                <div class="rr__empty"><x-icon name="bed" />{{ __('Photos à venir') }}</div>
-                            @endif
-                        </div>
-
-                        <div class="rr__body">
-                            <div class="rr__head">
-                                <h2 class="rr__name">{{ $roomName }}</h2>
-                                @if($roomBadges)
-                                    <span class="rr__badges">@foreach($roomBadges as $badge)<span><x-icon name="tag-price" />{{ $badge }}</span>@endforeach</span>
-                                @endif
-                            </div>
-                            <ul class="rr__specs">
-                                <li><x-icon name="users-group-rounded" />{{ $room['max_adults'] ?? 2 }} {{ __('pers. max') }}</li>
-                                @if(!empty($room['beds']))<li><x-icon name="bed" />{{ $room['beds'] }}</li>@endif
-                                @if(!empty($room['area_m2']))<li><x-icon name="ruler-angular" />{{ $room['area_m2'] }} m²</li>@endif
-                            </ul>
-
-                            @if(!empty($room['description']))
-                                <p class="rr__text">{{ $room['description'] }}</p>
-                            @endif
-
-                            @if($roomAmenities)
-                                <ul class="rr__amen" aria-label="{{ __('Équipements') }}">
-                                    @foreach($roomAmenities as $amenity)<li><x-icon :name="$amenIcon((string) $amenity)" />{{ $amenity }}</li>@endforeach
-                                </ul>
-                            @endif
-
-                            @if(!empty($room['conditions']))
-                                <p class="rr__cond"><x-icon name="info-circle" />{{ $room['conditions'] }}</p>
-                            @endif
-
-                            <div class="rr__foot">
-                                @if(!empty($room['price_xof']))
-                                    <p class="rr__price">
-                                        <small>{{ __('À partir de') }}</small>
-                                        <strong>{{ $fmt($room['price_xof']) }} {{ __('FCFA') }}</strong> <em>{{ __('/ nuit') }}</em>
-                                        @if(!empty($room['weekend_price_xof']) && (int) $room['weekend_price_xof'] !== (int) $room['price_xof'])
-                                            <span class="rr__weekend">{{ __('Week-end :') }} {{ $fmt($room['weekend_price_xof']) }} {{ __('FCFA') }}</span>
-                                        @endif
-                                        @if($freeDays > 0)
-                                            <span class="rr__free"><x-icon name="verified-check" />{{ trans_choice('Annulation gratuite jusqu\'à :n jour avant|Annulation gratuite jusqu\'à :n jours avant', $freeDays, ['n' => $freeDays]) }}</span>
-                                        @endif
-                                    </p>
-                                    <a href="{{ route('accommodations.show', $accommodation->slug) }}?room={{ urlencode($roomName) }}#booking-module" class="rr__cta">
-                                        {{ __('Réserver cette chambre') }}<span><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                                    </a>
-                                @else
-                                    <p class="rr__price"><small>{{ __('Tarif') }}</small><strong>{{ __('Sur demande') }}</strong></p>
-                                    <a href="{{ route('accommodations.show', $accommodation->slug) }}" class="rr__cta is-line">
-                                        {{ __('Contacter l\'établissement') }}<span><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </article>
-                @endforeach
-            </div>
-        @else
+    @php
+        $rmGallery = collect([$accommodation->cover_image])->merge($accommodation->photos()->pluck('url'))
+            ->merge(collect($accommodation->room_types ?? [])->flatMap(fn ($rm) => (array) ($rm['photos'] ?? [])))
+            ->filter()->unique()->count();
+        $rmHasReviews = $accommodation->provider ? $accommodation->provider->approvedReviews()->exists() : false;
+    @endphp
+    @include('partials.accommodation-hero', ['hx2Mode' => 'rooms', 'hx2GalleryCount' => $rmGallery, 'hx2HasReviews' => $rmHasReviews])
+    @if(empty($accommodation->room_types))
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-10">
             <div class="ti-room-empty">
                 <span aria-hidden="true"><x-icon name="bed" /></span>
                 <p>{{ __('Aucune chambre renseignée pour cet établissement pour le moment.') }}</p>
             </div>
-        @endif
-    </div>
+        </div>
+    @endif
 
     <div id="lightbox" class="fixed inset-0 z-50 hidden bg-[#0E3B2A]/96 items-center justify-center p-4" onclick="closeLightbox()">
         <button class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition" onclick="closeLightbox()" aria-label="{{ __('Fermer') }}">

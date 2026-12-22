@@ -7,52 +7,164 @@
     <title>{{ $category->name }} à {{ $city->name }} — {{ $siteBrand['site_name'] ?? 'Trésors d\'Ivoire' }}</title>
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
-        @include('partials.icon-styles')
+    @include('partials.icon-styles')
     <style>
         body { font-family: 'Montserrat', sans-serif; }
         .font-serif { font-family: 'Montserrat', serif; }
-        .site-card { transition: transform .2s ease, box-shadow .2s ease; }
-        .site-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(14,59,42,.4); }
-        html:not(.dark) body { background:#C3DACD; color: #111111; }
-        html:not(.dark) .site-card { background:#E6F0EA !important; border-color: rgba(14,59,42,.12) !important; box-shadow: 0 8px 20px rgba(14,59,42,.05); }
-        /* Image de fond configurable (back-office, par catégorie) du bandeau —
-           même modèle que .cultural-hero / .tourist-hero. */
+        html:not(.dark) body { background: #FFFFFF; color: #111111; }
         /* Hébergements : la carte .ti-place-card porte le cadre ; l'enveloppe .accom-card (module séjour) reste invisible. */
         html:not(.dark) .accom-card.is-wrap, html:not(.dark) .accom-card.is-wrap:hover { border: 0 !important; background: transparent !important; box-shadow: none !important; }
-        .category-hero { position: relative; }
-        .category-hero::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            z-index: 0;
-            background-image: var(--category-hero-bg-image, none);
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-        }
-        /* Mobile : la bannière est panoramique (~5:1) avec ses collages aux deux
-           extrémités et un centre vide ; « cover » sur une section haute et étroite
-           n'en garde que le centre vide. On l'affiche donc en pleine largeur, ancrée
-           en haut ET en bas (les bandes de padding autour du cadre), pour que les
-           deux collages restent visibles. */
-        @media (max-width: 639px) {
-            .category-hero::before {
-                background-image: var(--category-hero-bg-image, none), var(--category-hero-bg-image, none);
-                background-size: 100% auto, 100% auto;
-                background-position: top center, bottom center;
-                background-repeat: no-repeat, no-repeat;
-            }
-        }
     </style>
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
+    <style>
+        /* ═══ Page thème d'une destination (maquette « Parcs & Réserves Naturelles ») ═══ */
+        .cx { font-family: 'Montserrat', sans-serif; color: #111111; }
+        .cx * { box-sizing: border-box; }
+        /* Icônes nues dans ce bloc (la règle générale du site les met sinon dans une pastille). */
+        html body .cx i.ico, html body .cx i[class*="fa-"] { width: auto !important; height: auto !important; min-width: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: inherit; }
+        html body .cx .ico > svg { width: 1.15em !important; height: 1.15em !important; }
+        .cx a:focus-visible, .cx button:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
+        .cx-wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+
+        /* Héros */
+        .cx-hero { position: relative; overflow: hidden; min-height: 420px; background: linear-gradient(90deg, #0A4A2A 0%, #006B3F 60%); color: #fff; }
+        .cx-hero__photo { position: absolute; top: 0; right: 0; bottom: 0; left: 36%; background-size: cover; background-position: center; }
+        .cx-hero__photo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #04532F 0%, rgba(4,83,47,.85) 10%, rgba(4,83,47,.3) 28%, rgba(4,83,47,0) 45%); }
+        .cx-hero__mark { position: absolute; right: max(40px, calc(50% - 560px)); top: 50%; transform: translateY(-58%); font-size: 220px; line-height: 1; color: rgba(255,255,255,.08); pointer-events: none; }
+        .cx-hero__in { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 18px 32px 104px; }
+        .cx-hero__txt { max-width: 640px; }
+        .cx-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin: 0; padding: 0; list-style: none; font-size: 14px; font-weight: 600; }
+        .cx-crumb a { color: #fff !important; } .cx-crumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .cx-crumb li + li::before { content: '›'; margin-right: 9px; font-size: 17px; opacity: .9; }
+        .cx-crumb svg { display: block; width: 17px; height: 17px; }
+        .cx-badge { display: inline-flex; align-items: center; gap: 8px; height: 34px; margin-top: 20px; padding: 0 16px; border-radius: 999px; background: #EB6E00; color: #fff; font-size: 13.5px; font-weight: 800; text-transform: uppercase; }
+        html body .cx-badge i { font-size: 15px !important; }
+        .cx-title { margin: 12px 0 0; font-size: clamp(36px, 2.8vw + 18px, 60px); font-weight: 900; line-height: 1.04; letter-spacing: -.015em; color: #fff !important; }
+        .cx-title em { font-style: normal; color: #EB6E00 !important; }
+        .cx-lead { max-width: 52ch; margin: 14px 0 0; font-size: 17.5px; line-height: 1.45; color: #fff !important; }
+        .cx-hero__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 22px; }
+        .cx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 50px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 800; white-space: nowrap; }
+        html body .cx-btn .ico { font-size: 19px !important; }
+        .cx-btn.is-green { background: #1E9C55; color: #fff !important; } .cx-btn.is-green:hover { background: #18864A; }
+        .cx-btn.is-orange { background: #EB6E00; color: #fff !important; } .cx-btn.is-orange:hover { background: #D46200; }
+        .cx-link { display: inline-flex; align-items: center; gap: 12px; color: #fff !important; font-size: 15px; font-weight: 700; line-height: 1.2; }
+        .cx-link__ring { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 2px solid #fff; border-radius: 50%; }
+        html body .cx-link__ring .ico { font-size: 20px !important; }
+        .cx-link small { display: block; font-size: 13px; font-weight: 500; opacity: .9; }
+
+        /* Chiffres clés */
+        .cx-stats { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: -64px 0 0; padding: 14px 8px; list-style: none; border-radius: 18px; background: #fff; box-shadow: 0 18px 40px -22px rgba(17,17,17,.5); }
+        .cx-stats li { display: flex; align-items: center; gap: 14px; padding: 6px 22px; }
+        .cx-stats li + li { border-left: 1px solid #E5E9E6; }
+        html body .cx-stats .ico { font-size: 30px !important; color: #006B3F; }
+        .cx-stats span { display: flex; flex-direction: column; font-size: 14px; line-height: 1.25; color: #333333; }
+        .cx-stats b { font-size: 21px; font-weight: 900; color: #111111; }
+        .cx-stats b.is-text { font-size: 15px; font-weight: 800; }
+
+        /* Le saviez-vous ? */
+        .cx-fact { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; align-items: center; gap: 24px; margin-top: 22px; padding: 8px 20px 8px 8px; border-radius: 18px; background: #fff; border: 1px solid #DCE8DF; box-shadow: 0 12px 28px -24px rgba(17,17,17,.5); }
+        .cx-fact__media { display: flex; align-items: center; justify-content: center; height: 110px; border-radius: 12px; background: linear-gradient(135deg, #0A4A2A, #1E9C55) center / cover; color: #fff; font-size: 44px; }
+        .cx-fact__media.has-img { font-size: 0; }
+        .cx-fact h2 { margin: 0; font-size: 21px; font-weight: 800; color: #006B3F; }
+        .cx-fact__item { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; color: #333333; }
+        .cx-fact__item[hidden] { display: none; }
+        .cx-fact__item a { margin-left: 6px; font-size: 12.5px; font-weight: 700; color: #B85600; text-decoration: underline; text-underline-offset: 3px; }
+        .cx-fact__nav { display: flex; gap: 8px; }
+        .cx-fact__nav button { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: #F0F6F2; color: #006B3F; cursor: pointer; }
+        .cx-fact__nav button[data-cg-next] { background: #EB6E00; color: #fff; }
+        html body .cx-fact__nav .ico { font-size: 19px !important; }
+
+        /* Sections */
+        .cx-main { display: flex; flex-direction: column; gap: 40px; padding: 38px 0 20px; }
+        .cx-sec { scroll-margin-top: 150px; }
+        .cx-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
+        .cx-h2 { position: relative; margin: 0; padding-bottom: 10px; font-size: clamp(24px, 1vw + 18px, 31px); font-weight: 800; line-height: 1.15; color: #006B3F; }
+        .cx-h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 5px; border-radius: 3px; background: #EB6E00; }
+        .cx-more { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 700; color: #EB6E00 !important; }
+        .cx-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+        .cx-sites { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+        .cx-site { display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: #fff; border: 1px solid #E5E9E6; box-shadow: 0 12px 28px -22px rgba(17,17,17,.55); transition: transform .2s ease; }
+        .cx-site:hover { transform: translateY(-3px); }
+        .cx-site__img { position: relative; display: block; height: 160px; overflow: hidden; background: #E6F0EA; }
+        .cx-site__img img { position: relative; width: 100%; height: 100%; object-fit: cover; }
+        .cx-site__ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 42px; }
+        .cx-site__map { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #EB6E00 !important; box-shadow: 0 6px 14px -6px rgba(0,0,0,.4); }
+        html body .cx-site__map .ico { font-size: 18px !important; }
+        .cx-site__body { display: flex; flex: 1; flex-direction: column; padding: 12px 14px 14px; }
+        .cx-site__body h3 { margin: 0; font-size: 16.5px; font-weight: 800; line-height: 1.2; }
+        .cx-site__body h3 a { color: #111111 !important; }
+        .cx-site__where { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 13px; color: #333333; }
+        html body .cx-site__where .ico { font-size: 15px !important; color: #EB6E00; }
+        .cx-site__desc { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: #333333; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .cx-site__tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 10px; border-radius: 999px; background: #EAF5EE; color: #006B3F; font-size: 12px; font-weight: 700; }
+        html body .cx-site__tag i { font-size: 12px !important; }
+        .cx-site__go { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; margin-top: auto; border-radius: 999px; background: #EB6E00; color: #fff !important; font-size: 14px; font-weight: 800; }
+        .cx-site__body .cx-site__tag + .cx-site__go, .cx-site__body .cx-site__desc + .cx-site__go { margin-top: 12px; }
+        .cx-site__go:hover { background: #D46200; }
+        html body .cx-site__go .ico { font-size: 17px !important; }
+        .cx-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 22px 24px; border-radius: 18px; background: #F5F9F6; border: 1px dashed #8AA99B; }
+        .cx-empty p { margin: 0; font-size: 15px; color: #333333; }
+        .cx-empty b { display: block; font-size: 17px; color: #111111; }
+
+        /* Recherche d'hébergement (mêmes champs et identifiants que l'ancien widget) */
+        .cx-stay { display: grid; grid-template-columns: 220px repeat(4, minmax(0, 1fr)) auto; align-items: center; gap: 12px; margin-bottom: 22px; padding: 12px; border-radius: 18px; background: linear-gradient(90deg, #0A4A2A, #0F6A3A); }
+        .cx-stay__label { display: flex; align-items: center; gap: 12px; padding-left: 4px; color: #fff; font-size: 18px; font-weight: 800; line-height: 1.15; }
+        .cx-stay__label span:first-child { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 50%; background: #EB6E00; }
+        html body .cx-stay__label .ico { font-size: 24px !important; }
+        .cx-stay__label small { display: block; font-size: 15px; font-weight: 500; }
+        .cx-field { display: flex; flex-direction: column; justify-content: center; min-height: 56px; padding: 6px 12px; border-radius: 12px; background: #fff; }
+        .cx-field label, .cx-field > span { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #333333; }
+        html body .cx-field label i, html body .cx-field > span i { font-size: 12px !important; color: #EB6E00; }
+        .cx-field input { width: 100%; padding: 2px 0 0; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: #111111; outline: none; }
+        .cx-step { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .cx-step button { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid #D6DDD8; border-radius: 50%; background: #fff; color: #006B3F; cursor: pointer; }
+        .cx-step button:hover { border-color: #EB6E00; color: #EB6E00; }
+        .cx-step span { font-size: 15px; font-weight: 800; color: #111111; }
+        .cx-stay__go { height: 56px; padding: 0 22px; }
+        .cx-stay__meta { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: -2px; font-size: 12px; color: #DCEBE2; }
+        .cx-stay__meta #bk-summary { gap: 8px; }
+        .cx-stay__meta #bk-summary span { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-weight: 700; }
+        #bk-avail-hint { color: #006B3F; font-weight: 700; }
+        #hebergements .bk-date-input::-webkit-calendar-picker-indicator { filter: none; }
+
+        @media (max-width: 1180px) {
+            .cx-sites { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .cx-stay { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .cx-stay__label { grid-column: 1 / -1; }
+            .cx-stay__go { grid-column: 1 / -1; }
+            .cx-stay__meta { grid-column: 1 / -1; }
+        }
+        @media (max-width: 900px) {
+            .cx-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 0; }
+            .cx-stats li:nth-child(3) { border-left: 0; }
+            .cx-sites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cx-fact { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 16px; }
+            .cx-fact__media { display: none; }
+        }
+        @media (max-width: 767px) {
+            .cx-wrap { padding: 0 16px; }
+            .cx-hero { min-height: 0; }
+            .cx-hero__photo { left: 0; }
+            .cx-hero__photo::before { background: linear-gradient(0deg, rgba(4,83,47,.97) 40%, rgba(4,83,47,.55) 72%, rgba(4,83,47,.25)); }
+            .cx-hero__mark { display: none; }
+            .cx-hero__in { padding: 16px 16px 96px; }
+            .cx-lead { font-size: 15.5px; }
+            .cx-stats { margin-top: -70px; padding: 10px 4px; }
+            .cx-stats li { padding: 6px 12px; gap: 10px; }
+            .cx-stats b { font-size: 18px; }
+            .cx-sites { grid-template-columns: minmax(0, 1fr); }
+            .cx-stay { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (prefers-reduced-motion: reduce) { .cx-site { transition: none; } }
+    </style>
 </head>
 <body class="bg-[#ffffff] text-white min-h-screen">
     @include('partials.page-background')
 
 @include('partials.public-top-nav')
 
-{{-- Hero --}}
-{{-- Bandeau culturel : trame des toiles de Korhogo + lisière kita + « Le saviez-vous ? » (patrimoine ivoirien, UNESCO) --}}
+{{-- « Le saviez-vous ? » (patrimoine ivoirien, UNESCO), mis en avant selon la culture de la ville et la famille du thème. --}}
 @php
     $heritageFacts = [
         ['t' => __('Le Zaouli, danse masquée des Gouro du centre-ouest, est inscrit au patrimoine culturel immatériel de l\'UNESCO depuis 2017.'), 'u' => 'https://ich.unesco.org/fr/etat/cote-d-ivoire-CI', 'a' => ['gouro']],
@@ -75,90 +187,118 @@
     $cityCulture = \App\Support\IvorianCulture::forCity($city);
     $familyLabel = ['nature' => __('Nature & paysages'), 'taste' => __('Saveurs & traditions'), 'leisure' => __('Loisirs & découvertes'), 'culture' => __('Culture & traditions')][$family];
     $heritageFacts = collect($heritageFacts)->sortBy(fn ($f) => in_array($cityCulture['key'], $f['a'] ?? [], true) ? 0 : ($family === 'nature' ? (empty($f['nature']) ? 2 : 1) : (empty($f['nature']) ? 1 : 2)))->values()->all();
+
+    // ── Présentation (maquette) ──
+    $cxIcon = $category->icon ?: 'fas fa-landmark';
+    $cxSitePhoto = fn ($s) => $s->media->first()?->url ?: $s->thumbnail;
+    // Pas de repli sur les bannières de la ville : elles portent leur propre titre, qui doublerait celui de la page.
+    $cxHero = $category->hero_image_url ?: $sites->map($cxSitePhoto)->filter()->first();
+    $cxW = preg_split('/\s+/', trim($category->name));
+    $cxTitle = count($cxW) > 1 ? [implode(' ', array_slice($cxW, 0, -1)).' ', end($cxW)] : [$category->name, ''];
+    $accCount = isset($accommodations) ? $accommodations->count() : 0;
+    $familyIcon = ['nature' => 'fas fa-leaf', 'taste' => 'fas fa-utensils', 'leisure' => 'fas fa-person-hiking', 'culture' => 'fas fa-masks-theater'][$family];
 @endphp
-<section class="cg-hero" aria-labelledby="cg-title">
-    @include('partials.ivorian-motifs', ['culture' => $cityCulture['key']])
-    @if($category->hero_image_url)
-        <figure class="cg-banner"><img src="{{ $category->hero_image_url }}" alt="{{ $category->name }}" decoding="async" fetchpriority="high"></figure>
-    @endif
-    <div class="cg-hero__in">
-        <nav class="cg-crumb" aria-label="{{ __('Fil d\'Ariane') }}">
-            <a href="{{ route('tourist.cities') }}">{{ __('Régions') }}</a><span aria-hidden="true">/</span>
-            <a href="{{ route('tourist.city', $city->slug) }}">{{ $city->name }}</a><span aria-hidden="true">/</span>
-            <span aria-current="page">{{ $category->name }}</span>
-        </nav>
-        <p class="cg-kicker">{{ $city->name }} · {{ $familyLabel }}</p>
-        <h1 class="cg-title" id="cg-title">{{ $category->name }}</h1>
-        <p class="cg-lead">
-            @if($category->description)
-                {{ $category->description }}
-            @else
-                {{ $sites->count() }} {{ $sites->count() > 1 ? __('sites touristiques') : __('site touristique') }}
-                @if(isset($accommodations) && $accommodations->count() > 0)
-                    · {{ $accommodations->count() }} {{ $accommodations->count() > 1 ? __('hébergements') : __('hébergement') }}
-                @endif
-            @endif
-        </p>
-        <div class="cg-fact" data-cg-facts aria-live="polite">
-            <span class="cg-fact__tag">{{ __('Le saviez-vous ?') }}</span>
-            @foreach($heritageFacts as $f)
-                <p class="cg-fact__item" @if(! $loop->first) hidden @endif>
-                    <span>{{ $f['t'] }}</span>
-                    <a href="{{ $f['u'] }}" target="_blank" rel="noopener noreferrer">{{ __('Source : UNESCO') }}</a>
+<div class="cx">
+    <section class="cx-hero" aria-labelledby="cg-title">
+        @if($cxHero)<div class="cx-hero__photo" style="background-image:url('{{ $cxHero }}')" role="img" aria-label="{{ $category->name }} — {{ $city->name }}"></div>@else<i class="{{ $cxIcon }} cx-hero__mark" aria-hidden="true"></i>@endif
+        <div class="cx-hero__in">
+            <div class="cx-hero__txt">
+                <nav aria-label="{{ __('Fil d\'Ariane') }}">
+                    <ol class="cx-crumb">
+                        <li><a href="{{ url('/') }}" aria-label="{{ __('Accueil') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg></a></li>
+                        <li><a href="{{ route('tourist.cities') }}">{{ __('Régions') }}</a></li>
+                        <li><a href="{{ route('tourist.city', $city->slug) }}">{{ $city->name }}</a></li>
+                        <li aria-current="page">{{ $category->name }}</li>
+                    </ol>
+                </nav>
+                <span class="cx-badge"><i class="{{ $familyIcon }}" aria-hidden="true"></i>{{ $familyLabel }}</span>
+                <h1 class="cx-title" id="cg-title">{{ $cxTitle[0] }}@if($cxTitle[1] !== '')<em>{{ $cxTitle[1] }}</em>@endif</h1>
+                <p class="cx-lead">
+                    @if($category->description)
+                        {{ $category->description }}
+                    @else
+                        {{ $sites->count() }} {{ $sites->count() > 1 ? __('sites touristiques') : __('site touristique') }}@if($accCount > 0) · {{ $accCount }} {{ $accCount > 1 ? __('hébergements') : __('hébergement') }}@endif
+                    @endif
                 </p>
-            @endforeach
-            <span class="cg-fact__nav">
-                <button type="button" data-cg-prev aria-label="{{ __('Fait précédent') }}">‹</button>
-                <button type="button" data-cg-next aria-label="{{ __('Fait suivant') }}">›</button>
+                <div class="cx-hero__btns">
+                    <a href="#sites" class="cx-btn is-green"><x-icon name="compass" />{{ __('Explorer les sites') }}<x-icon name="arrow-right" /></a>
+                    @if($accCount > 0)
+                        <a href="#hebergements" class="cx-link"><span class="cx-link__ring"><x-icon name="bed" /></span><span>{{ __('Où dormir') }}<small>{{ trans_choice(':count hébergement|:count hébergements', $accCount) }}</small></span></a>
+                    @else
+                        <a href="{{ route('tourist.city', $city->slug) }}" class="cx-link"><span class="cx-link__ring"><x-icon name="map-point" /></span><span>{{ __('Découvrir :c', ['c' => $city->name]) }}<small>{{ __('Tous les thèmes') }}</small></span></a>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="cx-wrap">
+        <ul class="cx-stats">
+            <li><i class="{{ $cxIcon }} ico" aria-hidden="true" style="font-size:28px;color:#006B3F"></i><span><b>{{ $sites->count() }}</b>{{ $sites->count() > 1 ? __('sites touristiques') : __('site touristique') }}</span></li>
+            <li><x-icon name="bed" /><span><b>{{ $accCount }}</b>{{ $accCount > 1 ? __('hébergements') : __('hébergement') }}</span></li>
+            <li><x-icon name="map-point" /><span><b class="is-text">{{ $city->name }}</b>{{ $city->district ?: $city->region_administrative }}</span></li>
+            <li><i class="{{ $familyIcon }} ico" aria-hidden="true" style="font-size:26px;color:#006B3F"></i><span><b class="is-text">{{ $familyLabel }}</b>{{ $cityCulture['label'] }}</span></li>
+        </ul>
+
+        @include('partials.deco-divider', ['motif' => preg_match('/plage|lagune|lac|cours-eau|cascade/', $slug) ? 'lagune' : ['nature' => 'savane', 'taste' => 'saveurs', 'leisure' => 'kente', 'culture' => 'artisanat'][$family], 'class' => 'cx-deco'])
+
+        <div class="cx-fact" data-cg-facts aria-live="polite">
+            <span class="cx-fact__media {{ $cxHero ? 'has-img' : '' }}" @if($cxHero) style="background-image:url('{{ $cxHero }}')" @endif aria-hidden="true"><i class="{{ $cxIcon }}"></i></span>
+            <div>
+                <h2>{{ __('Le saviez-vous ?') }}</h2>
+                @foreach($heritageFacts as $f)
+                    <p class="cx-fact__item cg-fact__item" @if(! $loop->first) hidden @endif>{{ $f['t'] }}<a href="{{ $f['u'] }}" target="_blank" rel="noopener noreferrer">{{ __('Source : UNESCO') }}</a></p>
+                @endforeach
+            </div>
+            <span class="cx-fact__nav">
+                <button type="button" data-cg-prev aria-label="{{ __('Fait précédent') }}"><x-icon name="alt-arrow-left" /></button>
+                <button type="button" data-cg-next aria-label="{{ __('Fait suivant') }}"><x-icon name="alt-arrow-right" /></button>
             </span>
         </div>
-        <p class="cg-credit"><b>{{ $cityCulture['label'] }}</b> · {{ $cityCulture['credit'] }}</p>
+
+        <div class="cx-main">
+            <section class="cx-sec" id="sites">
+                <div class="cx-head">
+                    <h2 class="cx-h2">{{ __(':t à découvrir', ['t' => $category->name]) }}</h2>
+                    <a href="{{ route('tourist.city', $city->slug) }}" class="cx-more">{{ __('Tous les thèmes à :c', ['c' => $city->name]) }}<x-icon name="arrow-right" /></a>
+                </div>
+                @if($sites->isEmpty())
+                    <div class="cx-empty">
+                        <p><b>{{ __('Aucun site disponible dans cette catégorie pour le moment.') }}</b>{{ __('Découvrez les autres thèmes de :c.', ['c' => $city->name]) }}</p>
+                        <a href="{{ route('tourist.city', $city->slug) }}" class="cx-btn is-orange">{{ __('Explorer :c', ['c' => $city->name]) }}<x-icon name="arrow-right" /></a>
+                    </div>
+                @else
+                    <div class="cx-sites">
+                        @foreach($sites as $site)
+                            @php
+                                $img = $cxSitePhoto($site);
+                                $col = $category->color ?: '#006B3F';
+                                $where = trim(collect([$site->localite ?? $site->departement, $city->name])->filter()->unique()->implode(', '));
+                                $map = $site->latitude && $site->longitude
+                                    ? 'https://www.google.com/maps/dir/?api=1&destination='.$site->latitude.','.$site->longitude
+                                    : 'https://www.google.com/maps/search/?api=1&query='.rawurlencode(trim($site->name.' '.$city->name.' Côte d\'Ivoire'));
+                            @endphp
+                            <article class="cx-site">
+                                <a href="{{ route('tourist.site', $site->slug) }}" class="cx-site__img" tabindex="-1" aria-hidden="true">
+                                    <span class="cx-site__ph" style="background: {{ $col }}1a; color: {{ $col }}"><i class="{{ $cxIcon }}"></i></span>
+                                    @if($img)<img src="{{ $img }}" alt="" loading="lazy" decoding="async" onerror="this.remove()">@endif
+                                </a>
+                                <a href="{{ $map }}" target="_blank" rel="noopener noreferrer" class="cx-site__map" aria-label="{{ __('Itinéraire vers :n', ['n' => $site->name]) }}" title="{{ __('Itinéraire') }}"><x-icon name="routing" /></a>
+                                <div class="cx-site__body">
+                                    <h3><a href="{{ route('tourist.site', $site->slug) }}">{{ $site->name }}</a></h3>
+                                    @if($where)<p class="cx-site__where"><x-icon name="map-point" />{{ $where }}</p>@endif
+                                    @if($site->localized('short_description'))<p class="cx-site__desc">{{ $site->localized('short_description') }}</p>@endif
+                                    <span class="cx-site__tag"><i class="{{ $cxIcon }}" aria-hidden="true"></i>{{ $category->name }}</span>
+                                    <a href="{{ route('tourist.site', $site->slug) }}" class="cx-site__go">{{ __('Découvrir') }}<x-icon name="arrow-right" /></a>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+        </div>
     </div>
-</section>
-<style>
-    .cg-hero { position: relative; overflow: hidden; background: #C3DACD; padding: 64px 20px 72px; border-bottom: 1px solid #C3DACD; }
-    .cg-banner { position: relative; z-index: 1; max-width: 1140px; margin: 0 auto 22px; border-radius: 28px; overflow: hidden; border: 1px solid #C3DACD; background: #C3DACD; }
-    .cg-banner img { display: block; width: 100%; height: clamp(150px, 19vw, 270px); object-fit: cover; }
-    @media (max-width: 640px) { .cg-banner { border-radius: 20px; margin-bottom: 14px; } .cg-banner img { height: auto; aspect-ratio: 16 / 9; } }
-    .cg-hero__in { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 30px 40px 26px; border-radius: 32px; background: #E6F0EA; border: 1px solid #C3DACD; text-align: center; }
-    .cg-crumb { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; padding: 8px 16px; border-radius: 999px; background: #FFFFFF; border: 1px solid #C3DACD; font-size: 12.5px; color: #557466; }
-    .cg-crumb a { color: #B85600; font-weight: 600; text-decoration: none; }
-    .cg-crumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
-    .cg-crumb [aria-current] { font-weight: 700; color: #111111; }
-    .cg-kicker { margin: 20px 0 0; font-size: 12.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #EB6E00; }
-    .cg-title { margin: 10px 0 0; font-family: 'Montserrat', serif; font-size: clamp(34px, 3.4vw + 18px, 64px); font-weight: 700; line-height: 1.03; letter-spacing: -.015em; color: #111111; }
-    .cg-lead { margin: 14px auto 0; max-width: 660px; font-size: 17px; line-height: 1.65; font-weight: 500; color: #111111; }
-    .cg-fact { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; margin: 24px auto 0; max-width: 760px; padding: 12px 12px 12px 14px; border-radius: 20px; background: #fff; border: 1px solid #C3DACD; text-align: left; }
-    .cg-fact__tag { padding: 6px 11px; border-radius: 999px; background: #006B3F; color: #fff; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
-    .cg-fact__item { margin: 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.5; color: #111111; }
-    .cg-fact__item[hidden] { display: none; }
-    .cg-fact__item a { align-self: flex-start; font-size: 12px; font-weight: 700; color: #B85600; text-decoration: underline; text-underline-offset: 3px; }
-    .cg-fact__nav { display: flex; gap: 6px; }
-    .cg-fact__nav button { width: 34px; height: 34px; border-radius: 999px; border: 1px solid #C3DACD; background: #fff; color: #B85600; font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer; }
-    .cg-fact__nav button:hover { border-color: #EB6E00; }
-    .cg-fact__nav button:focus-visible, .cg-crumb a:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
-    .cg-credit b { font-style: normal; font-weight: 800; color: #B85600; }
-    .cg-credit { margin: 14px 0 0; font-size: 11.5px; font-style: italic; color: #333333; }
-    @media (max-width: 640px) {
-        /* Mobile : une vraie bande de motifs visible au-dessus et au-dessous du panneau de lecture */
-        .cg-hero { padding: 64px 16px 48px; }
-        .cg-hero__in { padding: 12px 12px 10px; border-radius: 18px; }
-        .cg-crumb { font-size: 11px; padding: 5px 10px; gap: 4px 6px; }
-        .cg-kicker { margin-top: 10px; font-size: 10px; letter-spacing: .1em; }
-        .cg-title { margin-top: 4px; font-size: clamp(24px, 6.6vw, 28px); }
-        .cg-lead { margin-top: 6px; font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .cg-fact { margin-top: 10px; padding: 9px 10px; gap: 6px 8px; border-radius: 14px; }
-        .cg-fact__tag { padding: 4px 9px; font-size: 10.5px; }
-        .cg-credit { margin-top: 8px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .cg-fact { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
-        .cg-fact__tag { grid-column: 1; grid-row: 1; justify-self: start; }
-        .cg-fact__nav { grid-column: 2; grid-row: 1; }
-        .cg-fact__item { grid-column: 1 / -1; grid-row: 2; }
-        .cg-fact__nav button { width: 28px; height: 28px; font-size: 15px; }
-        .cg-fact__item { font-size: 12.5px; line-height: 1.4; }
-        .cg-fact__item a { font-size: 11px; }
-    }
-</style>
+</div>
 <script>
 (function () {
     const box = document.querySelector('[data-cg-facts]');
@@ -176,173 +316,55 @@
 })();
 </script>
 
-@include('partials.hero-separator', ['class' => 'mb-8'])
-
-{{-- Sites list --}}
-<section class="max-w-6xl mx-auto px-6 pb-20">
-    @if($sites->isEmpty())
-    <div class="text-center py-16 text-slate-500 border border-slate-800 rounded-2xl">
-        <i class="fas fa-map-pin text-4xl mb-3 block text-slate-700"></i>
-        {{ __('Aucun site disponible dans cette catégorie pour le moment.') }}
-    </div>
-    @else
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        @foreach($sites as $site)
-        @php
-            $sitePhotos = $site->media->pluck('url')->push($site->thumbnail)->filter()->unique()->values();
-            $siteIcon = \Illuminate\Support\Str::after((string) ($category->icon ?: 'fas fa-landmark'), 'fas ');
-            $siteIt = [
-                'name' => $site->name,
-                'url' => route('tourist.site', $site->slug),
-                'image' => $sitePhotos[0] ?? null,
-                'hover_image' => $sitePhotos[1] ?? null,
-                'photo_count' => $sitePhotos->count(),
-                'stars' => null,
-                'amenities' => collect(),
-                'cta' => __('Découvrir'),
-                'provider_id' => null,
-                'reviews' => 0,
-                'response_badge' => null,
-                'free_cancellation' => false,
-                'map_url' => $site->latitude && $site->longitude
-                    ? 'https://www.google.com/maps/dir/?api=1&destination='.$site->latitude.','.$site->longitude
-                    : 'https://www.google.com/maps/search/?api=1&query='.rawurlencode(trim($site->name.' '.$city->name.' Côte d\'Ivoire')),
-                'location' => trim(collect([$site->localite ?? $site->departement, $city->name])->filter()->unique()->implode(' · ')),
-                'badge' => $category->name,
-                'description' => $site->localized('short_description'),
-                'price' => null,
-                'rating' => null,
-                'verified' => false,
-                'icon' => $siteIcon,
-                'sector' => null,
-                'available' => false,
-            ];
-        @endphp
-        @include('partials.home-sector-card', ['it' => $siteIt])
-        @endforeach
-    </div>
-    @endif
-</section>
-
 {{-- ── Hébergements ──────────────────────────────────────────────────────────── --}}
 @if(isset($accommodations) && $accommodations->isNotEmpty())
-<section class="max-w-6xl mx-auto px-6 pb-24" id="hebergements">
-
-    {{-- Titre section --}}
-    <div class="flex items-center gap-3 mb-6">
-        <div class="w-1 h-6 rounded-full bg-orange-500 shrink-0"></div>
-        <h2 class="font-serif text-2xl font-bold text-white">{{ __('Hébergements') }}</h2>
-        <span class="text-slate-500 text-sm">{{ $accommodations->count() }} {{ $accommodations->count() > 1 ? 'disponibles' : 'disponible' }}</span>
-        <span id="bk-avail-hint"
-              class="hidden ml-auto text-xs text-emerald-400 items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block"></span>
-            {{ __('Chambres disponibles affichées') }}
+<section class="cx max-w-[1280px] mx-auto px-4 sm:px-8 pt-10 pb-24" id="hebergements">
+    <div class="cx-head">
+        <h2 class="cx-h2">{{ __('Où dormir à proximité') }}</h2>
+        <span id="bk-avail-hint" class="hidden items-center gap-1.5 text-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#1E9C55] inline-block"></span>{{ __('Chambres disponibles affichées') }}
         </span>
+        <a href="{{ route('accommodations.index') }}" class="cx-more">{{ __('Voir tous les hébergements') }}<x-icon name="arrow-right" /></a>
     </div>
 
-    {{-- ════════════════════════════════════════════════════════
-         Widget de recherche / réservation
-    ════════════════════════════════════════════════════════ --}}
-    <div class="relative bg-[#ffffff] border border-orange-500/20 rounded-2xl p-5 mb-8 shadow-2xl overflow-hidden">
-
-
-        <div class="relative">
-            {{-- En-tête widget --}}
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2">
-                    <div class="w-7 h-7 rounded-lg bg-orange-500/15 flex items-center justify-center">
-                        <i class="fas fa-calendar-check text-orange-400 text-xs"></i>
-                    </div>
-                    <span class="text-white font-semibold text-sm">{{ __('Votre séjour') }}</span>
-                </div>
-                <div id="bk-summary" class="hidden items-center gap-2">
-                    <span id="bk-nights-label"
-                          class="px-3 py-1 bg-orange-500/20 border border-orange-500/30 text-orange-300 text-xs font-bold rounded-full">
-                    </span>
-                    <span id="bk-guests-label"
-                          class="px-3 py-1 bg-slate-800 border border-slate-700 text-slate-300 text-xs rounded-full">
-                    </span>
-                </div>
+    {{-- Recherche / réservation : mêmes identifiants (bk-*) que le script du module séjour. --}}
+    <div class="cx-stay">
+        <p class="cx-stay__label"><span><x-icon name="bed" /></span><span>{{ __('Trouver un') }}<small>{{ __('hébergement') }}</small></span></p>
+        <div class="cx-field">
+            <label for="bk-checkin"><i class="fas fa-plane-arrival" aria-hidden="true"></i>{{ __('Arrivée') }}</label>
+            <input type="date" id="bk-checkin" min="{{ date('Y-m-d') }}" class="bk-date-input">
+        </div>
+        <div class="cx-field">
+            <label for="bk-checkout"><i class="fas fa-plane-departure" aria-hidden="true"></i>{{ __('Départ') }}</label>
+            <input type="date" id="bk-checkout" min="{{ date('Y-m-d', strtotime('+1 day')) }}" class="bk-date-input">
+        </div>
+        <div class="cx-field">
+            <span><i class="fas fa-door-open" aria-hidden="true"></i>{{ __('Chambres') }}</span>
+            <div class="cx-step">
+                <button type="button" onclick="bkStep('rooms',-1)" aria-label="{{ __('Retirer une chambre') }}"><i class="fas fa-minus text-xs" aria-hidden="true"></i></button>
+                <span id="bk-rooms-val">1</span>
+                <button type="button" onclick="bkStep('rooms',+1)" aria-label="{{ __('Ajouter une chambre') }}"><i class="fas fa-plus text-xs" aria-hidden="true"></i></button>
             </div>
-
-            {{-- Champs --}}
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-
-                {{-- Arrivée --}}
-                <div>
-                    <label class="block text-[11px] text-slate-500 mb-1.5 flex items-center gap-1">
-                        <i class="fas fa-plane-arrival text-orange-400/60"></i> {{ __('Arrivée') }}
-                    </label>
-                    <div class="relative">
-                        <input type="date" id="bk-checkin"
-                               min="{{ date('Y-m-d') }}"
-                               class="bk-date-input w-full bg-green-900 border border-slate-700 focus:border-orange-500/50 rounded-xl px-3 py-2.5 text-sm text-slate-200 outline-none transition cursor-pointer"
-                               style="color-scheme:dark">
-                    </div>
-                </div>
-
-                {{-- Départ --}}
-                <div>
-                    <label class="block text-[11px] text-slate-500 mb-1.5 flex items-center gap-1">
-                        <i class="fas fa-plane-departure text-orange-400/60"></i> {{ __('Départ') }}
-                    </label>
-                    <div class="relative">
-                        <input type="date" id="bk-checkout"
-                               min="{{ date('Y-m-d', strtotime('+1 day')) }}"
-                               class="bk-date-input w-full bg-green-900 border border-slate-700 focus:border-orange-500/50 rounded-xl px-3 py-2.5 text-sm text-slate-200 outline-none transition cursor-pointer"
-                               style="color-scheme:dark">
-                    </div>
-                </div>
-
-                {{-- Chambres --}}
-                <div>
-                    <label class="block text-[11px] text-slate-500 mb-1.5 flex items-center gap-1">
-                        <i class="fas fa-door-open text-orange-400/60"></i> {{ __('Chambres') }}
-                    </label>
-                    <div class="flex items-center gap-0 bg-green-900 border border-slate-700 rounded-xl overflow-hidden">
-                        <button type="button" onclick="bkStep('rooms',-1)"
-                                class="w-10 h-[42px] flex items-center justify-center text-slate-400 hover:text-orange-400 hover:bg-slate-800 transition text-base font-bold shrink-0">
-                            <i class="fas fa-minus text-xs"></i>
-                        </button>
-                        <span id="bk-rooms-val"
-                              class="flex-1 text-center text-white font-semibold text-sm">1</span>
-                        <button type="button" onclick="bkStep('rooms',+1)"
-                                class="w-10 h-[42px] flex items-center justify-center text-slate-400 hover:text-orange-400 hover:bg-slate-800 transition text-base font-bold shrink-0">
-                            <i class="fas fa-plus text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-
-                {{-- Personnes --}}
-                <div>
-                    <label class="block text-[11px] text-slate-500 mb-1.5 flex items-center gap-1">
-                        <i class="fas fa-user-group text-orange-400/60"></i> {{ __('Personnes') }}
-                    </label>
-                    <div class="flex items-center gap-0 bg-green-900 border border-slate-700 rounded-xl overflow-hidden">
-                        <button type="button" onclick="bkStep('guests',-1)"
-                                class="w-10 h-[42px] flex items-center justify-center text-slate-400 hover:text-orange-400 hover:bg-slate-800 transition text-base font-bold shrink-0">
-                            <i class="fas fa-minus text-xs"></i>
-                        </button>
-                        <span id="bk-guests-val"
-                              class="flex-1 text-center text-white font-semibold text-sm">2</span>
-                        <button type="button" onclick="bkStep('guests',+1)"
-                                class="w-10 h-[42px] flex items-center justify-center text-slate-400 hover:text-orange-400 hover:bg-slate-800 transition text-base font-bold shrink-0">
-                            <i class="fas fa-plus text-xs"></i>
-                        </button>
-                    </div>
-                </div>
+        </div>
+        <div class="cx-field">
+            <span><i class="fas fa-user-group" aria-hidden="true"></i>{{ __('Personnes') }}</span>
+            <div class="cx-step">
+                <button type="button" onclick="bkStep('guests',-1)" aria-label="{{ __('Retirer une personne') }}"><i class="fas fa-minus text-xs" aria-hidden="true"></i></button>
+                <span id="bk-guests-val">2</span>
+                <button type="button" onclick="bkStep('guests',+1)" aria-label="{{ __('Ajouter une personne') }}"><i class="fas fa-plus text-xs" aria-hidden="true"></i></button>
             </div>
-
-            {{-- Ligne du bas : horaires de la destination --}}
+        </div>
+        <a href="#hb-results" class="cx-btn is-orange cx-stay__go"><x-icon name="magnifier" />{{ __('Rechercher') }}</a>
+        <div class="cx-stay__meta">
+            <div id="bk-summary" class="hidden items-center">
+                <span id="bk-nights-label"></span>
+                <span id="bk-guests-label"></span>
+            </div>
             @php $firstCheckIn = $accommodations->first()?->check_in_time; @endphp
-            @if($firstCheckIn)
-            <div class="mt-3 flex items-center gap-3 text-[11px] text-slate-600">
-                <i class="fas fa-clock text-[9px]"></i>
-                {{ __('Check-in généralement à partir de') }} {{ $firstCheckIn }}
-            </div>
-            @endif
+            @if($firstCheckIn)<span><i class="fas fa-clock" aria-hidden="true"></i> {{ __('Check-in généralement à partir de') }} {{ $firstCheckIn }}</span>@endif
         </div>
     </div>
+    <span id="hb-results" class="block" style="scroll-margin-top:150px"></span>
 
     {{-- ════════════════════════════════════════════════════════
          Grille des cartes hébergements

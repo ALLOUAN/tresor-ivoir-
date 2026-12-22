@@ -79,7 +79,7 @@
     </div>
 </section>
 
-@include('partials.hero-separator', ['class' => 'mb-8'])
+@include('partials.hero-separator', ['class' => 'mb-8', 'motif' => 'kente'])
 
 {{-- Domaines culturels (barre latérale sur ordinateur, rangée défilante sur mobile) + grille des peuples --}}
 <div class="filter-layout">

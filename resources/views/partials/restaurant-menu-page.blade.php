@@ -29,54 +29,72 @@
     };
 @endphp
 
-<div class="rm max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-    <a href="{{ $rmShow }}" class="hx-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ $restaurant->name }}</a>
+@php
+    // Maquette « Chez Fatou » : en-tête vert, onglets, carte par catégorie (une à la fois), commande à droite.
+    $rmxParts = preg_split('/\s+—\s+/u', $restaurant->name, 2);
+    $rmxGallery = count(\App\Support\HomeSectorShowcase::photos($restaurant));
+    $rmxStart = $groups->keys()->first(fn ($k) => str_contains(\Illuminate\Support\Str::slug($k), 'plat')) ?? $groups->keys()->first();
+    $rmxCatIcon = fn ($cat) => match (true) {
+        str_contains(\Illuminate\Support\Str::slug($cat), 'entree') => 'fa-bowl-food',
+        str_contains(\Illuminate\Support\Str::slug($cat), 'dessert') => 'fa-cake-candles',
+        (bool) preg_match('/boisson|jus|cocktail|cafe|the|vin/', \Illuminate\Support\Str::slug($cat)) => 'fa-mug-saucer',
+        default => 'fa-utensils',
+    };
+    $rmxKind = collect([__('Restaurant'), $restaurant->cuisine_type])->filter()->join(' • ');
+@endphp
 
-    {{-- ═══ EN-TÊTE : photo en bandeau, carte d'infos posée dessus ═══ --}}
-    <header class="rm-head">
-        <div class="rm-hero" aria-hidden="true">
-            @if($rmCover)
-                <img src="{{ $rmCover }}" alt="" decoding="async" fetchpriority="high">
-            @else
-                <span class="rm-hero__icon"><x-icon name="chef-hat" /></span>
-            @endif
-        </div>
-        <div class="rm-head__txt">
-            <p class="rm-kicker">{{ __('La carte') }}</p>
-            <h1 class="rm-title">{{ $restaurant->name }}</h1>
-            <ul class="rm-facts">
-                @if($rmRating > 0)
-                    <li class="is-rate"><x-icon name="star" /><b>{{ number_format($rmRating, 1, ',', ' ') }}</b>@if($rmReviews > 0)<span>({{ trans_choice(':count avis|:count avis', $rmReviews) }})</span>@endif</li>
-                @endif
-                @if($rmWhere)<li><x-icon name="map-point" />{{ $rmWhere }}</li>@endif
-                @if($rmToday)
-                    <li>
-                        <x-icon name="clock-circle" />
-                        @if($rmToday->isOpen())
-                            {{ __('Aujourd\'hui') }} {{ substr($rmToday->open_time, 0, 5) }} – {{ substr((string) $rmToday->close_time, 0, 5) }}
-                        @else
-                            {{ __('Fermé aujourd\'hui') }}
-                        @endif
-                    </li>
-                @endif
-                <li><x-icon name="chef-hat" />{{ trans_choice(':count plat|:count plats', $rmTotal) }}</li>
-            </ul>
-            <div class="rm-modes">
-                @if($rmOrder)<span><x-icon name="bag" />{{ __('À emporter') }}</span>@endif
-                @if($rmOrder && $restaurant->offers_delivery)<span><x-icon name="scooter" />{{ __('Livraison') }}</span>@endif
-                @if($restaurant->provider_id)<span><x-icon name="chair" />{{ __('Sur place') }}</span>@endif
+<div class="rm rmx">
+    {{-- ═══ EN-TÊTE ═══ --}}
+    <header class="rmx-hero">
+        @if($rmCover)<div class="rmx-hero__photo" style="background-image: url('{{ $rmCover }}')" aria-hidden="true"></div>@endif
+        <img class="rmx-hero__host" src="{{ asset('images/restaurant/hote.jpg') }}" alt="" width="262" height="290" decoding="async" aria-hidden="true">
+        <div class="rmx-hero__in">
+            <nav class="rmx-crumb" aria-label="{{ __('Fil d\'Ariane') }}">
+                <a href="{{ route('restaurant.index') }}"><i class="fas fa-house" aria-hidden="true"></i>{{ __('Restaurants') }}</a>
+                @if($restaurant->city)<i class="fas fa-chevron-right" aria-hidden="true"></i><span>{{ $restaurant->city->name }}</span>@endif
+                <i class="fas fa-chevron-right" aria-hidden="true"></i><strong aria-current="page">{{ $restaurant->name }}</strong>
+            </nav>
+            <div class="rmx-hero__txt">
+                <p class="rmx-kind"><i class="fas fa-utensils" aria-hidden="true"></i>{{ $rmxKind }}</p>
+                <h1 class="rmx-title">{{ $rmxParts[0] }}@if(isset($rmxParts[1])) —<em>{{ $rmxParts[1] }}</em>@endif</h1>
+                @if($restaurant->short_description)<p class="rmx-lead">{{ $restaurant->localized('short_description') }}</p>@endif
+                <p class="rmx-meta">
+                    @if($rmWhere)<span><i class="fas fa-location-dot" aria-hidden="true"></i>{{ $rmWhere }}</span>@endif
+                    @if($rmToday)
+                        <span><i class="far fa-clock" aria-hidden="true"></i>@if($rmToday->isOpen()){{ __('Aujourd\'hui') }} {{ substr($rmToday->open_time, 0, 5) }} – {{ substr((string) $rmToday->close_time, 0, 5) }}@else{{ __('Fermé aujourd\'hui') }}@endif</span>
+                    @endif
+                    <span><i class="fas fa-utensils" aria-hidden="true"></i>{{ trans_choice(':count plat|:count plats', $rmTotal) }}</span>
+                </p>
             </div>
-        </div>
-        <div class="rm-head__actions">
-            <button type="button" class="ti-round" data-place-share="{{ url()->current() }}" data-place-title="{{ __('Notre carte') }} — {{ $restaurant->name }}" aria-label="{{ __('Partager :name', ['name' => $restaurant->name]) }}" title="{{ __('Partager') }}"><x-icon name="share" /></button>
-            @if($restaurant->provider_id)
-                <a href="{{ $rmShow }}#reserver" class="rm-btn is-line"><x-icon name="calendar" />{{ __('Réserver une table') }}</a>
-            @endif
+            <div class="rmx-hero__top">
+                @if($rmRating > 0)<span class="rmx-pill"><i class="fas fa-star" aria-hidden="true"></i><b>{{ number_format($rmRating, 1, ',', ' ') }}</b>@if($rmReviews > 0) ({{ trans_choice(':count avis|:count avis', $rmReviews) }})@endif</span>@endif
+                @if($restaurant->provider_id)@include('partials.place-card-fav', ['providerId' => $restaurant->provider_id, 'name' => $restaurant->name, 'favClass' => 'rmx-round'])@endif
+                <button type="button" class="rmx-round" data-place-share="{{ url()->current() }}" data-place-title="{{ __('Notre carte') }} — {{ $restaurant->name }}" aria-label="{{ __('Partager :name', ['name' => $restaurant->name]) }}" title="{{ __('Partager') }}"><i class="fas fa-share-nodes" aria-hidden="true"></i></button>
+            </div>
+            <div class="rmx-hero__modes">
+                @if($rmOrder)<span class="rmx-mode"><i class="fas fa-bag-shopping" aria-hidden="true"></i>{{ __('À emporter') }}</span>@endif
+                @if($rmOrder && $restaurant->offers_delivery)<span class="rmx-mode"><i class="fas fa-motorcycle" aria-hidden="true"></i>{{ __('Livraison') }}</span>@endif
+                @if($restaurant->provider_id)<span class="rmx-mode"><i class="fas fa-chair" aria-hidden="true"></i>{{ __('Sur place') }}</span>@endif
+                @if($restaurant->provider_id)<a href="{{ $rmShow }}#reserver" class="rmx-mode is-main"><i class="far fa-calendar-check" aria-hidden="true"></i>{{ __('Réserver une table') }}</a>@endif
+            </div>
         </div>
     </header>
 
+    {{-- ═══ ONGLETS (la carte ici, le reste sur la fiche) ═══ --}}
+    <nav class="rmx-tabs" aria-label="{{ __('Sections du restaurant') }}">
+        <img src="{{ asset('images/restaurant/kente-g.jpg') }}" alt="" class="rmx-tabs__kente is-l" aria-hidden="true">
+        <img src="{{ asset('images/restaurant/kente-d.jpg') }}" alt="" class="rmx-tabs__kente is-r" aria-hidden="true">
+        <div class="rmx-tabs__bar">
+            <a href="{{ url()->current() }}" class="is-active" aria-current="page"><i class="fas fa-utensils" aria-hidden="true"></i>{{ __('La carte') }}</a>
+            <a href="{{ $rmShow }}#apercu"><i class="fas fa-circle-info" aria-hidden="true"></i>{{ __('À propos') }}</a>
+            <a href="{{ $rmShow }}#avis"><i class="far fa-star" aria-hidden="true"></i>{{ __('Avis clients') }}@if($rmReviews > 0) ({{ $rmReviews }})@endif</a>
+            @if($rmxGallery > 0)<a href="{{ $rmShow }}"><i class="far fa-image" aria-hidden="true"></i>{{ __('Galerie') }} ({{ trans_choice(':count photo|:count photos', $rmxGallery) }})</a>@endif
+            <a href="{{ $rmShow }}#localisation"><i class="fas fa-location-dot" aria-hidden="true"></i>{{ __('Localisation') }}</a>
+        </div>
+    </nav>
+
     @if($rmSpecial)
-        <div class="rm-special">
+        <div class="rm-special rmx-special">
             <span class="rm-special__tag">{{ __('Plat du jour') }}</span>
             <b>{{ $restaurant->daily_special }}</b>
             @if($restaurant->daily_special_price_xof)<span class="rm-special__price">{{ $rmFmt($restaurant->daily_special_price_xof) }} {{ __('FCFA') }}</span>@endif
@@ -84,79 +102,79 @@
     @endif
 
     @if($groups->isNotEmpty())
-    <div class="rm-layout{{ $rmOrder ? ' has-cart' : '' }}">
-        {{-- ═══ CATÉGORIES (colonne sur ordinateur, bande sur mobile) ═══ --}}
-        <nav class="rm-nav" aria-label="{{ __('Catégories de la carte') }}">
-            <label class="rm-search">
-                <x-icon name="magnifier" />
-                <input type="search" data-rm-search placeholder="{{ __('Rechercher un plat') }}" aria-label="{{ __('Rechercher un plat') }}" autocomplete="off">
-            </label>
-            <ul class="rm-cats" data-rm-cats>
+    <div class="rmx-layout{{ $rmOrder ? ' has-cart' : '' }}">
+        {{-- ═══ NOTRE CARTE : une catégorie à la fois ═══ --}}
+        <nav class="rmx-nav" aria-label="{{ __('Catégories de la carte') }}">
+            <p class="rmx-card__head"><i class="fas fa-cart-shopping" aria-hidden="true"></i>{{ __('Notre carte') }}</p>
+            <ul class="rmx-cats" data-rm-cats>
                 @foreach($groups as $categoryName => $items)
-                    <li><a href="#cat-{{ $rmSlug($items, $categoryName) }}" data-rm-link="{{ $rmSlug($items, $categoryName) }}">{{ $categoryName }}<span>{{ $items->count() }}</span></a></li>
+                    @php $cs = $rmSlug($items, $categoryName); @endphp
+                    <li><a href="#cat-{{ $cs }}" data-rm-link="{{ $cs }}" class="{{ $categoryName === $rmxStart ? 'is-active' : '' }}" @if($categoryName === $rmxStart) aria-current="true" @endif><i class="fas {{ $rmxCatIcon($categoryName) }}" aria-hidden="true"></i><span class="rmx-cats__name">{{ $categoryName }}</span><span class="rmx-cats__n">{{ $items->count() }}</span><i class="fas fa-arrow-right rmx-cats__go" aria-hidden="true"></i></a></li>
                 @endforeach
             </ul>
         </nav>
 
         {{-- ═══ PLATS ═══ --}}
-        <div class="rm-main">
+        <div class="rm-main rmx-main">
             @foreach($groups as $categoryName => $items)
                 @php $catSlug = $rmSlug($items, $categoryName); @endphp
-                <section class="rm-sec menu-category-block" id="cat-{{ $catSlug }}" data-cat="{{ $catSlug }}">
-                    <h2 class="rm-sec__title"><span class="rm-sec__ico" aria-hidden="true"><x-icon :name="$rmIcon($categoryName)" /></span>{{ $categoryName }} <small>{{ $items->count() }}</small></h2>
-                    <ul class="rm-items">
+                <section class="rm-sec rmx-sec menu-category-block" id="cat-{{ $catSlug }}" data-cat="{{ $catSlug }}" @if($categoryName !== $rmxStart) hidden @endif>
+                    <h2 class="rmx-h2">{{ $categoryName }}</h2>
+                    <ul class="rmx-dishes">
                         @foreach($items as $item)
                             @php
                                 $imgs = array_values(array_filter((array) ($item->images ?? []), fn ($u) => is_string($u) && $u !== ''));
                                 $ask = $rmShow.'?item='.urlencode($item->name).'#contact-card';
                             @endphp
-                            <li class="rm-item{{ $imgs ? ' has-img' : '' }}" data-rm-item
+                            <li class="rmx-dish" data-rm-item
                                 data-id="{{ $item->id }}" data-name="{{ $item->name }}" data-cat="{{ $categoryName }}"
                                 data-price="{{ $rmFmt($item->price_xof) }}" data-desc="{{ $item->description }}"
                                 data-photos='@json($imgs)' data-ask="{{ $ask }}">
-                                <button type="button" class="rm-item__open" data-rm-open aria-haspopup="dialog">
-                                    <span class="rm-item__name">{{ $item->name }}</span>
-                                    @if($item->description)<span class="rm-item__desc">{{ $item->description }}</span>@endif
-                                    <span class="rm-item__price">{{ $rmFmt($item->price_xof) }} <small>{{ __('FCFA') }}</small></span>
-                                </button>
                                 @if($imgs)
-                                    <img src="{{ $imgs[0] }}" alt="" class="rm-item__img" loading="lazy" decoding="async" data-rm-open>
+                                    <img src="{{ $imgs[0] }}" alt="" class="rmx-dish__img" loading="lazy" decoding="async" data-rm-open>
                                 @else
-                                    <span class="rm-item__ph" data-rm-open aria-hidden="true"><x-icon :name="$rmIcon($categoryName)" /></span>
+                                    <span class="rmx-dish__img is-ph" data-rm-open aria-hidden="true"><i class="fas {{ $rmxCatIcon($categoryName) }}"></i></span>
                                 @endif
-                                @if($rmOrder)
-                                    <div class="rm-qty">
-                                        <button type="button" class="rm-qty__add" data-cart-add="{{ $item->id }}" aria-label="{{ __('Ajouter « :name » au panier', ['name' => $item->name]) }}"><span class="rm-sign" aria-hidden="true">+</span></button>
-                                        <div class="rm-qty__step">
-                                            <button type="button" data-cart-step="{{ $item->id }}" data-step="-1" aria-label="{{ __('Un de moins') }} : {{ $item->name }}"><span class="rm-sign" aria-hidden="true">−</span></button>
+                                <button type="button" class="rmx-dish__name" data-rm-open aria-haspopup="dialog">{{ $item->name }}</button>
+                                <div class="rmx-dish__foot">
+                                    <span class="rmx-dish__price">{{ $rmFmt($item->price_xof) }} {{ __('FCFA') }}</span>
+                                    @if($rmOrder)
+                                        <button type="button" class="rmx-dish__add" data-cart-add="{{ $item->id }}" aria-label="{{ __('Ajouter « :name » au panier', ['name' => $item->name]) }}"><i class="fas fa-cart-shopping" aria-hidden="true"></i></button>
+                                        <span class="rmx-dish__step">
+                                            <button type="button" data-cart-step="{{ $item->id }}" data-step="-1" aria-label="{{ __('Un de moins') }} : {{ $item->name }}">−</button>
                                             <b data-cart-qty="{{ $item->id }}">0</b>
-                                            <button type="button" data-cart-step="{{ $item->id }}" data-step="1" aria-label="{{ __('Un de plus') }} : {{ $item->name }}"><span class="rm-sign" aria-hidden="true">+</span></button>
-                                        </div>
-                                    </div>
-                                @endif
+                                            <button type="button" data-cart-step="{{ $item->id }}" data-step="1" aria-label="{{ __('Un de plus') }} : {{ $item->name }}">+</button>
+                                        </span>
+                                    @endif
+                                </div>
                             </li>
                         @endforeach
                     </ul>
                 </section>
             @endforeach
-            <p class="rm-none" data-rm-none hidden><x-icon name="magnifier" />{{ __('Aucun plat ne correspond à votre recherche.') }}</p>
         </div>
 
-        {{-- ═══ PANIER (grand écran) ═══ --}}
+        {{-- ═══ VOTRE COMMANDE ═══ --}}
         @if($rmOrder)
-        <aside class="rm-side" aria-label="{{ __('Votre commande') }}">
-            <div class="rm-cart" data-rm-cart>
-                <p class="rm-cart__title">{{ __('Votre commande') }}</p>
-                <div class="rm-cart__empty" data-rm-cart-empty>
-                    <x-icon name="bag" />
-                    <p>{{ __('Ajoutez des plats avec le bouton +, puis choisissez à emporter ou en livraison.') }}</p>
+        <aside class="rm-side rmx-side" aria-label="{{ __('Votre commande') }}">
+            <div class="rmx-order" data-rm-cart>
+                <p class="rmx-card__head"><i class="fas fa-cart-shopping" aria-hidden="true"></i>{{ __('Votre commande') }}</p>
+                <div class="rmx-order__empty" data-rm-cart-empty>
+                    <p>{{ __('Ajoutez des plats avec le bouton panier, puis choisissez à emporter ou en livraison.') }}</p>
                 </div>
-                <div class="rm-cart__full" data-rm-cart-full hidden>
-                    <p class="rm-cart__line"><span data-rm-cart-count>0</span><b><span data-rm-cart-total>0</span> {{ __('FCFA') }}</b></p>
-                    <button type="button" class="rm-btn is-main" data-cart-open>{{ __('Voir le panier') }}<i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                <div class="rmx-order__full" data-rm-cart-full hidden>
+                    <ul class="rmx-order__lines" data-rmx-lines></ul>
+                    <p class="rmx-order__total"><span>{{ __('Total à payer') }}<small data-rm-cart-count></small></span><b><span data-rm-cart-total>0</span> {{ __('FCFA') }}</b></p>
+                    <button type="button" class="rmx-order__go" data-cart-open>{{ __('Valider la commande') }}<i class="fas fa-arrow-right" aria-hidden="true"></i></button>
                 </div>
             </div>
-            <a href="{{ $rmShow }}#contact-card" class="rm-side__link"><x-icon name="chat-round-dots" />{{ __('Une question sur un plat ?') }}</a>
+            @if($restaurant->provider_id)
+                <a href="{{ $rmShow }}#reserver" class="rmx-book">
+                    <span class="rmx-book__ico" aria-hidden="true"><i class="far fa-calendar-check"></i></span>
+                    <span><b>{{ __('Réserver une table') }}</b>{{ __('Choisissez votre date, heure et nombre de personnes.') }}</span>
+                    <i class="fas fa-arrow-right rmx-book__go" aria-hidden="true"></i>
+                </a>
+            @endif
         </aside>
         @endif
     </div>
@@ -444,6 +462,152 @@
         .rm-nav { margin: 0 -16px; border-radius: 0; box-shadow: none; }
         .rm-item__img, .rm-item__ph { width: 92px; height: 92px; }
     }
+    /* ════════ Maquette « Chez Fatou » (déc. 2026) ════════ */
+    .rm.rmx { --rm-top: 92px; max-width: none; padding: 0 0 56px; }
+    .rmx-hero { position: relative; overflow: hidden; background: #022E13; color: #fff; min-height: 380px; }
+    .rmx-hero__photo { position: absolute; top: 0; right: 0; bottom: 0; width: 52%; background-size: cover; background-position: center; }
+    .rmx-hero__photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #022E13 0%, rgba(2,46,19,.85) 18%, rgba(2,46,19,.25) 55%, rgba(2,46,19,0) 100%); }
+    .rmx-hero__host { position: absolute; left: 0; bottom: 0; width: 230px; height: auto; max-height: 100%; object-fit: cover; object-position: top; -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
+    .rmx-hero__in { position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; padding: 22px 24px 64px 250px; }
+    .rmx-crumb { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: #fff; color: #333333; font-size: 13px; }
+    .rmx-crumb a { display: inline-flex; align-items: center; gap: 7px; color: #333333; text-decoration: none; }
+    .rmx-crumb a:hover { color: #EB6E00; }
+    .rmx-crumb > i { font-size: 9px; color: #8AA99B; }
+    .rmx-crumb strong { color: #006B3F; font-weight: 700; }
+    .rmx-hero__txt { max-width: 560px; margin-top: 26px; }
+    .rmx-kind { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 14px; border-radius: 999px; background: #EB6E00; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .rmx-title { margin: 14px 0 0; font-family: 'Montserrat', sans-serif; font-size: clamp(32px, 2.6vw + 16px, 52px); font-weight: 800; line-height: 1.05; color: #fff; }
+    .rmx-title em { display: block; font-style: italic; color: #EB6E00; }
+    .rmx-lead { margin: 14px 0 0; font-size: 15.5px; line-height: 1.6; color: rgba(255,255,255,.88); }
+    .rmx-meta { display: flex; flex-wrap: wrap; gap: 8px 0; margin: 18px 0 0; font-size: 14px; color: #fff; }
+    .rmx-meta span { display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-left: 1px solid rgba(255,255,255,.35); }
+    .rmx-meta span:first-child { padding-left: 0; border-left: 0; }
+    .rmx-meta i { color: #EB6E00; }
+    .rmx-hero__top { position: absolute; top: 22px; right: 24px; display: flex; gap: 10px; align-items: center; }
+    .rmx-pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 999px; background: #fff; color: #333333; font-size: 13.5px; }
+    .rmx-pill i { color: #EB6E00; } .rmx-pill b { color: #111111; }
+    .rmx .rmx-round { width: 40px; height: 40px; border: 0; border-radius: 999px; background: #fff; color: #111111; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; text-decoration: none; }
+    .rmx .rmx-round:hover, .rmx .rmx-round.is-on { color: #EB6E00; }
+    .rmx-hero__modes { position: absolute; right: 24px; bottom: 64px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+    .rmx-mode { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 999px; background: #fff; color: #111111; font-size: 14px; font-weight: 700; text-decoration: none; }
+    .rmx-mode i { color: #006B3F; }
+    .rmx-mode.is-main { background: #EB6E00; color: #fff; }
+    .rmx-mode.is-main i { color: #fff; }
+    .rmx-mode.is-main:hover { background: #B85600; color: #fff; }
+
+    .rmx-tabs { position: relative; z-index: 3; max-width: 1280px; margin: -30px auto 0; padding: 0 24px; }
+    .rmx-tabs__kente { position: absolute; top: 8px; height: 44px; width: 70px; object-fit: cover; border-radius: 8px; }
+    .rmx-tabs__kente.is-l { left: -60px; } .rmx-tabs__kente.is-r { right: -60px; }
+    .rmx-tabs__bar { display: flex; justify-content: space-around; gap: 6px; padding: 8px; border-radius: 18px; background: #fff; box-shadow: 0 18px 40px -26px rgba(2,46,19,.55); overflow-x: auto; scrollbar-width: none; }
+    .rmx-tabs__bar::-webkit-scrollbar { display: none; }
+    .rmx-tabs__bar a { flex: none; display: inline-flex; align-items: center; gap: 9px; height: 46px; padding: 0 22px; border-radius: 12px; color: #111111; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .rmx-tabs__bar a i { color: #006B3F; }
+    .rmx-tabs__bar a:hover { background: #F4F8F5; }
+    .rmx-tabs__bar a.is-active { background: #EB6E00; color: #fff; }
+    .rmx-tabs__bar a.is-active i { color: #fff; }
+    .rmx-special { max-width: 1232px; margin: 24px auto 0; }
+
+    .rmx-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 26px; align-items: start; max-width: 1280px; margin: 30px auto 0; padding: 0 24px; }
+    .rmx-layout.has-cart { grid-template-columns: 250px minmax(0, 1fr) 300px; }
+    .rmx-nav, .rmx-order { position: sticky; top: var(--rm-top); border-radius: 18px; background: #fff; overflow: hidden; box-shadow: 0 16px 36px -28px rgba(2,46,19,.5); border: 1px solid #E3ECE6; }
+    .rmx-card__head { display: flex; align-items: center; gap: 10px; margin: 0; padding: 16px 20px; background: #022E13; color: #fff; font-size: 17px; font-weight: 800; }
+    .rmx-card__head i { color: #EB6E00; }
+    .rmx-cats { margin: 0; padding: 10px; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .rmx-cats a { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; color: #111111; font-size: 15px; font-weight: 600; text-decoration: none; }
+    .rmx-cats a > i:first-child { width: 20px; text-align: center; color: #006B3F; }
+    .rmx-cats__name { flex: 1; min-width: 0; }
+    .rmx-cats__n { min-width: 26px; height: 24px; padding: 0 7px; border-radius: 999px; background: #E6F0EA; color: #006B3F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .rmx-cats__go { display: none; }
+    .rmx-cats a:hover { background: #F4F8F5; }
+    .rmx-cats a.is-active { background: #EB6E00; color: #fff; }
+    .rmx-cats a.is-active > i, .rmx-cats a.is-active .rmx-cats__go { color: #fff; display: inline-block; }
+    .rmx-cats a.is-active .rmx-cats__n { display: none; }
+    .rmx-cats a:focus-visible { outline: 3px solid #EB6E00; outline-offset: 1px; }
+
+    .rmx-h2 { margin: 0 0 18px; font-family: 'Montserrat', sans-serif; font-size: 28px; font-weight: 800; color: #111111; }
+    .rmx-dishes { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .rmx-dish { display: flex; flex-direction: column; padding: 10px 10px 14px; border-radius: 16px; background: #fff; border: 1px solid #E3ECE6; box-shadow: 0 14px 30px -26px rgba(2,46,19,.5); transition: box-shadow .2s ease, transform .2s ease; }
+    .rmx-dish:hover { transform: translateY(-2px); box-shadow: 0 20px 40px -26px rgba(2,46,19,.6); }
+    .rmx-dish.is-in { border-color: #006B3F; }
+    .rmx-dish__img { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; object-fit: cover; cursor: pointer; background: #E6F0EA; display: block; }
+    .rmx-dish__img.is-ph { display: flex; align-items: center; justify-content: center; color: #006B3F; font-size: 40px; }
+    .rmx-dish__name { margin: 12px 4px 0; padding: 0; border: 0; background: none; text-align: left; font: inherit; font-size: 16px; font-weight: 700; line-height: 1.3; color: #111111; cursor: pointer; }
+    .rmx-dish__name:hover { color: #006B3F; }
+    .rmx-dish__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: auto 4px 0; padding-top: 12px; }
+    .rmx-dish__price { padding: 6px 12px; border-radius: 999px; background: #E6F0EA; color: #006B3F; font-size: 14px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .rmx-dish__add { flex: none; width: 40px; height: 40px; border: 0; border-radius: 999px; background: #EB6E00; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 10px 20px -10px rgba(235,110,0,.9); }
+    .rmx-dish__add:hover { background: #B85600; }
+    .rmx-dish__step { display: none; align-items: center; gap: 2px; height: 38px; padding: 3px; border-radius: 999px; background: #006B3F; color: #fff; }
+    .rmx-dish__step button { width: 30px; height: 30px; border: 0; border-radius: 999px; background: transparent; color: #fff; font-size: 18px; cursor: pointer; }
+    .rmx-dish__step button:hover { background: #EB6E00; }
+    .rmx-dish__step b { min-width: 20px; text-align: center; font-size: 14px; }
+    .rmx-dish.is-in .rmx-dish__add { display: none; }
+    .rmx-dish.is-in .rmx-dish__step { display: inline-flex; }
+    .rmx-dish button:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
+
+    .rmx-side { gap: 18px; }
+    .rmx-order__empty p { margin: 0; padding: 20px; font-size: 14px; line-height: 1.55; color: #333333; }
+    .rmx-order__full[hidden], .rmx-order__empty[hidden] { display: none; }
+    .rmx-order__lines { margin: 0; padding: 8px 16px; list-style: none; max-height: 340px; overflow-y: auto; }
+    .rmx-line { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #EEF3EF; }
+    .rmx-line__img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: #E6F0EA; display: flex; align-items: center; justify-content: center; color: #006B3F; }
+    .rmx-line__name { margin: 0; font-size: 14px; font-weight: 700; color: #111111; line-height: 1.3; }
+    .rmx-line__price { margin: 2px 0 0; font-size: 13px; color: #EB6E00; font-weight: 700; }
+    .rmx-line__ctl { display: flex; align-items: center; gap: 4px; }
+    .rmx-line__ctl button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #C3DACD; background: #fff; color: #111111; cursor: pointer; font-size: 15px; line-height: 1; }
+    .rmx-line__ctl button:hover { border-color: #EB6E00; color: #EB6E00; }
+    .rmx-line__ctl b { min-width: 20px; text-align: center; font-size: 14px; }
+    .rmx-line__ctl .is-del { border: 0; color: #8AA99B; margin-left: 2px; }
+    .rmx-order__total { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 14px 20px; border-top: 1px solid #E3ECE6; font-size: 15px; font-weight: 700; color: #111111; }
+    .rmx-order__total small { display: block; font-size: 12px; font-weight: 500; color: #557466; }
+    .rmx-order__total b { font-size: 20px; color: #EB6E00; font-variant-numeric: tabular-nums; }
+    .rmx-order__go { display: flex; align-items: center; justify-content: center; gap: 10px; width: calc(100% - 32px); height: 50px; margin: 0 16px 16px; border: 0; border-radius: 12px; background: #EB6E00; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .rmx-order__go:hover { background: #B85600; }
+    .rmx-book { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 18px; border-radius: 18px; background: #FDF3E7; border: 1px solid #F6D9B8; color: #333333; font-size: 13px; line-height: 1.45; text-decoration: none; }
+    .rmx-book b { display: block; margin-bottom: 3px; font-size: 16px; color: #111111; }
+    .rmx-book__ico { width: 46px; height: 46px; border-radius: 12px; background: #EB6E00; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; }
+    .rmx-book__go { color: #EB6E00; }
+    .rmx-book:hover { border-color: #EB6E00; }
+    .rmx .rmx-side, .rmx .rmx-nav { position: sticky; }
+    .rmx .rmx-side .rmx-order { position: static; }
+    html body .rmx i[class*="fa-"] { background: none !important; border: 0 !important; padding: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+
+    @media (max-width: 1199px) {
+        .rmx-layout.has-cart { grid-template-columns: 230px minmax(0, 1fr); }
+        .rmx-dishes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .rmx-hero__in { padding-left: 24px; }
+        .rmx-hero__host { display: none; }
+        .rmx-tabs__kente { display: none; }
+    }
+    @media (max-width: 899px) {
+        .rmx-hero { min-height: 0; }
+        .rmx-hero__photo { width: 100%; opacity: .35; }
+        .rmx-hero__photo::after { background: rgba(2,46,19,.55); }
+        .rmx-hero__in { padding: 16px 16px 56px; }
+        .rmx-hero__top { position: static; margin-top: 16px; }
+        .rmx-hero__modes { position: static; justify-content: flex-start; margin-top: 14px; }
+        .rmx-meta span { padding: 0 12px; }
+        .rmx-tabs { padding: 0 16px; }
+        .rmx-tabs__bar { justify-content: flex-start; }
+        .rmx-tabs__bar a { height: 42px; padding: 0 14px; font-size: 14px; }
+        .rmx-layout, .rmx-layout.has-cart { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 0 16px; margin-top: 20px; }
+        .rmx-nav { position: static; box-shadow: none; border: 0; background: transparent; overflow: visible; }
+        .rmx-nav .rmx-card__head { display: none; }
+        .rmx-cats { flex-direction: row; padding: 0; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+        .rmx-cats::-webkit-scrollbar { display: none; }
+        .rmx-cats a { flex: none; padding: 9px 14px; border-radius: 999px; background: #fff; border: 1px solid #C3DACD; font-size: 14px; white-space: nowrap; }
+        .rmx-cats a.is-active { border-color: #EB6E00; }
+        .rmx-cats a.is-active .rmx-cats__go { display: none; }
+        .rmx-h2 { font-size: 22px; margin-bottom: 12px; }
+        .rmx-special { margin: 18px 16px 0; }
+    }
+    @media (max-width: 479px) {
+        .rmx-dishes { gap: 12px; }
+        .rmx-dish { padding: 8px 8px 12px; }
+        .rmx-dish__name { font-size: 14.5px; }
+        .rmx-dish__price { padding: 5px 9px; font-size: 12.5px; }
+        .rmx-dish__add { width: 36px; height: 36px; }
+    }
 </style>
 
 <script>
@@ -480,8 +644,8 @@
         syncSheet();
     });
 
-    // ── Catégorie active selon le défilement ──
-    function setActive(slug) {
+    // ── Catégories en onglets : une seule catégorie affichée à la fois ──
+    function setActive(slug, scroll) {
         links.forEach(a => {
             const on = a.dataset.rmLink === slug;
             a.classList.toggle('is-active', on);
@@ -490,17 +654,42 @@
                 catsBox.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
             }
         });
+        sections.forEach(sec => { sec.hidden = sec.dataset.cat !== slug; });
+        if (scroll) {
+            const main = document.querySelector('.rmx-main');
+            if (main && main.getBoundingClientRect().top < 0) main.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
     }
-    if ('IntersectionObserver' in window && sections.length) {
-        const visible = new Map();
-        const io = new IntersectionObserver(entries => {
-            entries.forEach(en => visible.set(en.target, en.isIntersecting));
-            const first = sections.find(s => visible.get(s) && !s.hidden);
-            if (first) setActive(first.dataset.cat);
-        }, { rootMargin: '-30% 0px -60% 0px' });
-        sections.forEach(s => io.observe(s));
+    links.forEach(a => a.addEventListener('click', function (e) { e.preventDefault(); setActive(a.dataset.rmLink, true); }));
+    const fromHash = location.hash.startsWith('#cat-') ? location.hash.slice(5) : null;
+    if (fromHash && links.some(a => a.dataset.rmLink === fromHash)) setActive(fromHash, false);
+
+    // ── Récapitulatif « Votre commande » : une ligne par plat du panier ──
+    const linesBox = document.querySelector('[data-rmx-lines]');
+    let dishes = null;
+    function dishList() {
+        if (dishes) return dishes;
+        const cartRoot = document.getElementById('ti-cart');
+        if (!cartRoot) return [];
+        try { dishes = JSON.parse(cartRoot.dataset.dishes || '[]'); } catch (err) { dishes = []; }
+        return dishes;
     }
-    if (sections[0]) setActive(sections[0].dataset.cat);
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function renderLines() {
+        if (!linesBox || !window.TiCart) return;
+        const cart = window.TiCart.get() || {};
+        linesBox.innerHTML = Object.keys(cart).filter(id => cart[id] > 0).map(id => {
+            const d = dishList().find(x => String(x.id) === String(id));
+            if (!d) return '';
+            const pic = d.img ? '<img class="rmx-line__img" src="' + esc(d.img) + '" alt="">' : '<span class="rmx-line__img"><i class="fas fa-utensils" aria-hidden="true"></i></span>';
+            return '<li class="rmx-line">' + pic + '<div><p class="rmx-line__name">' + esc(d.name) + '</p><p class="rmx-line__price">' + Number(d.price).toLocaleString('fr-FR') + ' FCFA</p></div>'
+                + '<div class="rmx-line__ctl"><button type="button" data-cart-step="' + esc(d.id) + '" data-step="-1" aria-label="' + esc({{ \Illuminate\Support\Js::from(__('Un de moins')) }}) + ' : ' + esc(d.name) + '">−</button><b>' + cart[id] + '</b>'
+                + '<button type="button" data-cart-step="' + esc(d.id) + '" data-step="1" aria-label="' + esc({{ \Illuminate\Support\Js::from(__('Un de plus')) }}) + ' : ' + esc(d.name) + '">+</button>'
+                + '<button type="button" class="is-del" data-cart-remove="' + esc(d.id) + '" aria-label="' + esc({{ \Illuminate\Support\Js::from(__('Retirer')) }}) + ' : ' + esc(d.name) + '"><i class="far fa-trash-can" aria-hidden="true"></i></button></div></li>';
+        }).join('');
+    }
+    document.addEventListener('ti-cart:change', renderLines);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderLines); else renderLines();
 
     // ── Recherche : filtre les plats par nom ou description (sans tenir compte des accents) ──
     const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

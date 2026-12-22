@@ -140,7 +140,7 @@
     </div>
 </section>
 
-@include('partials.hero-separator', ['class' => 'mb-8'])
+@include('partials.hero-separator', ['class' => 'mb-8', 'motif' => 'monuments'])
 
 {{-- Filtre par catégorie --}}
 {{-- Catégories (barre latérale sur ordinateur, rangée défilante sur mobile) + grille des villes --}}

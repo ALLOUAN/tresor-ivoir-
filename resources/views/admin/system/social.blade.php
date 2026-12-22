@@ -77,6 +77,15 @@
         </div>
 
         <div>
+            <label for="tiktok_url" class="flex items-center gap-2 text-sm text-slate-300 mb-1">
+                <i class="fab fa-tiktok text-orange-400 w-5 text-center"></i> TikTok
+            </label>
+            <input type="url" name="tiktok_url" id="tiktok_url" maxlength="500" placeholder="https://tiktok.com/@…"
+                   value="{{ old('tiktok_url', $social->tiktok_url) }}"
+                   class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100">
+        </div>
+
+        <div>
             <label for="whatsapp_phone" class="flex items-center gap-2 text-sm text-slate-300 mb-1">
                 <i class="fab fa-whatsapp text-emerald-400 w-5 text-center"></i> WhatsApp
             </label>

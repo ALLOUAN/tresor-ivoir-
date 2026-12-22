@@ -1010,6 +1010,7 @@ Route::middleware(['auth', 'role:admin', LogAdminActions::class])
         Route::delete('/administration/art-image', [ArtSectionImageController::class, 'destroy'])->name('administration.art-image.destroy');
         Route::get('/administration/bannieres-sections', [\App\Http\Controllers\Admin\HomeSectionBannerController::class, 'index'])->name('administration.section-banners');
         Route::put('/administration/bannieres-sections/{section}', [\App\Http\Controllers\Admin\HomeSectionBannerController::class, 'update'])->name('administration.section-banners.update');
+        Route::put('/administration/bannieres-sections/{section}/textes', [\App\Http\Controllers\Admin\HomeSectionBannerController::class, 'updateTexts'])->name('administration.section-banners.texts');
         Route::patch('/administration/bannieres-sections/{section}/toggle', [\App\Http\Controllers\Admin\HomeSectionBannerController::class, 'toggle'])->name('administration.section-banners.toggle');
         Route::delete('/administration/bannieres-sections/{section}', [\App\Http\Controllers\Admin\HomeSectionBannerController::class, 'destroy'])->name('administration.section-banners.destroy');
         Route::get('/administration/search-image', [SearchPageImageController::class, 'edit'])->name('administration.search-image');

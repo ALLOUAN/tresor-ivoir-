@@ -41,6 +41,168 @@
         .lx-wait { margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: #E6F0EA; border: 1px solid rgba(235,110,0,.6); font-size: 13px; color: #B85600; }
     </style>
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
+    @include('partials.activity-detail-theme')
+    <style>
+        /* ═══ Fiche activité — maquette « Séance de relaxation & spa » ═══ */
+        body.dx { background: #FFFFFF; }
+        .sx { font-family: 'Montserrat', sans-serif; color: #111111; }
+        .sx * { box-sizing: border-box; }
+        html body .sx i[class*="fa-"], html body .sx i.ico { width: auto !important; height: auto !important; min-width: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+        .sx-hero { position: relative; overflow: hidden; min-height: 330px; background: #0A4A2A; color: #fff; }
+        .sx-hero__photo { position: absolute; top: 0; right: 0; bottom: 0; left: 40%; background-size: cover; background-position: center; }
+        .sx-hero__photo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0A4A2A 0%, rgba(10,74,42,.75) 16%, rgba(10,74,42,0) 45%); }
+        .sx-hero__motif { position: absolute; left: 0; top: 0; bottom: 0; width: 34px; background: url('{{ asset('images/activity-motif.jpg') }}') repeat-y left top / 34px auto; }
+        .sx-hero__in { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 18px 32px 84px 56px; }
+        .sx-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; padding: 0; list-style: none; font-size: 14px; font-weight: 500; color: #fff; }
+        .sx-crumb a { color: #fff !important; } .sx-crumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .sx-crumb li + li::before { content: '›'; margin-right: 10px; font-size: 17px; opacity: .85; }
+        .sx-title { max-width: 620px; margin: 18px 0 0; font-size: clamp(32px, 2.4vw + 16px, 50px); font-weight: 900; line-height: 1.05; letter-spacing: -.015em; color: #fff !important; }
+        .sx-title em { display: block; font-style: normal; color: #EB6E00 !important; }
+        .sx-lead { max-width: 470px; margin: 14px 0 0; font-size: 16px; line-height: 1.5; color: rgba(255,255,255,.92); }
+        .sx-where { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; font-size: 17px; font-weight: 700; color: #fff; }
+        .sx-where a { color: #fff !important; } .sx-where a:hover { text-decoration: underline; }
+        .sx-acts { position: absolute; z-index: 2; top: 16px; right: max(24px, calc(50% - 616px)); display: flex; gap: 10px; }
+        .sx .sx-round { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #111111 !important; font-size: 17px; cursor: pointer; box-shadow: 0 8px 20px -10px rgba(0,0,0,.5); }
+        .sx .sx-round.is-on, .sx .sx-round:hover { color: #EB6E00 !important; }
+
+        .sx-wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px 56px; }
+        .sx-facts { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: -48px 0 0; padding: 14px 8px; list-style: none; border-radius: 18px; background: #fff; box-shadow: 0 18px 40px -24px rgba(17,17,17,.45); border: 1px solid #F1E6D8; }
+        .sx-facts li { display: flex; align-items: center; gap: 12px; padding: 4px 14px; font-size: 13.5px; color: #333333; line-height: 1.25; }
+        .sx-facts li + li { border-left: 1px solid #EEE4D6; }
+        .sx-facts b { display: block; font-size: 15px; font-weight: 800; color: #111111; }
+        .sx-facts__ico { flex: none; width: 48px; height: 48px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; background: #EB6E00; }
+        .sx-facts .is-green .sx-facts__ico { background: #006B3F; }
+
+        .sx-tabs { display: flex; gap: 6px; margin: 22px 0 0; padding: 8px; overflow-x: auto; scrollbar-width: none; border-radius: 16px; background: #fff; border: 1px solid #EEF0EE; box-shadow: 0 12px 28px -22px rgba(17,17,17,.4); }
+        .sx-tabs::-webkit-scrollbar { display: none; }
+        .sx-tabs button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 46px; padding: 0 20px; border: 0; border-radius: 12px; background: transparent; color: #111111; font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+        .sx-tabs button i { color: #006B3F; font-size: 17px; }
+        .sx-tabs button:hover { background: #F4F8F5; }
+        .sx-tabs button.is-active { background: #EB6E00; color: #fff; }
+        .sx-tabs button.is-active i { color: #fff; }
+        .sx-tabs button:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
+
+        .sx-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; margin-top: 28px; }
+        .sx-sec[hidden] { display: none !important; }
+        .sx-main > .sx-sec + .sx-sec { margin-top: 30px; }
+        .sx-h2 { margin: 0 0 12px; font-size: 26px; font-weight: 800; color: #111111; }
+        .sx-h2 small { font-size: 14px; font-weight: 600; color: #333333; }
+        .sx-text { margin: 0; font-size: 15.5px; line-height: 1.6; color: #333333; max-width: 640px; }
+        .sx-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+        .sx-tiles li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 16px 10px; border-radius: 14px; background: #FFF8EF; border: 1px solid #F6E3C9; font-size: 14px; }
+        .sx-tiles li.is-green { background: #F1F7F3; border-color: #D4E7DB; }
+        html body .sx .sx-tiles li i.sx-tiles__ico { font-size: 30px !important; color: #EB6E00 !important; }
+        html body .sx .sx-tiles li.is-green i.sx-tiles__ico { color: #006B3F !important; }
+        html body .sx .sx-where .ico { color: #EB6E00 !important; font-size: 22px !important; }
+        html body .sx .sx-book__head i { font-size: 24px !important; color: #fff !important; }
+        .sx-tiles b { font-weight: 800; color: #111111; line-height: 1.25; }
+        .sx-tiles span { font-size: 13px; font-weight: 700; color: #006B3F; }
+
+        .sx-box { padding: 16px 18px; border-radius: 16px; background: #FFF8EF; border: 1px solid #F3E4CF; }
+        .sx-box h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 17px; font-weight: 800; color: #111111; }
+        .sx-box h3 i { color: #006B3F; font-size: 19px; }
+        .sx-cond { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        .sx-checks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; color: #333333; }
+        .sx-checks li { display: flex; align-items: flex-start; gap: 9px; line-height: 1.35; }
+        .sx-ok { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: #1E9E55; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; }
+
+        .sx-packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .sx-pack { display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: #fff; border: 1px solid #ECECEC; box-shadow: 0 12px 26px -22px rgba(17,17,17,.45); }
+        .sx-pack__img { width: 100%; aspect-ratio: 16 / 7.5; object-fit: cover; display: block; background: #F1F7F3; }
+        .sx-pack__img.is-ph { display: flex; align-items: center; justify-content: center; color: #EB6E00; font-size: 34px; background: #FFF3E5; }
+        .sx-pack__body { display: flex; flex-direction: column; flex: 1; padding: 14px 14px 16px; }
+        .sx-pack h3 { margin: 0; font-size: 17px; font-weight: 800; color: #111111; }
+        .sx-pack__desc { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: #333333; }
+        .sx-pack__price { margin: 10px 0 0; font-size: 22px; font-weight: 900; color: #006B3F; }
+        .sx-pack__price small { font-size: 13px; font-weight: 600; color: #333333; }
+        .sx-pack__tag { align-self: flex-start; margin: 6px 0 0; padding: 3px 10px; border-radius: 999px; background: #E3F3E8; color: #006B3F; font-size: 12px; font-weight: 700; }
+        .sx-pack__btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; margin-top: auto; padding: 0 12px; border: 1.5px solid #EB6E00; border-radius: 10px; color: #EB6E00 !important; font-size: 14px; font-weight: 800; }
+        .sx-pack__desc + .sx-pack__price { margin-bottom: 12px; }
+        .sx-pack__tag { margin-bottom: 12px; }
+        .sx-pack__btn:hover { background: #EB6E00; color: #fff !important; }
+
+        .sx-pass { display: grid; grid-template-columns: 120px minmax(0, 1fr) 240px; gap: 18px; align-items: center; overflow: hidden; border-radius: 16px; background: #FFF6E9; border: 1px solid #F3E1C7; }
+        .sx-pass + .sx-pass { margin-top: 14px; }
+        .sx-pass__ico { align-self: stretch; display: flex; align-items: center; justify-content: center; min-height: 120px; background: #F7E3C4; color: #B85600; font-size: 42px; }
+        .sx-pass__main { padding: 14px 0; }
+        .sx-pass h3 { margin: 0; font-size: 20px; font-weight: 900; color: #111111; }
+        .sx-pass__main > p { margin: 4px 0 0; font-size: 13px; color: #333333; }
+        .sx-pass__main .sx-pass__price { display: inline-flex; margin-top: 10px; padding: 7px 16px; border-radius: 10px; background: #EB6E00; color: #fff; font-size: 19px; font-weight: 900; }
+        .sx-pass__buy { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .sx-pass__buy button { height: 34px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #C3DACD; background: #fff; font-size: 12.5px; font-weight: 700; color: #111111; cursor: pointer; }
+        .sx-pass__buy button.is-main { background: #006B3F; border-color: #006B3F; color: #fff; }
+        .sx-pass__login { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 700; color: #B85600 !important; }
+        .sx-pass__list { padding: 14px 18px 14px 0; }
+
+        .sx-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+        .sx-gal button { padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: zoom-in; aspect-ratio: 4 / 3; }
+        .sx-gal img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .sx-access p { display: flex; gap: 10px; margin: 0 0 10px; font-size: 14px; color: #333333; }
+        .sx-access p i { color: #EB6E00; margin-top: 3px; }
+        .sx-access b { color: #111111; }
+        .sx-access__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+        .sx-access__btns a { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #C3DACD; background: #fff; font-size: 13.5px; font-weight: 700; color: #111111 !important; }
+        .sx-access__btns a.is-main { background: #EB6E00; border-color: #EB6E00; color: #fff !important; }
+
+        .sx-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 14px; }
+        .sx-book { overflow: hidden; border-radius: 16px; background: #fff; border: 1px solid #E5ECE7; box-shadow: 0 18px 40px -26px rgba(17,17,17,.45); }
+        .sx-book__head { display: flex; align-items: center; gap: 12px; margin: 0; padding: 16px 20px; background: #006B3F; color: #fff; font-size: 19px; font-weight: 800; }
+        .sx-book__head i { font-size: 22px; }
+        .sx-book__body { padding: 14px 16px 18px; }
+        .sx-book__from { margin: 0; font-size: 13.5px; font-weight: 600; color: #111111; }
+        .sx-book__price { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: #111111; }
+        .sx-book__price b { font-size: 28px; font-weight: 900; color: #EB6E00; }
+        .sx-book .tp-label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 800; color: #111111; text-transform: none; letter-spacing: 0; }
+        .sx-book .tp-submit { width: 100%; margin-top: 14px; border-radius: 12px; background: #EB6E00; color: #fff; }
+        .sx-book .tp-submit:hover { background: #B85600; }
+        .sx-sidebox h3 { font-size: 16px; }
+
+        .sx-others { margin-top: 40px; }
+        .sx-others__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .sx-other { display: grid; grid-template-columns: 136px minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 4px 16px; align-items: center; padding: 8px 14px 8px 8px; border-radius: 14px; background: #fff; border: 1px solid #ECECEC; box-shadow: 0 12px 26px -22px rgba(17,17,17,.45); color: #111111 !important; }
+        .sx-other:hover { border-color: #EB6E00; }
+        .sx-other__img { grid-row: 1 / 3; width: 136px; height: 90px; border-radius: 10px; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #F1F7F3; color: #006B3F; font-size: 30px; }
+        .sx-other__body b { display: block; font-size: 17px; font-weight: 800; line-height: 1.25; }
+        .sx-other__meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13.5px; color: #333333; }
+        .sx-other__meta span { display: inline-flex; align-items: center; gap: 6px; }
+        .sx-other__meta i { color: #EB6E00; }
+        .sx-other__price { align-self: start; margin-top: 8px; font-size: 18px; font-weight: 900; color: #006B3F; white-space: nowrap; }
+        .sx-other__go { grid-column: 3; justify-self: end; width: 38px; height: 38px; border-radius: 50%; background: #EB6E00; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+        .sx-other__body { grid-row: 1 / 3; }
+
+        @media (max-width: 1099px) {
+            .sx-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+            .sx-facts li:nth-child(4) { border-left: 0; }
+            .sx-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sx-pass { grid-template-columns: 100px minmax(0, 1fr); }
+            .sx-pass__list { grid-column: 2; padding: 0 18px 14px 0; }
+        }
+        @media (max-width: 899px) {
+            .sx-grid { grid-template-columns: minmax(0, 1fr); }
+            .sx-side { position: static; }
+            .sx-others__grid { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 639px) {
+            .sx-hero { min-height: 0; }
+            .sx-hero__photo { left: 0; opacity: .35; }
+            .sx-hero__in { padding: 70px 16px 72px 36px; }
+            .sx-wrap { padding: 0 16px 40px; }
+            .sx-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px 4px; }
+            .sx-facts li { padding: 4px 8px; border-left: 0 !important; font-size: 12.5px; gap: 8px; }
+            .sx-facts li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+            .sx-facts__ico { width: 38px; height: 38px; font-size: 19px; border-radius: 10px; }
+            .sx-tabs button { flex: none; padding: 0 14px; font-size: 14px; }
+            .sx-packs { grid-template-columns: minmax(0, 1fr); }
+            .sx-pass { grid-template-columns: minmax(0, 1fr); gap: 0; }
+            .sx-pass__ico { min-height: 70px; }
+            .sx-pass__main { padding: 14px 16px 6px; }
+            .sx-pass__list { grid-column: 1; padding: 8px 16px 16px; }
+            .sx-other { grid-template-columns: 96px minmax(0, 1fr) auto; }
+            .sx-other__img { width: 96px; height: 80px; }
+            .sx-other__body b { font-size: 15px; }
+            .sx-other__price { font-size: 15px; }
+        }
+    </style>
 </head>
 <body class="dx text-[#0E3B2A]">
     @include('partials.page-background')
@@ -60,171 +222,225 @@
     $today = now('Africa/Abidjan')->startOfDay();
     $dates = collect(range(0, 20))->map(fn ($i) => $today->copy()->addDays($i))->filter(fn ($d) => $activity->isOpenOn($d))->take(14)->values();
     $startDate = $preDate && \Carbon\Carbon::hasFormat($preDate, 'Y-m-d') ? $preDate : ($dates->first()?->toDateString() ?? $today->toDateString());
+
+    // ── Présentation (maquette) : photo, texte et titre de repli pris sur le lieu ──
+    $axSrc = fn ($p) => $p ? (\Illuminate\Support\Str::startsWith($p, ['http://', 'https://', '/', 'data:']) ? $p : asset('storage/'.ltrim($p, '/'))) : null;
+    $axHero = $axSrc($images->first()) ?? $axSrc($place?->cover_image) ?? $axSrc($place?->thumbnail);
+    $axAbout = $activity->description ?: ($place?->description ?: $place?->short_description);
+    $axDur = fn (?int $m) => $m ? ($m >= 60 ? intdiv($m, 60).' h'.($m % 60 ? ' '.str_pad((string) ($m % 60), 2, '0', STR_PAD_LEFT) : '') : $m.' min') : null;
+    // Titre : la fin (après « de la », « du », « des »…) passe en orange, comme sur la maquette.
+    $axTitle = [$activity->name, ''];
+    if (preg_match('/^(.+?\s(?:de la|de l’|de l\'|du|des|de|d’|au|aux|à la)\s?)(\S.*)$/u', $activity->name, $axM)) {
+        $axTitle = [$axM[1], $axM[2]];
+    } elseif (count($axW = preg_split('/\s+/', trim($activity->name))) > 2) {
+        $axTitle = [implode(' ', array_slice($axW, 0, (int) ceil(count($axW) / 2))).' ', implode(' ', array_slice($axW, (int) ceil(count($axW) / 2)))];
+    }
+    $axCity = $place?->city?->name;
+    $axWhere = $place ? ($axCity && ! \Illuminate\Support\Str::contains($place->name, $axCity) ? $place->name.' — '.$axCity : $place->name) : null;
+    $axSection = $place instanceof \App\Models\LeisureVenue ? [__('Loisirs & culture'), route('leisure.index')] : ($place ? [__('Expériences touristiques'), route('tourist-experience.index')] : null);
+    $axChips = array_values(array_filter([
+        $dur ? ['clock-circle', __('Durée'), $dur] : null,
+        $activity->level ? ['star', __('Niveau'), __(\App\Models\Activity::LEVELS[$activity->level] ?? $activity->level)] : null,
+        $activity->min_age ? ['accessibility', __('Âge'), __('Dès :n ans', ['n' => $activity->min_age])] : null,
+        $activity->slot_capacity ? ['users-group-rounded', __('Par séance'), trans_choice(':count place|:count places', $activity->slot_capacity)] : null,
+        ['calendar', __('Réservation'), $activity->bookableOnline() ? __('Billet QR immédiat') : __('Sur demande')],
+        $activity->cancellationLabel() ? ['restart', __('Annulation'), $activity->cancellationLabel()] : null,
+    ]));
+    $axPoints = array_values(array_filter([
+        $activity->bookableOnline() ? [__('Confirmation immédiate'), __('Votre billet QR arrive dès le paiement.')] : [__('Sur demande'), __('Le lieu confirme votre créneau.')],
+        $dur ? [__('Durée : :d', ['d' => $dur]), null] : null,
+        $activity->offpeak_discount_percent ? [__('−:p % en heures creuses', ['p' => $activity->offpeak_discount_percent]), __('Pour les séances avant :h.', ['h' => str_replace(':', ' h ', (string) $activity->offpeak_until)])] : null,
+        $activity->slot_capacity ? [__('Petits groupes'), __(':n places par séance', ['n' => $activity->slot_capacity])] : null,
+        $activity->cancellationLabel() ? [__('Flexible'), $activity->cancellationLabel()] : null,
+        $activity->min_age ? [__('Dès :n ans', ['n' => $activity->min_age]), null] : null,
+    ]));
+    $axAddress = $place ? trim(implode(', ', array_filter([
+        $place->adresse ?? null, $place->quartier ?? null,
+        $axCity && ! \Illuminate\Support\Str::contains((string) ($place->adresse ?? ''), $axCity) ? $axCity : null,
+    ]))) : '';
+    $axMaps = $place && ($place->latitude ?? null) && ($place->longitude ?? null)
+        ? 'https://www.google.com/maps/search/?api=1&query='.$place->latitude.','.$place->longitude
+        : ($axAddress ? 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($place->name.', '.$axAddress) : null);
 @endphp
 
-<div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-    @if($placeUrl)<a href="{{ $placeUrl }}" class="hx-back"><i class="fas fa-arrow-left" aria-hidden="true"></i>{{ $place->name }}</a>@endif
+@php
+    // ── Maquette « Séance de relaxation & spa » ──
+    $sxLead = $activity->description
+        ? \Illuminate\Support\Str::limit(strip_tags((string) $activity->description), 140)
+        : ($place?->short_description ?: null);
+    $sxHasCond = $conds || $bring || $activity->requires_waiver || $activity->cancellationLabel();
+    $sxTiles = collect($tiers)->map(fn ($t) => ['fa-user-group', $t['label'], $t['price_xof'] > 0 ? $fmt((int) $t['price_xof']) : __('Gratuit')])
+        ->merge(collect($addons)->map(fn ($a) => ['fa-circle-plus', $a['label'], '+ '.$fmt((int) $a['price_xof']).($a['per'] === 'booking' ? '' : ' / '.__('pers.'))]))
+        ->values();
+    $sxFactIcons = ['clock-circle', 'user-rounded', 'users-group-rounded', 'calendar', 'restart', 'star'];
+    $sxFacts = collect($axChips)->map(function ($c) use ($activity) {
+        if ($c[1] === __('Âge')) { return [$c[0], __('Âge minimum'), __(':n ans', ['n' => $activity->min_age])]; }
+        if ($c[1] === __('Par séance')) { return [$c[0], __('Places par séance'), $c[2]]; }
+        return $c;
+    })->take(5)->values();
+    $sxImg = fn ($m) => $axSrc(collect($m->images ?? [])->filter()->first());
+@endphp
 
-    <header class="ox-head">
-        <div class="min-w-0">
-            <div class="hx-pills">
-                <span class="hx-pill"><x-icon name="masks" />{{ $activity->category?->name_fr ?? __('Activité') }}</span>
-                @if($activity->level)<span class="hx-pill"><i class="fas fa-signal" aria-hidden="true"></i>{{ __(\App\Models\Activity::LEVELS[$activity->level] ?? $activity->level) }}</span>@endif
-            </div>
-            <h1 class="hx-title">{{ $activity->name }}</h1>
-            @if($place)
-                <p class="ox-where">
-                    @if($placeUrl)<a href="{{ $placeUrl }}"><x-icon name="map-point" />{{ $place->name }}</a>@else<span><x-icon name="map-point" />{{ $place->name }}</span>@endif
-                    @if($place->city?->name)<span>{{ $place->city->name }}</span>@endif
-                </p>
+<div class="sx">
+    {{-- ═══ EN-TÊTE ═══ --}}
+    <section class="sx-hero" aria-labelledby="sx-title">
+        @if($axHero)<div class="sx-hero__photo" style="background-image:url('{{ $axHero }}')" role="img" aria-label="{{ $activity->name }}"></div>@endif
+        <span class="sx-hero__motif" aria-hidden="true"></span>
+        <div class="sx-acts">
+            @include('partials.place-card-fav', ['providerId' => $activity->provider_id, 'name' => $place?->name ?? $activity->name, 'favClass' => 'sx-round'])
+            <button type="button" class="sx-round" data-place-share="{{ url()->current() }}" data-place-title="{{ $activity->name }}" aria-label="{{ __('Partager :name', ['name' => $activity->name]) }}" title="{{ __('Partager') }}"><i class="fas fa-share-nodes" aria-hidden="true"></i></button>
+        </div>
+        <div class="sx-hero__in">
+            <nav aria-label="{{ __('Fil d\'Ariane') }}">
+                <ol class="sx-crumb">
+                    <li><a href="{{ url('/') }}" aria-label="{{ __('Accueil') }}"><i class="fas fa-house" aria-hidden="true"></i></a></li>
+                    @if($place)<li>@if($placeUrl)<a href="{{ $placeUrl }}">{{ $place->name }}</a>@else{{ $place->name }}@endif</li>@endif
+                    <li>{{ $activity->category?->name_fr ?? __('Activité') }}</li>
+                </ol>
+            </nav>
+            <h1 class="sx-title" id="sx-title">{{ $axTitle[0] }}@if($axTitle[1] !== '')<em>{{ $axTitle[1] }}</em>@endif</h1>
+            @if($sxLead)<p class="sx-lead">{{ $sxLead }}</p>@endif
+            @if($axWhere)
+                <p class="sx-where"><x-icon name="map-point" />@if($placeUrl)<a href="{{ $placeUrl }}">{{ $axWhere }}</a>@else<span>{{ $axWhere }}</span>@endif</p>
             @endif
         </div>
-        <div class="ox-head__side">
-            <button type="button" class="ti-round" data-place-share="{{ url()->current() }}" data-place-title="{{ $activity->name }}" aria-label="{{ __('Partager :name', ['name' => $activity->name]) }}" title="{{ __('Partager') }}"><x-icon name="share" /></button>
+    </section>
+
+    <div class="sx-wrap">
+        {{-- ═══ BANDEAU D'INFOS ═══ --}}
+        @if($sxFacts->isNotEmpty())
+            <ul class="sx-facts">
+                @foreach($sxFacts as $i => $f)
+                    <li class="{{ $i % 2 ? 'is-green' : 'is-orange' }}"><span class="sx-facts__ico"><x-icon name="{{ $f[0] }}" /></span><span>{{ $f[1] }}<b>{{ $f[2] }}</b></span></li>
+                @endforeach
+            </ul>
+        @endif
+
+        {{-- ═══ ONGLETS (le contenu s'affiche juste en dessous) ═══ --}}
+        <div class="sx-tabs" role="tablist" aria-label="{{ __('Sections de la page') }}" data-sx-tabs>
+            <button type="button" role="tab" data-sx-tab="apercu" aria-selected="true" class="is-active"><i class="fas fa-spa" aria-hidden="true"></i>{{ __('Aperçu') }}</button>
+            @if($sxHasCond)<button type="button" role="tab" data-sx-tab="conditions" aria-selected="false"><i class="far fa-file-lines" aria-hidden="true"></i>{{ __('Conditions') }}</button>@endif
+            @if($packages->isNotEmpty())<button type="button" role="tab" data-sx-tab="formules" aria-selected="false"><i class="fas fa-layer-group" aria-hidden="true"></i>{{ __('Formules') }}</button>@endif
+            @if($passes->isNotEmpty())<button type="button" role="tab" data-sx-tab="cartes" aria-selected="false"><i class="far fa-credit-card" aria-hidden="true"></i>{{ __('Abonnements') }}</button>@endif
+            @if($images->isNotEmpty())<button type="button" role="tab" data-sx-tab="galerie" aria-selected="false"><i class="far fa-image" aria-hidden="true"></i>{{ __('Galerie') }}</button>@endif
+            @if($place)<button type="button" role="tab" data-sx-tab="acces" aria-selected="false"><i class="fas fa-location-dot" aria-hidden="true"></i>{{ __('Accès') }}</button>@endif
         </div>
-    </header>
 
-    @if($images->isNotEmpty())
-        <div class="tp-gal is-{{ min($images->count(), 5) }} mb-5">
-            @foreach($images->take(5) as $i => $img)
-                <button type="button" data-lb="{{ $i }}" aria-label="{{ __('Agrandir la photo :n', ['n' => $i + 1]) }}"><img src="{{ $img }}" alt="{{ $activity->name }}" loading="{{ $i ? 'lazy' : 'eager' }}">@if($i === 4 && $images->count() > 5)<span class="tp-gal__more">+{{ $images->count() - 5 }}</span>@endif</button>
-            @endforeach
-        </div>
-    @endif
-
-    {{-- Infos clés --}}
-    <ul class="ox-keys">
-        @if($dur)<li><x-icon name="clock-circle" /><span><small>{{ __('Durée') }}</small><b>{{ $dur }}</b></span></li>@endif
-        @if($activity->min_age)<li><x-icon name="accessibility" /><span><small>{{ __('Âge') }}</small><b>{{ __('Dès :n ans', ['n' => $activity->min_age]) }}</b></span></li>@endif
-        @if($activity->slot_capacity)<li><x-icon name="users-group-rounded" /><span><small>{{ __('Par séance') }}</small><b>{{ trans_choice(':count place|:count places', $activity->slot_capacity) }}</b></span></li>@endif
-        <li><x-icon name="ticket" /><span><small>{{ __('Réservation') }}</small><b>{{ $activity->bookableOnline() ? __('Billet QR immédiat') : __('Sur demande') }}</b></span></li>
-        @if($activity->cancellationLabel())<li class="is-ok"><x-icon name="restart" /><span><small>{{ __('Annulation') }}</small><b>{{ $activity->cancellationLabel() }}</b></span></li>@endif
-    </ul>
-
-    <nav class="ox-tabs" data-ox-tabs aria-label="{{ __('Sections de la page') }}">
-        <a href="#apercu">{{ __('Aperçu') }}</a>
-        @if($conds || $bring || $activity->requires_waiver)<a href="#conditions">{{ __('Conditions') }}</a>@endif
-        @if($packages->isNotEmpty())<a href="#formules">{{ __('Formules') }}</a>@endif
-        @if($passes->isNotEmpty())<a href="#cartes">{{ __('Abonnements') }}</a>@endif
-        @if($others->isNotEmpty())<a href="#autres">{{ __('Autres activités') }}</a>@endif
-    </nav>
-
-    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-10 items-start mt-8">
-        <div class="lg:col-span-3 space-y-12 dx-main min-w-0">
-            <section class="tp-sec ox-sec" id="apercu">
-                <p class="hx-kicker">{{ __('L\'activité') }}</p>
-                <h2 class="tp-h2">{{ __('En bref') }}</h2>
-                @if($activity->description)<p class="hx-text">{{ $activity->description }}</p>@endif
-                <ul class="ox-hl">
-                    @if($activity->bookableOnline())
-                        <li><x-icon name="bolt" /><span><b>{{ __('Confirmation immédiate') }}</b>{{ __('Votre billet QR arrive dès le paiement.') }}</span></li>
-                    @else
-                        <li><x-icon name="chat-round-dots" /><span><b>{{ __('Sur demande') }}</b>{{ __('Le lieu confirme votre créneau.') }}</span></li>
-                    @endif
-                    @if($activity->offpeak_discount_percent)
-                        <li><x-icon name="sun" /><span><b>{{ __('−:p % en heures creuses', ['p' => $activity->offpeak_discount_percent]) }}</b>{{ __('Pour les séances avant :h.', ['h' => str_replace(':', ' h ', $activity->offpeak_until)]) }}</span></li>
-                    @endif
-                    @if($activity->slot_capacity)
-                        <li><x-icon name="users-group-two-rounded" /><span><b>{{ __('Petits groupes') }}</b>{{ __(':n places par séance', ['n' => $activity->slot_capacity]) }}</span></li>
-                    @endif
-                    @if($activity->cancellationLabel())
-                        <li><x-icon name="restart" /><span><b>{{ __('Flexible') }}</b>{{ $activity->cancellationLabel() }}</span></li>
-                    @endif
-                </ul>
-            </section>
-
-            @if($conds || $bring || $activity->requires_waiver)
-                <section class="tp-sec ox-sec" id="conditions">
-                    <p class="hx-kicker">{{ __('Avant de réserver') }}</p>
-                    <h2 class="tp-h2">{{ __('Conditions de participation') }}</h2>
-                    <div class="tp-incl">
-                        @if($conds)<div class="tp-box"><h3>{{ __('Conditions') }}</h3><ul class="tp-list">@foreach($conds as $c)<li><x-icon name="danger-circle" class="text-[#EB6E00]" />{{ $c }}</li>@endforeach</ul></div>@endif
-                        @if($bring)<div class="tp-box"><h3>{{ __('À prévoir') }}</h3><ul class="tp-list">@foreach($bring as $c)<li><i class="fas fa-check text-[#006B3F]" aria-hidden="true"></i>{{ $c }}</li>@endforeach</ul></div>@endif
-                    </div>
-                    @if($activity->requires_waiver)
-                        <details class="tp-box mt-3"><summary class="cursor-pointer font-bold text-sm"><i class="fas fa-file-signature text-[#EB6E00] mr-1.5" aria-hidden="true"></i>{{ __('Décharge de responsabilité à accepter en réservant') }}</summary><p class="hx-text text-sm mt-2">{{ $activity->waiver_text }}</p></details>
+        <div class="sx-grid">
+            <div class="sx-main">
+                <section class="sx-sec" id="apercu" data-sx-panel="apercu">
+                    <h2 class="sx-h2">{{ __('En bref') }}</h2>
+                    @if($axAbout)<p class="sx-text">{{ $axAbout }}</p>@endif
+                    @if($sxTiles->isNotEmpty())
+                        <ul class="sx-tiles">
+                            @foreach($sxTiles as $i => $t)
+                                <li class="{{ $i % 2 ? 'is-green' : '' }}"><i class="fas {{ $t[0] }} sx-tiles__ico" aria-hidden="true"></i><b>{{ $t[1] }}</b><span>{{ $t[2] }}</span></li>
+                            @endforeach
+                        </ul>
                     @endif
                 </section>
-            @endif
 
-            @if($packages->isNotEmpty())
-                <section class="tp-sec ox-sec" id="formules">
-                    <p class="hx-kicker">{{ __('Anniversaires, groupes, entreprises') }}</p>
-                    <h2 class="tp-h2">{{ __('Nos formules') }}</h2>
-                    <div class="lx-pk">
-                        @foreach($packages as $p)
-                            <a href="{{ route('leisure-package.show', $p->slug) }}">
-                                <span class="lx-pk__icon"><i class="fas {{ \App\Models\LeisurePackage::KIND_ICONS[$p->kind] ?? 'fa-star' }}" aria-hidden="true"></i></span>
-                                <strong class="text-[15px]">{{ $p->name }}</strong>
-                                <span class="text-xs text-[#557466]">{{ $p->kindLabel() }} · {{ __(':n participants inclus', ['n' => $p->included_participants]) }}</span>
-                                <span class="font-extrabold">{{ __('dès') }} {{ $fmt((int) $p->weekday_price_xof) }}</span>
-                                @if($p->deposit_xof)<span class="tp-badge is-ok self-start">{{ __('Acompte :a pour bloquer la date', ['a' => $fmt($p->deposit_xof)]) }}</span>@endif
-                            </a>
-                        @endforeach
-                    </div>
-                </section>
-            @endif
+                @if($sxHasCond)
+                    <section class="sx-sec" id="conditions" data-sx-panel="conditions" data-sx-only hidden>
+                        <h2 class="sx-h2">{{ __('Conditions de participation') }}</h2>
+                        <div class="sx-cond">
+                            @if($conds)<div class="sx-box"><h3><i class="far fa-clipboard" aria-hidden="true"></i>{{ __('Conditions') }}</h3><ul class="sx-checks">@foreach($conds as $c)<li><span class="sx-ok" aria-hidden="true"><i class="fas fa-check"></i></span>{{ $c }}</li>@endforeach</ul></div>@endif
+                            @if($bring)<div class="sx-box"><h3><i class="fas fa-suitcase" aria-hidden="true"></i>{{ __('À prévoir') }}</h3><ul class="sx-checks">@foreach($bring as $c)<li><span class="sx-ok" aria-hidden="true"><i class="fas fa-check"></i></span>{{ $c }}</li>@endforeach</ul></div>@endif
+                            @if($activity->cancellationLabel())<div class="sx-box"><h3><i class="fas fa-rotate" aria-hidden="true"></i>{{ __('Annulation') }}</h3><p class="sx-text m-0">{{ $activity->cancellationLabel() }}.</p></div>@endif
+                        </div>
+                        @if($activity->requires_waiver)
+                            <details class="sx-box mt-3"><summary class="cursor-pointer font-bold text-sm"><i class="fas fa-file-signature text-[#EB6E00] mr-1.5" aria-hidden="true"></i>{{ __('Décharge de responsabilité à accepter en réservant') }}</summary><p class="sx-text text-sm mt-2">{{ $activity->waiver_text }}</p></details>
+                        @endif
+                    </section>
+                @endif
 
-            @if($passes->isNotEmpty())
-                <section class="tp-sec ox-sec" id="cartes">
-                    <p class="hx-kicker">{{ __('Revenez souvent') }}</p>
-                    <h2 class="tp-h2">{{ __('Cartes et abonnements') }}</h2>
-                    <div class="lx-pk">
+                @if($packages->isNotEmpty())
+                    <section class="sx-sec" id="formules" data-sx-panel="formules">
+                        <h2 class="sx-h2">{{ __('Nos formules') }}</h2>
+                        <div class="sx-packs">
+                            @foreach($packages as $p)
+                                @php $pImg = $sxImg($p); @endphp
+                                <article class="sx-pack">
+                                    @if($pImg)<img src="{{ $pImg }}" alt="" class="sx-pack__img" loading="lazy">@else<span class="sx-pack__img is-ph" aria-hidden="true"><i class="fas {{ \App\Models\LeisurePackage::KIND_ICONS[$p->kind] ?? 'fa-star' }}"></i></span>@endif
+                                    <div class="sx-pack__body">
+                                        <h3>{{ $p->name }}</h3>
+                                        <p class="sx-pack__desc">{{ $p->kindLabel() }} · {{ __(':n participants inclus', ['n' => $p->included_participants]) }}</p>
+                                        <p class="sx-pack__price"><small>{{ __('dès') }}</small> {{ $fmt((int) $p->weekday_price_xof) }}</p>
+                                        @if($p->deposit_xof)<p class="sx-pack__tag">{{ __('Acompte :a pour bloquer la date', ['a' => $fmt($p->deposit_xof)]) }}</p>@endif
+                                        <a href="{{ route('leisure-package.show', $p->slug) }}" class="sx-pack__btn">{{ __('Choisir cette formule') }}<i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
+                @if($passes->isNotEmpty())
+                    <section class="sx-sec" id="cartes" data-sx-panel="cartes">
                         @foreach($passes as $p)
-                            <div class="lx-pass">
-                                <span class="lx-pk__icon"><x-icon name="user-id" /></span>
-                                <strong class="text-[15px]">{{ $p->name }}</strong>
-                                <span class="text-xs text-[#557466]">{{ $p->summary() }}</span>
-                                @if($p->description)<span class="text-xs text-[#24503D]">{{ $p->description }}</span>@endif
-                                <span class="font-extrabold">{{ $fmt((int) $p->price_xof) }}</span>
-                                @if($user?->role === 'visitor')
-                                    <form method="POST" action="{{ route('leisure-pass.buy', $p) }}" class="flex flex-wrap gap-1.5 mt-1">
-                                        @csrf
-                                        <button name="payment_method" value="cinetpay" class="text-xs font-bold rounded-full bg-[#EB6E00] text-white px-3 py-2">{{ __('Acheter') }}</button>
-                                        <button name="payment_method" value="wallet" class="text-xs font-bold rounded-full border border-[#C3DACD] px-3 py-2">{{ __('Avec mon solde') }}</button>
-                                    </form>
-                                @elseif(! $user)
-                                    <a href="{{ route('login', ['redirect' => request()->getRequestUri()]) }}" class="text-xs font-bold text-[#B85600]">{{ __('Se connecter pour acheter') }}</a>
-                                @endif
-                                <span class="text-[11px] text-[#557466]">{{ __('Nominative, non remboursable, non cessible.') }}</span>
+                            <article class="sx-pass">
+                                <span class="sx-pass__ico" aria-hidden="true"><i class="far fa-id-card"></i></span>
+                                <div class="sx-pass__main">
+                                    <h3>{{ $p->name }}</h3>
+                                    @if($p->description)<p>{{ $p->description }}</p>@endif
+                                    <p class="sx-pass__price">{{ $fmt((int) $p->price_xof) }}</p>
+                                    @if($user?->role === 'visitor')
+                                        <form method="POST" action="{{ route('leisure-pass.buy', $p) }}" class="sx-pass__buy">
+                                            @csrf
+                                            <button name="payment_method" value="cinetpay" class="is-main">{{ __('Acheter') }}</button>
+                                            <button name="payment_method" value="wallet">{{ __('Avec mon solde') }}</button>
+                                        </form>
+                                    @elseif(! $user)
+                                        <a href="{{ route('login', ['redirect' => request()->getRequestUri()]) }}" class="sx-pass__login">{{ __('Se connecter pour acheter') }}</a>
+                                    @endif
+                                </div>
+                                <ul class="sx-checks sx-pass__list">
+                                    @foreach(explode(' · ', $p->summary()) as $line)<li><span class="sx-ok" aria-hidden="true"><i class="fas fa-check"></i></span>{{ \Illuminate\Support\Str::ucfirst($line) }}</li>@endforeach
+                                    <li><span class="sx-ok" aria-hidden="true"><i class="fas fa-check"></i></span>{{ __('Nominative, non remboursable, non cessible.') }}</li>
+                                </ul>
+                            </article>
+                        @endforeach
+                    </section>
+                @endif
+
+                @if($images->isNotEmpty())
+                    <section class="sx-sec" id="galerie" data-sx-panel="galerie">
+                        <h2 class="sx-h2">{{ __('Galerie') }} <small>({{ trans_choice(':count photo|:count photos', $images->count()) }})</small></h2>
+                        <div class="sx-gal">
+                            @foreach($images as $i => $img)
+                                <button type="button" data-lb="{{ $i }}" aria-label="{{ __('Agrandir la photo :n', ['n' => $i + 1]) }}"><img src="{{ $axSrc($img) }}" alt="{{ $activity->name }}" loading="lazy"></button>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
+                @if($place)
+                    <section class="sx-sec" id="acces" data-sx-panel="acces" data-sx-only hidden>
+                        <h2 class="sx-h2">{{ __('Accès & localisation') }}</h2>
+                        <div class="sx-box sx-access">
+                            <p><i class="fas fa-location-dot" aria-hidden="true"></i><span><b>{{ $place->name }}</b>@if($axAddress)<br>{{ $axAddress }}@endif</span></p>
+                            @if($place->phone ?? null)<p><i class="fas fa-phone" aria-hidden="true"></i><a href="tel:{{ preg_replace('/[^0-9+]/', '', $place->phone) }}">{{ $place->phone }}</a></p>@endif
+                            <div class="sx-access__btns">
+                                @if($axMaps)<a href="{{ $axMaps }}" target="_blank" rel="noopener" class="is-main"><i class="fas fa-route" aria-hidden="true"></i>{{ __('Itinéraire') }}</a>@endif
+                                @if($placeUrl)<a href="{{ $placeUrl }}">{{ __('Voir le lieu') }}</a>@endif
                             </div>
-                        @endforeach
-                    </div>
-                </section>
-            @endif
+                        </div>
+                    </section>
+                @endif
+            </div>
 
-            @if($others->isNotEmpty())
-                <section class="tp-sec ox-sec" id="autres">
-                    <p class="hx-kicker">{{ $place?->name }}</p>
-                    <h2 class="tp-h2">{{ __('Autres activités') }}</h2>
-                    <div class="dx-offers">
-                        @foreach($others as $o)
-                            <a href="{{ route('activity.show', $o->slug) }}" class="dx-offer">
-                                <span class="dx-offer__media">@if($o->images[0] ?? null)<img src="{{ $o->images[0] }}" alt="" loading="lazy" class="w-full h-full object-cover">@else<x-icon name="masks" />@endif</span>
-                                <span class="dx-offer__body"><span class="dx-offer__name">{{ $o->name }}</span>@if($o->duration_minutes)<span class="text-xs text-[#557466]">{{ $o->duration_minutes }} min</span>@endif</span>
-                                <span class="dx-offer__side"><span class="dx-offer__price font-bold">{{ $fmt($o->fromPrice()) }}</span><span class="dx-offer__ask"><i class="fas fa-arrow-right" aria-hidden="true"></i></span></span>
-                            </a>
-                        @endforeach
-                    </div>
-                </section>
-            @endif
-        </div>
-
-        <aside class="lg:col-span-2 w-full" id="reserver">
-            <div class="tp-card ox-card">
-                <div class="ox-card__head">
-                    <p class="tp-card__price">{{ __('À partir de') }} <b>{{ $fmt($activity->fromPrice()) }}</b> / {{ __('pers.') }}</p>
-                    <div class="ox-card__badges">
-                        @if($activity->cancellationLabel())<span><x-icon name="restart" />{{ __('Annulation gratuite') }}</span>@endif
-                        @if($activity->bookableOnline())<span class="is-neutral"><x-icon name="qr-code" />{{ __('Billet QR') }}</span>@endif
-                    </div>
-                </div>
-                <div class="ox-card__body">
-                @if(session('waitlist_ok'))<p class="lx-wait"><i class="fas fa-bell mr-1" aria-hidden="true"></i>{{ session('waitlist_ok') }}</p>@endif
+            {{-- ═══ COLONNE DE DROITE ═══ --}}
+            <aside class="sx-side" id="reserver">
+                <div class="sx-book">
+                    <p class="sx-book__head"><i class="far fa-calendar-days" aria-hidden="true"></i>{{ __('Réservez votre séance') }}</p>
+                    <div class="sx-book__body">
+                        <p class="sx-book__from">{{ __('À partir de') }}</p>
+                        <p class="sx-book__price"><b>{{ $fmt($activity->fromPrice()) }}</b> / {{ __('pers.') }}</p>
+                        @if(session('waitlist_ok'))<p class="lx-wait"><i class="fas fa-bell mr-1" aria-hidden="true"></i>{{ session('waitlist_ok') }}</p>@endif
 
                 @if(! $activity->bookableOnline())
                     <p class="tp-note">{{ __('Cette activité se réserve sur demande auprès du lieu.') }}</p>
-                    @if($placeUrl)<a href="{{ $placeUrl }}#reserver" class="tp-submit inline-flex items-center justify-center gap-2"><x-icon name="chat-round-dots" />{{ __('Faire une demande') }}</a>@endif
+                    @if($placeUrl)<a href="{{ $placeUrl }}#reserver" class="tp-submit inline-flex items-center justify-center gap-2"><x-icon name="calendar" />{{ __('Faire une demande') }}</a>@endif
                 @elseif(! $user)
                     <p class="tp-note">{{ __('Connectez-vous pour réserver : confirmation immédiate et billet QR.') }}</p>
                     <a href="{{ route('login', ['redirect' => request()->getRequestUri()]) }}" class="tp-submit inline-flex items-center justify-center gap-2"><i class="fas fa-right-to-bracket" aria-hidden="true"></i>{{ __('Se connecter pour réserver') }}</a>
@@ -292,9 +508,46 @@
                         <button type="submit" class="text-xs font-bold rounded-full bg-[#0E3B2A] text-white px-4 py-2">{{ __('M\'inscrire sur la liste d\'attente') }}</button>
                     </form>
                 @endif
+                    </div>
                 </div>
-            </div>
-        </aside>
+
+                @if($conds)
+                    <div class="sx-box sx-sidebox">
+                        <h3><i class="far fa-clipboard" aria-hidden="true"></i>{{ __('Conditions de participation') }}</h3>
+                        <ul class="sx-checks">@foreach($conds as $c)<li><span class="sx-ok" aria-hidden="true"><i class="fas fa-check"></i></span>{{ $c }}</li>@endforeach</ul>
+                    </div>
+                @endif
+                @if($bring)
+                    <div class="sx-box sx-sidebox">
+                        <h3><i class="fas fa-suitcase" aria-hidden="true"></i>{{ __('À prévoir') }}</h3>
+                        <ul class="sx-checks">@foreach($bring as $c)<li><span class="sx-ok" aria-hidden="true"><i class="fas fa-check"></i></span>{{ $c }}</li>@endforeach</ul>
+                    </div>
+                @endif
+            </aside>
+        </div>
+
+        @if($others->isNotEmpty())
+            <section class="sx-sec sx-others" id="autres">
+                <h2 class="sx-h2">{{ __('Autres activités') }}@if($place) {{ __('à') }} {{ $place->name }}@endif</h2>
+                <div class="sx-others__grid">
+                    @foreach($others as $o)
+                        @php $oImg = $sxImg($o) ?? $axHero; @endphp
+                        <a href="{{ route('activity.show', $o->slug) }}" class="sx-other">
+                            @if($oImg)<img src="{{ $oImg }}" alt="" class="sx-other__img" loading="lazy">@else<span class="sx-other__img is-ph" aria-hidden="true"><i class="fas fa-masks-theater"></i></span>@endif
+                            <span class="sx-other__body">
+                                <b>{{ $o->name }}</b>
+                                <span class="sx-other__meta">
+                                    @if($o->duration_minutes)<span><i class="far fa-clock" aria-hidden="true"></i>{{ $axDur((int) $o->duration_minutes) }}</span>@endif
+                                    @if($o->min_age)<span><i class="far fa-calendar" aria-hidden="true"></i>{{ __('Dès :n ans', ['n' => $o->min_age]) }}</span>@endif
+                                </span>
+                            </span>
+                            <span class="sx-other__price">{{ $fmt($o->fromPrice()) }}</span>
+                            <span class="sx-other__go" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     </div>
 </div>
 
@@ -424,6 +677,39 @@
 })();
 </script>
 
+<script>
+(function () {
+    // Onglets : « Aperçu » montre la page entière, les autres onglets n'affichent que leur partie, juste en dessous.
+    const bar = document.querySelector('[data-sx-tabs]');
+    if (!bar) return;
+    const tabs = Array.from(bar.querySelectorAll('[data-sx-tab]'));
+    const panels = Array.from(document.querySelectorAll('[data-sx-panel]'));
+    function open(key, focus) {
+        if (!tabs.some(t => t.dataset.sxTab === key)) key = 'apercu';
+        tabs.forEach(t => { const on = t.dataset.sxTab === key; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+        panels.forEach(p => { p.hidden = key === 'apercu' ? p.hasAttribute('data-sx-only') : p.dataset.sxPanel !== key; });
+    }
+    tabs.forEach((t, i) => {
+        t.addEventListener('click', () => { open(t.dataset.sxTab); history.replaceState(null, '', '#' + t.dataset.sxTab); });
+        t.addEventListener('keydown', e => {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+            open(n.dataset.sxTab, true); e.preventDefault();
+        });
+    });
+    const fromHash = () => {
+        const h = location.hash.slice(1);
+        if (!h || h === 'reserver' || h === 'autres') return;
+        open(h);
+        const t = tabs.find(x => x.dataset.sxTab === h);
+        if (t) requestAnimationFrame(() => bar.scrollIntoView({ block: 'start' }));
+    };
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+})();
+</script>
+
+@include('partials.place-card-script')
 @include('partials.homepage-footer')
 @include('partials.image-protection')
 </body>

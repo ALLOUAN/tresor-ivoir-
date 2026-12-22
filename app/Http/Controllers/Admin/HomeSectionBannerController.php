@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
-/** Bannières (photos d'en-tête) des sections de la page d'accueil. */
+/** Bandeaux des sections de la page d'accueil : photo, filigrane et textes. */
 class HomeSectionBannerController extends Controller
 {
     public function index(): View
@@ -37,6 +37,45 @@ class HomeSectionBannerController extends Controller
         $banner->save();
 
         return back()->with('success', 'Bannière « '.HomeSectionBanner::SECTIONS[$section]['label'].' » enregistrée.');
+    }
+
+    /** Textes (français / anglais) et filigrane du bandeau. Un champ vide reprend le texte par défaut du site. */
+    public function updateTexts(Request $request, string $section): RedirectResponse
+    {
+        $banner = HomeSectionBanner::forSection($section);
+        $fields = HomeSectionBanner::textFieldsFor($section);
+
+        $rules = [];
+        foreach ($fields as $field => [$label, $max]) {
+            $rules["texts.$field.fr"] = ['nullable', 'string', 'max:'.$max];
+            $rules["texts.$field.en"] = ['nullable', 'string', 'max:'.$max];
+        }
+        $data = $request->validate($rules);
+
+        $texts = [];
+        foreach (array_keys($fields) as $field) {
+            foreach (['fr', 'en'] as $lang) {
+                $value = trim((string) ($data['texts'][$field][$lang] ?? ''));
+                if ($value !== '') {
+                    $texts[$field][$lang] = $value;
+                }
+            }
+        }
+        $banner->texts = $texts ?: null;
+
+        $this->sanitizeEmptyUploads($request, ['watermark_file']);
+        if ($this->hasUsableUploadedFile($request, 'watermark_file')) {
+            $this->assertValidImage($request->file('watermark_file'), 'watermark_file', 2048);
+            $this->deleteStoredFile($banner->watermark_url);
+            $banner->watermark_url = $this->storeUploadedFile($request->file('watermark_file'), 'home-banners', $section.'-filigrane');
+        } elseif ($request->boolean('watermark_reset')) {
+            $this->deleteStoredFile($banner->watermark_url);
+            $banner->watermark_url = null;
+        }
+
+        $banner->save();
+
+        return back()->with('success', 'Textes de la section « '.HomeSectionBanner::SECTIONS[$section]['label'].' » enregistrés.');
     }
 
     public function toggle(string $section): RedirectResponse

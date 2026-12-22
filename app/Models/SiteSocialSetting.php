@@ -12,6 +12,7 @@ class SiteSocialSetting extends Model
         'linkedin_url',
         'instagram_url',
         'youtube_url',
+        'tiktok_url',
         'whatsapp_phone',
     ];
 

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 130" role="presentation">
+  <!-- Séparateur « ville » : silhouette d'Abidjan entre deux palmiers, vagues tricolores. -->
+  <g id="w">
+    <path d="M20 104 C170 86 330 80 470 96 C330 88 175 96 20 108 Z" fill="#EB6E00"/>
+    <path d="M70 112 C210 98 350 94 470 104 C350 100 215 106 70 116 Z" fill="#006B3F"/>
+  </g>
+  <use href="#w" transform="translate(1200 0) scale(-1 1)"/>
+
+  <!-- Palmier gauche -->
+  <g fill="#006B3F">
+    <path d="M500 112 C502 86 506 62 514 40 L518 41 C511 63 507 87 506 112 Z"/>
+    <path d="M516 40 C500 30 484 32 472 44 C488 38 502 38 516 42 Z"/>
+    <path d="M516 40 C506 24 490 18 476 20 C492 24 506 30 516 42 Z"/>
+    <path d="M516 40 C524 22 540 16 554 18 C540 24 528 30 517 42 Z"/>
+    <path d="M516 40 C534 32 550 36 560 48 C546 42 532 40 517 43 Z"/>
+    <path d="M516 40 C516 26 520 16 528 10 C524 20 520 30 518 42 Z"/>
+  </g>
+  <!-- Palmier droit -->
+  <g fill="#006B3F" transform="translate(1200 0) scale(-1 1)">
+    <path d="M500 112 C502 86 506 62 514 40 L518 41 C511 63 507 87 506 112 Z"/>
+    <path d="M516 40 C500 30 484 32 472 44 C488 38 502 38 516 42 Z"/>
+    <path d="M516 40 C506 24 490 18 476 20 C492 24 506 30 516 42 Z"/>
+    <path d="M516 40 C524 22 540 16 554 18 C540 24 528 30 517 42 Z"/>
+    <path d="M516 40 C534 32 550 36 560 48 C546 42 532 40 517 43 Z"/>
+  </g>
+
+  <!-- Immeubles -->
+  <defs>
+    <pattern id="win" width="8" height="9" patternUnits="userSpaceOnUse">
+      <rect x="2" y="2" width="4" height="5" fill="#fff"/>
+    </pattern>
+  </defs>
+  <g fill="#EB6E00">
+    <rect x="548" y="74" width="20" height="38"/>
+    <rect x="572" y="56" width="22" height="56"/>
+    <path d="M598 112 L598 34 L606 26 L614 34 L614 112 Z"/>
+    <rect x="605" y="12" width="2" height="15"/>
+    <rect x="618" y="46" width="24" height="66"/>
+    <rect x="646" y="64" width="18" height="48"/>
+  </g>
+  <g fill="url(#win)">
+    <rect x="574" y="60" width="18" height="48"/>
+    <rect x="600" y="40" width="12" height="68"/>
+    <rect x="620" y="50" width="20" height="58"/>
+  </g>
+  <rect x="490" y="111" width="220" height="3" fill="#006B3F"/>
+</svg>

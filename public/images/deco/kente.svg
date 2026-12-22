@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 130" role="presentation">
+  <!-- Séparateur « kente » : bandes de chevrons orange et verts, losange central. -->
+  <defs>
+    <pattern id="po" width="24" height="36" patternUnits="userSpaceOnUse">
+      <path d="M0 26 L12 10 L24 26 M0 38 L12 22 L24 38" fill="none" stroke="#EB6E00" stroke-width="5"/>
+    </pattern>
+    <pattern id="pg" width="24" height="36" patternUnits="userSpaceOnUse">
+      <path d="M0 26 L12 10 L24 26 M0 38 L12 22 L24 38" fill="none" stroke="#006B3F" stroke-width="5"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset=".35" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <g id="side">
+    <rect x="30" y="52" width="300" height="36" fill="url(#po)" opacity=".55"/>
+    <rect x="330" y="52" width="150" height="36" fill="url(#pg)"/>
+    <rect x="480" y="52" width="54" height="36" fill="url(#po)"/>
+    <rect x="30" y="46" width="504" height="3" fill="#EB6E00" opacity=".8"/>
+    <rect x="30" y="91" width="504" height="3" fill="#EB6E00" opacity=".8"/>
+    <rect x="30" y="44" width="200" height="52" fill="url(#fade)"/>
+  </g>
+  <use href="#side" transform="translate(1200 0) scale(-1 1)"/>
+
+  <!-- Emblème central -->
+  <path d="M540 62 L560 62 L566 54 L586 54 L586 86 L566 86 L560 78 L540 78 Z" fill="#EB6E00"/>
+  <path d="M660 62 L640 62 L634 54 L614 54 L614 86 L634 86 L640 78 L660 78 Z" fill="#EB6E00"/>
+  <path d="M600 14 L652 70 L600 126 L548 70 Z" fill="#EB6E00"/>
+  <path d="M600 30 L636 70 L600 110 L564 70 Z" fill="#fff"/>
+  <path d="M600 40 L627 70 L600 100 L573 70 Z" fill="#006B3F"/>
+  <path d="M600 54 L613 70 L600 86 L587 70 Z" fill="#EB6E00"/>
+</svg>

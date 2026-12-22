@@ -8,301 +8,351 @@
     @include('partials.theme-init')
     @include('partials.theme-light-bridge')
     @include('partials.icon-styles')
-    <style>body { font-family: 'Montserrat', sans-serif; background: #E6F0EA; color: #111111; } .font-serif { font-family: 'Montserrat', serif; } html { scroll-behavior: smooth; } @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }</style>
+    <style>body { font-family: 'Montserrat', sans-serif; background: #FFFFFF; color: #111111; } .font-serif { font-family: 'Montserrat', serif; } html { scroll-behavior: smooth; } @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }</style>
     @include('partials.offer-page-theme')
+    <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
     <style>
-        /* Page destination, charte du site : crème, vert forêt, orange, Playfair. La bannière s'affiche entière
-           (elle contient souvent son propre titre) : aucun texte n'est posé dessus. Aplats, ombre au survol seulement. */
-        .tc { max-width: 1180px; margin: 0 auto; padding: 22px 20px 64px; }
-        .tc-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: #557466; }
-        .tc-crumb a { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #C3DACD; color: #B85600; font-weight: 700; text-decoration: none; }
-        .tc-crumb a:hover { border-color: #EB6E00; }
-        .tc-crumb .sep { color: #8AA99B; }
-        .tc-crumb [aria-current] { font-weight: 700; color: #111111; }
+        /* ═══ Page destination (maquette « Abidjan ») ═══
+           Les bannières contiennent souvent leur propre titre : aucun texte n'est posé dessus,
+           le nom de la ville est repris juste en dessous. */
+        .tc { font-family: 'Montserrat', sans-serif; color: #111111; }
+        .tc * { box-sizing: border-box; }
+        /* Icônes nues dans ce bloc (la règle générale du site les met sinon dans une pastille). */
+        html body .tc i.ico, html body .tc i[class*="fa-"] { width: auto !important; height: auto !important; min-width: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: inherit; }
+        html body .tc .ico > svg { width: 1.15em !important; height: 1.15em !important; }
+        .tc-wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+        .tc a:focus-visible, .tc button:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
 
-        .tc-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; margin: 18px 0 26px; }
-        .tc-hero > .min-w-0 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 40px; align-items: end; }
-        .tc-hero__id { grid-column: 1; }
-        .tc-hero__txt { grid-column: 2; }
-        .tc-hero__txt .tc-desc { margin-top: 0; }
-        .tc-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-        .tc-pill { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; border-radius: 999px; background: #E6F0EA; color: #B85600; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
-        .tc-pill .ico { font-size: 15px; }
-        .tc-pill.is-green { background: #E6F0EA; color: #006B3F; }
-        .tc-title { margin: 14px 0 0; font-family: 'Montserrat', serif; font-size: clamp(40px, 3.4vw + 20px, 72px); font-weight: 700; line-height: 1; letter-spacing: -.02em; color: #111111; }
-        .tc-region { margin: 10px 0 0; display: flex; align-items: center; gap: 8px; font-size: 15px; color: #333333; }
-        .tc-region .ico { color: #EB6E00; font-size: 18px; }
-        .tc-desc { margin: 16px 0 0; font-size: 16.5px; line-height: 1.7; color: #333333; max-width: 560px; }
-        .tc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-        .tc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 50px; padding: 0 20px; border-radius: 999px; font-size: 14.5px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background .15s ease, border-color .15s ease; }
-        .tc-btn .ico { font-size: 18px; }
-        .tc-btn.is-main { background: #EB6E00; color: #fff; }
-        .tc-btn.is-main:hover { background: #B85600; color: #fff; }
-        .tc-btn.is-line { background: #fff; color: #B85600; border: 1.5px solid #EB6E00; }
-        .tc-btn.is-line:hover { background: #E6F0EA; }
-        .tc-btn:focus-visible, .tc-card:focus-visible, .tc-cat:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
-        .tc-cover { order: -1; position: relative; border-radius: 28px; overflow: hidden; background: #C3DACD; border: 1px solid #C3DACD; }
-        .tc-cover img { display: block; width: 100%; height: clamp(300px, 34vw, 480px); object-fit: cover; object-position: left center; }
-        .tc-cover__empty { height: clamp(300px, 30vw, 440px); display: flex; align-items: center; justify-content: center; background: #006B3F; color: #FFFFFF; font-size: 48px; }
-        .tc-cover__badge { position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: #fff; color: #B85600; font-size: 12px; font-weight: 800; }
-        .tc-cover__badge .ico { font-size: 15px; }
-        /* Diaporama des bannières (plusieurs images) : fondu enchaîné, flèches rondes, points. */
-        .tc-slides { position: relative; height: clamp(300px, 34vw, 480px); }
-        .tc-slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .45s ease; }
+        /* Héros : diaporama des bannières + bandeau de vignettes (incontournables) */
+        .tc-hero { position: relative; overflow: hidden; background: #0A4A2A; }
+        .tc-hero::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; z-index: 2; width: 16px; background: repeating-linear-gradient(180deg, #EB6E00 0 14px, #F4B860 14px 20px, #006B3F 20px 34px); opacity: .9; }
+        .tc-slides { position: relative; height: clamp(300px, 36vw, 500px); }
+        .tc-slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .6s ease; }
         .tc-slide.is-on { opacity: 1; }
-        .tc-slide img { width: 100%; height: 100% !important; object-fit: cover; }
-        .tc-slider__nav { position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -22px; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); color: #111111; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; transition: background .15s ease, color .15s ease; }
-        .tc-slider__nav:hover { background: #EB6E00; color: #fff; }
-        .tc-slider__nav.is-prev { left: 14px; } .tc-slider__nav.is-next { right: 14px; }
-        .tc-slider__dots { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 2; display: flex; justify-content: center; gap: 6px; }
-        .tc-slider__dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgba(255,255,255,.6); cursor: pointer; transition: width .2s ease, background .2s ease; }
-        .tc-slider__dots button.is-on { width: 24px; background: #fff; }
-        .tc-slider__nav:focus-visible, .tc-slider__dots button:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
-        @media (prefers-reduced-motion: reduce) { .tc-slide { transition: none; } }
+        .tc-slide img { width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+        .tc-slide::after { content: ''; position: absolute; inset: auto 0 0 0; height: 46%; background: linear-gradient(0deg, rgba(4,40,22,.78), rgba(4,40,22,0)); }
+        .tc-hero__empty { display: flex; align-items: center; justify-content: center; height: 100%; color: #fff; font-size: 64px; background: linear-gradient(120deg, #0A4A2A, #006B3F); }
+        .tc-dots { position: absolute; top: 16px; right: 20px; z-index: 3; display: flex; gap: 6px; }
+        .tc-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgba(255,255,255,.6); cursor: pointer; transition: width .2s ease, background .2s ease; }
+        .tc-dots button.is-on { width: 24px; background: #fff; }
+        .tc-strip { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 3; }
+        .tc-strip__in { position: relative; max-width: 1280px; margin: 0 auto; padding: 0 64px; }
+        .tc-strip__row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+        .tc-strip__row::-webkit-scrollbar { display: none; }
+        .tc-thumb { position: relative; flex: 0 0 calc((100% - 48px) / 5); height: 104px; overflow: hidden; scroll-snap-align: start; border: 2.5px solid rgba(255,255,255,.92); border-radius: 14px; background: #0F6A3A; color: #fff !important; box-shadow: 0 10px 22px -12px rgba(0,0,0,.6); }
+        .tc-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+        .tc-thumb:hover img { transform: scale(1.06); }
+        .tc-thumb:first-child { border-color: #EB6E00; }
+        .tc-thumb span { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 7px; background: linear-gradient(0deg, rgba(0,0,0,.75), rgba(0,0,0,0)); font-size: 12.5px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tc-thumb__ph { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 30px; opacity: .8; }
+        .tc-arrow { position: absolute; top: 50%; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; margin-top: -21px; border: 0; border-radius: 50%; background: #fff; color: #111111; box-shadow: 0 8px 18px -8px rgba(0,0,0,.5); cursor: pointer; }
+        html body .tc-arrow .ico { font-size: 20px !important; }
+        .tc-arrow:hover { background: #EB6E00; color: #fff; }
+        .tc-arrow.is-prev { left: 12px; } .tc-arrow.is-next { right: 12px; }
 
-        .tc-main { display: flex; flex-direction: column; gap: 54px; margin-top: 30px; }
+        /* Présentation */
+        .tc-intro { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr) 300px; gap: 28px; align-items: center; padding: 22px 0 6px; }
+        .tc-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tc-pills > * { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; background: #EEF2EF; color: #333333 !important; font-size: 12.5px; font-weight: 600; }
+        .tc-pills a:hover { background: #E1ECE5; }
+        .tc-pills .is-star { background: #EB6E00; color: #fff !important; font-weight: 800; text-transform: uppercase; }
+        html body .tc-pills .ico { font-size: 14px !important; }
+        .tc-title { margin: 10px 0 0; font-size: clamp(40px, 2.6vw + 22px, 62px); font-weight: 900; line-height: 1; letter-spacing: -.02em; color: #006B3F; }
+        .tc-region { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 15px; color: #333333; }
+        html body .tc-region .ico { font-size: 18px !important; color: #EB6E00; }
+        .tc-desc { margin: 0; font-size: 15px; line-height: 1.6; color: #333333; display: -webkit-box; -webkit-line-clamp: 5; line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+        .tc-map { position: relative; display: flex; align-items: flex-end; min-height: 118px; padding: 14px 16px; overflow: hidden; border-radius: 16px; background: #0A4A2A center / cover no-repeat; color: #fff !important; box-shadow: 0 14px 30px -20px rgba(17,17,17,.6); }
+        .tc-map::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4,40,22,.92), rgba(4,40,22,.35)); }
+        .tc-map > * { position: relative; }
+        .tc-map__go { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 46px; height: 46px; margin-right: 12px; border-radius: 50%; background: #EB6E00; }
+        html body .tc-map__go .ico { font-size: 22px !important; }
+        .tc-map b { display: block; font-size: 15.5px; font-weight: 800; line-height: 1.2; }
+        .tc-map small { display: block; font-size: 13px; opacity: .9; }
+        .tc-map__row { display: flex; align-items: center; }
+
+        /* Raccourcis */
+        .tc-quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
+        .tc-quick a { display: flex; align-items: center; gap: 14px; height: 100%; min-height: 66px; padding: 10px 16px; border-radius: 16px; background: #fff; border: 1px solid #E5E9E6; color: #111111 !important; box-shadow: 0 10px 24px -20px rgba(17,17,17,.55); transition: transform .2s ease; }
+        .tc-quick a:hover { transform: translateY(-2px); }
+        .tc-quick span { display: flex; flex-direction: column; min-width: 0; font-size: 12.5px; line-height: 1.25; }
+        .tc-quick b { font-size: 15px; font-weight: 800; }
+        html body .tc-quick .ico { font-size: 28px !important; color: #006B3F; }
+        .tc-quick .is-orange a { background: #EB6E00; border-color: #EB6E00; color: #fff !important; }
+        .tc-quick .is-green a { background: #006B3F; border-color: #006B3F; color: #fff !important; }
+        html body .tc-quick .is-orange .ico, html body .tc-quick .is-green .ico { color: #fff; }
+
+        /* Onglets + actions */
+        .tc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+        .tc-tabs { display: flex; gap: 4px; padding: 5px; overflow-x: auto; scrollbar-width: none; border-radius: 14px; background: #fff; border: 1px solid #E5E9E6; box-shadow: 0 10px 24px -20px rgba(17,17,17,.5); }
+        .tc-tabs::-webkit-scrollbar { display: none; }
+        .tc-tabs a { display: inline-flex; flex: none; align-items: center; gap: 9px; height: 42px; padding: 0 16px; border-radius: 10px; font-size: 14.5px; font-weight: 700; color: #111111 !important; white-space: nowrap; }
+        html body .tc-tabs a .ico { font-size: 19px !important; color: #006B3F; }
+        .tc-tabs a:hover { background: #F0F6F2; }
+        .tc-tabs a.is-active { background: #006B3F; color: #fff !important; }
+        html body .tc-tabs a.is-active .ico { color: #fff; }
+        .tc-acts { display: flex; gap: 10px; }
+        .tc-act { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #D6DDD8; background: #fff; color: #111111 !important; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+        .tc-act.is-orange { border-color: #EB6E00; color: #B85600 !important; }
+        html body .tc-act .ico { font-size: 18px !important; }
+        .tc-act:hover { background: #F5F9F6; }
+
+        /* Sections */
+        .tc-main { display: flex; flex-direction: column; gap: 44px; padding: 34px 0 64px; }
         .tc-sec { scroll-margin-top: 150px; }
         .tc-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
-        .tc-label { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #EB6E00; }
-        .tc-h2 { margin: 0; font-family: 'Montserrat', serif; font-size: clamp(24px, 1.2vw + 18px, 34px); font-weight: 700; color: #111111; }
-        .tc-more { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #B85600; text-decoration: none; }
+        .tc-h2 { position: relative; margin: 0; padding-bottom: 10px; font-size: clamp(25px, 1vw + 18px, 32px); font-weight: 800; line-height: 1.15; color: #111111; }
+        .tc-h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 5px; border-radius: 3px; background: #EB6E00; }
+        .tc-more { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 700; color: #EB6E00 !important; }
         .tc-more:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-        /* Incontournables : 1 grande carte + les autres */
-        .tc-sites { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 210px; gap: 14px; }
-        .tc-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 24px; overflow: hidden; background: #fff; border: 1px solid #C3DACD; color: inherit; text-decoration: none; transition: border-color .15s ease, box-shadow .2s ease; }
-        .tc-card:hover { border-color: #8AA99B; box-shadow: 0 18px 34px -26px rgba(14,59,42,.55); }
-        .tc-card.is-big { grid-column: span 2; grid-row: span 2; }
-        .tc-card.is-wide { grid-column: span 2; }
-        .tc-card__img { position: absolute; inset: 0; background: #E6F0EA; }
-        .tc-card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
-        .tc-card:hover .tc-card__img img { transform: scale(1.04); }
-        .tc-card__ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-bottom: 70px; font-size: 40px; }
-        .tc-card__body { position: relative; margin: 8px; padding: 8px 11px; border-radius: 12px; background: #fff; }
-        .tc-card__body small { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #EB6E00; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .tc-card__body b { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font-family: 'Montserrat', serif; font-size: 14px; line-height: 1.25; color: #111111; }
-        .tc-card.is-big .tc-card__body { margin: 10px; padding: 9px 13px; }
-        .tc-card.is-big .tc-card__body b { font-size: 17px; }
-        .tc-card__body p { margin: 3px 0 0; font-size: 12px; line-height: 1.4; color: #333333; display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-        .tc-card__star { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; background: #fff; color: #B85600; font-size: 11.5px; font-weight: 800; }
-        .tc-card__star .ico { font-size: 14px; }
+        .tc-carousel { position: relative; }
+        .tc-sites { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 2px 14px; }
+        .tc-sites::-webkit-scrollbar { display: none; }
+        .tc-site { flex: 0 0 calc((100% - 48px) / 4); display: flex; flex-direction: column; overflow: hidden; scroll-snap-align: start; border-radius: 16px; background: #fff; border: 1px solid #E5E9E6; color: #111111 !important; box-shadow: 0 12px 28px -22px rgba(17,17,17,.55); transition: transform .2s ease; }
+        .tc-site:hover { transform: translateY(-3px); }
+        .tc-site__img { position: relative; height: 170px; overflow: hidden; background: #E6F0EA; }
+        .tc-site__img img { position: relative; width: 100%; height: 100%; object-fit: cover; }
+        .tc-site__ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+        .tc-site__star { position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #fff; color: #B85600; font-size: 11.5px; font-weight: 800; }
+        html body .tc-site__star .ico { font-size: 13px !important; }
+        .tc-site__body { padding: 12px 14px 14px; }
+        .tc-site__body small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #EB6E00; }
+        .tc-site__body b { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font-size: 16.5px; font-weight: 800; line-height: 1.2; }
+        .tc-site__body p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: #333333; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .tc-carousel .tc-arrow { top: 42%; }
+        .tc-carousel .tc-arrow.is-next { right: -14px; background: #EB6E00; color: #fff; }
+        .tc-carousel .tc-arrow.is-prev { left: -14px; }
 
-        /* Catégories */
-        .tc-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-        .tc-cat { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 22px; background: #fff; border: 1px solid #C3DACD; color: inherit; text-decoration: none; transition: border-color .15s ease, box-shadow .2s ease; }
-        .tc-cat:hover { border-color: #8AA99B; box-shadow: 0 16px 30px -26px rgba(14,59,42,.5); }
-        .tc-cat__ic { flex: none; width: 60px; height: 60px; border-radius: 18px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-        .tc-cat__ic img { width: 100%; height: 100%; object-fit: cover; }
-        .tc-cat__body { flex: 1; min-width: 0; }
-        .tc-cat__body b { display: block; font-size: 15.5px; color: #111111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .tc-cat__count { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 12.5px; font-weight: 600; color: #557466; }
-        .tc-cat__count span { display: inline-flex; align-items: center; gap: 5px; }
-        .tc-cat__count .ico { color: #EB6E00; font-size: 14px; }
-        .tc-cat__body p { margin: 4px 0 0; font-size: 12.5px; color: #557466; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .tc-cat__go { flex: none; width: 36px; height: 36px; border-radius: 999px; background: #E6F0EA; color: #B85600; display: flex; align-items: center; justify-content: center; transition: background .15s ease, color .15s ease; }
-        .tc-cat:hover .tc-cat__go { background: #EB6E00; color: #fff; }
+        .tc-cats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+        .tc-cat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 88px; padding: 12px 8px; border-radius: 14px; text-align: center; color: #111111 !important; transition: transform .2s ease, box-shadow .2s ease; }
+        .tc-cat:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -18px rgba(17,17,17,.5); }
+        .tc-cat__ic { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; font-size: 30px; }
+        .tc-cat__ic img { width: 40px; height: 40px; object-fit: contain; }
+        .tc-cat b { font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+        .tc-cat small { font-size: 11.5px; font-weight: 600; color: #555555; }
 
-        /* Où dormir */
         .tc-stays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
 
-        .tc-plan { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 28px 30px; border-radius: 28px; background: #006B3F; color: #fff; }
-        .tc-plan h2 { margin: 0; font-family: 'Montserrat', serif; font-size: clamp(22px, 1vw + 18px, 30px); }
-        .tc-plan p { margin: 6px 0 0; font-size: 15px; color: #C3DACD; }
-        .tc-plan .tc-btn.is-main { background: #fff; color: #006B3F; }
-        .tc-plan .tc-btn.is-main:hover { background: #E6F0EA; color: #006B3F; }
-        .tc-empty { padding: 28px; border-radius: 22px; background: #fff; border: 1px dashed #8AA99B; text-align: center; color: #557466; font-size: 14px; }
+        .tc-plan { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 26px 30px; border-radius: 24px; background: linear-gradient(90deg, #0A4A2A, #0F6A3A); color: #fff; }
+        .tc-plan h2 { margin: 0; font-size: clamp(22px, 1vw + 16px, 28px); font-weight: 800; color: #fff; }
+        .tc-plan p { margin: 6px 0 0; font-size: 15px; color: #DCEBE2; }
+        .tc-plan__btns { display: flex; flex-wrap: wrap; gap: 10px; }
+        .tc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 50px; padding: 0 22px; border-radius: 999px; font-size: 15px; font-weight: 800; white-space: nowrap; }
+        html body .tc-btn .ico { font-size: 19px !important; }
+        .tc-btn.is-main { background: #EB6E00; color: #fff !important; } .tc-btn.is-main:hover { background: #D46200; }
+        .tc-btn.is-line { border: 2px solid rgba(255,255,255,.85); color: #fff !important; } .tc-btn.is-line:hover { background: rgba(255,255,255,.1); }
+        .tc-empty { padding: 28px; border-radius: 18px; background: #F5F9F6; border: 1px dashed #8AA99B; text-align: center; color: #333333; font-size: 14px; }
 
-        @media (max-width: 1023px) {
-            .tc-hero { gap: 20px; }
-            .tc-hero > .min-w-0 { grid-template-columns: minmax(0, 1fr); }
-            .tc-hero__id, .tc-hero__txt { grid-column: 1; }
-            .tc-hero__txt .tc-desc { margin-top: 10px; }
-            .tc-sites { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 200px; }
-            .tc-cats, .tc-stays { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (max-width: 1100px) {
+            .tc-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+            .tc-intro .tc-map { grid-column: 1 / -1; }
+            .tc-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .tc-cats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+            .tc-site { flex-basis: calc((100% - 32px) / 3); }
+            .tc-thumb { flex-basis: calc((100% - 36px) / 4); }
         }
+        @media (max-width: 1023px) { .tc-stays { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 767px) {
-            .tc { padding: 16px 16px 120px; }
-            .tc-cover { border-radius: 22px; }
-            .tc-cover img { height: auto; aspect-ratio: 16 / 10; }
-            .tc-slides { height: auto; aspect-ratio: 16 / 10; }
-            .tc-slider__nav { width: 36px; height: 36px; margin-top: -18px; font-size: 17px; }
-            .tc-slider__nav.is-prev { left: 8px; } .tc-slider__nav.is-next { right: 8px; }
-            .tc-cover__empty { height: 240px; font-size: 40px; }
-            .tc-desc { font-size: 15.5px; }
-            .tc-actions .tc-btn { flex: 1 1 auto; }
-            .tc-sites { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
-            .tc-card { min-height: 230px; }
-            .tc-card.is-wide { grid-column: auto; }
-            .tc-card.is-big { grid-column: auto; grid-row: span 1; }
-            .tc-card.is-big { min-height: 320px; }
-            .tc-card.is-big .tc-card__body b { font-size: 15px; }
-            .tc-cats, .tc-stays { grid-template-columns: minmax(0, 1fr); }
-            .tc-plan { grid-template-columns: minmax(0, 1fr); padding: 22px; border-radius: 22px; }
+            .tc-wrap { padding: 0 16px; }
+            .tc-hero::before { width: 10px; }
+            .tc-slides { height: auto; aspect-ratio: 16 / 9; }
+            .tc-slide::after { display: none; }
+            .tc-strip { position: static; padding: 10px 0 12px; background: #0A4A2A; }
+            .tc-strip__in { padding: 0 16px; }
+            .tc-strip .tc-arrow { display: none; }
+            .tc-thumb { flex-basis: 42%; height: 86px; }
+            .tc-intro { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+            .tc-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .tc-quick li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+            .tc-bar { flex-direction: column; align-items: stretch; }
+            .tc-acts { justify-content: flex-end; }
+            .tc-site { flex-basis: 78%; }
+            .tc-carousel .tc-arrow { display: none; }
+            .tc-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+            .tc-stays { grid-template-columns: minmax(0, 1fr); }
+            .tc-plan { grid-template-columns: minmax(0, 1fr); padding: 22px; }
+            .tc-main { padding-bottom: 110px; }
         }
-        @media (prefers-reduced-motion: reduce) { .tc-card__img img { transition: none; } }
+        @media (prefers-reduced-motion: reduce) { .tc-slide, .tc-thumb img, .tc-site, .tc-quick a, .tc-cat { transition: none; } }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
 </head>
-<body class="text-[#0E3B2A] min-h-screen">
+<body class="dx text-[#0E3B2A] min-h-screen">
     @include('partials.page-background')
     @include('partials.public-top-nav')
 @php
     $cover = $city->cover_image ?: $city->thumbnail;
+    $banners = $city->bannerList();
+    if (! $banners && $cover) $banners = [$cover];
     $sitesCount = $sites->count();
     $accomsCount = \App\Models\Accommodation::where('city_id', $city->id)->where('is_active', 1)->count();
+    $restoCount = \App\Models\Restaurant::active()->where('city_id', $city->id)->count();
     $region = $city->district ?: $city->region_administrative;
     $sources = $city->sources ?? [];
+    $siteImg = fn ($s) => $s->media->first()?->url ?: $s->thumbnail;
+    $mapsUrl = $city->latitude && $city->longitude ? 'https://www.google.com/maps/search/?api=1&query='.$city->latitude.','.$city->longitude : null;
+    $quick = array_values(array_filter([
+        $sitesCount ? ['is-orange', '#incontournables', 'camera', __('À voir & à faire'), trans_choice(':count site|:count sites', $sitesCount)] : null,
+        ['', $accommodations->isNotEmpty() ? '#ou-dormir' : route('accommodations.index'), 'bed', __('Où dormir'), trans_choice(':count hébergement|:count hébergements', $accomsCount)],
+        ['is-green', route('restaurant.index', ['ville' => $city->id]), 'chef-hat', __('Où manger'), trans_choice(':count restaurant|:count restaurants', $restoCount)],
+        ['is-orange', route('transport-company.index'), 'bus', __('Se déplacer'), __('Transferts & locations')],
+        ['', route('events.index', ['ville' => $city->name]), 'calendar', __('Agenda'), __('Événements à venir')],
+    ]));
 @endphp
 <main class="tc">
-    <ol class="tc-crumb" aria-label="{{ __('Fil d\'Ariane') }}">
-        <li><a href="{{ route('tourist.cities') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i>{{ __('Régions') }}</a></li>
-        <li class="sep" aria-hidden="true">/</li>
-        <li aria-current="page">{{ $city->name }}</li>
-    </ol>
-
-    {{-- ══ EN-TÊTE ══ --}}
-    <header class="tc-hero">
-        <div class="min-w-0">
-            <div class="tc-hero__id"><div class="tc-pills">
-                <span class="tc-pill"><x-icon name="map-point" />{{ __('Destination') }}</span>
-                @if($city->is_featured)<span class="tc-pill is-green"><x-icon name="star" />{{ __('Destination vedette') }}</span>@endif
+    {{-- ══ HÉROS ══ --}}
+    <section class="tc-hero" aria-label="{{ __('Bannières de :c', ['c' => $city->name]) }}" @if(count($banners) > 1) data-tc-slider aria-roledescription="carrousel" @endif>
+        <div class="tc-slides">
+            @forelse($banners as $i => $b)
+                <figure class="tc-slide {{ $i === 0 ? 'is-on' : '' }}" @if(count($banners) > 1) aria-roledescription="diapositive" aria-label="{{ ($i + 1).' / '.count($banners) }}" @endif @if($i > 0) aria-hidden="true" @endif>
+                    <img src="{{ $b }}" alt="{{ __('Bannière :c', ['c' => $city->name]) }}" decoding="async" @if($i === 0) fetchpriority="high" @else loading="lazy" @endif>
+                </figure>
+            @empty
+                <div class="tc-hero__empty"><x-icon name="city" /></div>
+            @endforelse
+        </div>
+        @if(count($banners) > 1)
+            <div class="tc-dots" role="tablist" aria-label="{{ __('Choisir une bannière') }}">
+                @foreach($banners as $i => $b)
+                    <button type="button" role="tab" class="{{ $i === 0 ? 'is-on' : '' }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}" aria-label="{{ __('Bannière :n', ['n' => $i + 1]) }}" data-tc-dot="{{ $i }}"></button>
+                @endforeach
             </div>
-            <h1 class="tc-title">{{ $city->name }}</h1>
-            @if($region)<p class="tc-region"><x-icon name="map" />{{ $region }}@if($city->region_administrative && $city->district && mb_strtolower($city->region_administrative) !== mb_strtolower($city->district)) · {{ $city->region_administrative }}@endif</p>@endif</div>
-            <div class="tc-hero__txt">@if($city->description)<p class="tc-desc">{{ $city->localized('description') }}</p>@endif
-            <div class="tc-actions">
-                <a href="#incontournables" class="tc-btn is-main"><x-icon name="compass" />{{ __('Explorer les sites') }}</a>
-                @if($city->latitude && $city->longitude)
-                    <a href="https://www.google.com/maps/search/?api=1&query={{ $city->latitude }},{{ $city->longitude }}" target="_blank" rel="noopener noreferrer" class="tc-btn is-line"><x-icon name="map" />{{ __('Voir sur la carte') }}</a>
-                @endif
-                @if($city->website)
-                    <a href="{{ $city->website }}" target="_blank" rel="noopener" class="tc-btn is-line"><x-icon name="global" />{{ __('Site officiel') }}</a>
-                @endif
-            </div>
-        </div>
-        </div>
-        @php $banners = $city->bannerList(); @endphp
-        <div class="tc-cover" @if(count($banners) > 1) data-tc-slider aria-roledescription="carrousel" aria-label="{{ __('Bannières de :c', ['c' => $city->name]) }}" @endif>
-            @if(count($banners) > 1)
-                {{-- Plusieurs bannières : diaporama (défilement auto toutes les 3 s, flèches, points, glisser au doigt). --}}
-                <div class="tc-slides">
-                    @foreach($banners as $i => $b)
-                        <figure class="tc-slide {{ $i === 0 ? 'is-on' : '' }}" aria-roledescription="diapositive" aria-label="{{ ($i + 1).' / '.count($banners) }}" @if($i > 0) aria-hidden="true" @endif>
-                            <img src="{{ $b }}" alt="{{ __('Bannière :c', ['c' => $city->name]) }}" decoding="async" @if($i === 0) fetchpriority="high" @else loading="lazy" @endif>
-                        </figure>
-                    @endforeach
-                </div>
-                <button type="button" class="tc-slider__nav is-prev" data-tc-prev aria-label="{{ __('Bannière précédente') }}"><x-icon name="alt-arrow-left" /></button>
-                <button type="button" class="tc-slider__nav is-next" data-tc-next aria-label="{{ __('Bannière suivante') }}"><x-icon name="alt-arrow-right" /></button>
-                <div class="tc-slider__dots" role="tablist" aria-label="{{ __('Choisir une bannière') }}">
-                    @foreach($banners as $i => $b)
-                        <button type="button" role="tab" class="{{ $i === 0 ? 'is-on' : '' }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}" aria-label="{{ __('Bannière :n', ['n' => $i + 1]) }}" data-tc-dot="{{ $i }}"></button>
-                    @endforeach
-                </div>
-            @elseif($cover)
-                <img src="{{ $cover }}" alt="{{ __('Bannière :c', ['c' => $city->name]) }}" decoding="async" fetchpriority="high">
-            @else
-                <div class="tc-cover__empty"><x-icon name="city" /></div>
-            @endif
-        </div>
-    </header>
-
-    {{-- ══ CHIFFRES CLÉS ══ --}}
-    <ul class="ox-keys">
-        <li><x-icon name="map-point" /><span><small>{{ __('Sites touristiques') }}</small><b>{{ $sitesCount }}</b></span></li>
-        <li><x-icon name="bed" /><span><small>{{ __('Hébergements') }}</small><b>{{ $accomsCount }}</b></span></li>
-        <li><x-icon name="widget" /><span><small>{{ __('Catégories') }}</small><b>{{ $categories->count() }}</b></span></li>
-        @if($city->district)<li><x-icon name="flag" /><span><small>{{ __('District') }}</small><b>{{ $city->district }}</b></span></li>@endif
-    </ul>
-
-    <nav class="ox-tabs" data-ox-tabs aria-label="{{ __('Sections de la page') }}">
-        @if($sites->isNotEmpty())<a href="#incontournables">{{ __('Incontournables') }}</a>@endif
-        <a href="#categories">{{ __('Catégories') }}</a>
-        @if($accommodations->isNotEmpty())<a href="#ou-dormir">{{ __('Où dormir') }}</a>@endif
-        <a href="#preparer">{{ __('Préparer') }}</a>
-    </nav>
-
-    <div class="tc-main">
-        {{-- ══ INCONTOURNABLES ══ --}}
+        @endif
         @if($sites->isNotEmpty())
-            <section class="ox-sec tc-sec" id="incontournables">
-                <div class="tc-head"><div><p class="tc-label">{{ __('À voir') }}</p><h2 class="tc-h2">{{ __('Les incontournables de :c', ['c' => $city->name]) }}</h2></div></div>
-                <div class="tc-sites">
-                    @foreach($sites as $site)
-                        @php
-                            $img = $site->media->first()?->url ?: $site->thumbnail;
-                            $col = $site->category?->color ?: '#EB6E00';
-                        @endphp
-                        <a href="{{ route('tourist.site', $site->slug) }}" class="tc-card {{ $loop->first ? 'is-big' : '' }} {{ $loop->last && ! $loop->first && ($loop->count - 1) % 2 === 1 ? 'is-wide' : '' }}">
-                            <span class="tc-card__img">
-                                <span class="tc-card__ph" style="background: {{ $col }}1a; color: {{ $col }}"><i class="{{ $site->category?->icon ?: 'fas fa-landmark' }}" aria-hidden="true"></i></span>
-                                @if($img)
-                                    <img src="{{ $img }}" alt="{{ $site->name }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async" onerror="this.remove()" style="position:relative">
-                                @endif
-                            </span>
-                            @if($site->is_featured)<span class="tc-card__star"><x-icon name="star" />{{ __('Incontournable') }}</span>@endif
-                            <span class="tc-card__body">
-                                @if($site->category)<small>{{ $site->category->name }}</small>@endif
-                                <b>{{ $site->name }}</b>
-                                @if($loop->first && $site->short_description)<p>{{ $site->short_description }}</p>@endif
-                            </span>
-                        </a>
-                    @endforeach
+            <div class="tc-strip">
+                <div class="tc-strip__in" data-tc-scroller>
+                    @if($sites->count() > 5)<button type="button" class="tc-arrow is-prev" data-dir="-1" aria-label="{{ __('Précédent') }}"><x-icon name="alt-arrow-left" /></button>@endif
+                    <div class="tc-strip__row" data-row>
+                        @foreach($sites as $site)
+                            @php $img = $siteImg($site); @endphp
+                            <a href="{{ route('tourist.site', $site->slug) }}" class="tc-thumb">
+                                @if($img)<img src="{{ $img }}" alt="" loading="lazy" decoding="async" onerror="this.remove()">@else<span class="tc-thumb__ph"><i class="{{ $site->category?->icon ?: 'fas fa-landmark' }}" aria-hidden="true"></i></span>@endif
+                                <span>{{ $site->name }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                    @if($sites->count() > 5)<button type="button" class="tc-arrow is-next" data-dir="1" aria-label="{{ __('Suivant') }}"><x-icon name="alt-arrow-right" /></button>@endif
                 </div>
-            </section>
-        @endif
-
-        {{-- ══ CATÉGORIES ══ --}}
-        <section class="ox-sec tc-sec" id="categories">
-            <div class="tc-head"><div><p class="tc-label">{{ __('Par thème') }}</p><h2 class="tc-h2">{{ __('Catégories touristiques') }}</h2></div></div>
-            @if($categories->isEmpty())
-                <p class="tc-empty">{{ __('Aucune catégorie touristique disponible pour') }} {{ $city->name }}.</p>
-            @else
-                <div class="tc-cats">
-                    @foreach($categories as $cat)
-                        @php $col = $cat->color ?: '#EB6E00'; @endphp
-                        <a href="{{ route('tourist.category', [$city->slug, $cat->slug]) }}" class="tc-cat">
-                            <span class="tc-cat__ic" style="background: {{ $col }}1f; color: {{ $col }}">
-                                @if($cat->icon_image_url)<img src="{{ $cat->icon_image_url }}" alt="">@else<i class="{{ $cat->icon ?: 'fas fa-tag' }}" aria-hidden="true"></i>@endif
-                            </span>
-                            <span class="tc-cat__body">
-                                <b>{{ $cat->name }}</b>
-                                <span class="tc-cat__count">
-                                    @if($cat->sites_count > 0)<span><x-icon name="map-point" />{{ $cat->sites_count }} {{ $cat->sites_count > 1 ? __('sites') : __('site') }}</span>@endif
-                                    @if(($cat->accoms_count ?? 0) > 0)<span><x-icon name="bed" />{{ $cat->accoms_count }} {{ $cat->accoms_count > 1 ? __('hébergements') : __('hébergement') }}</span>@endif
-                                </span>
-                                @if($cat->description)<p>{{ $cat->description }}</p>@endif
-                            </span>
-                            <span class="tc-cat__go" aria-hidden="true"><x-icon name="alt-arrow-right" /></span>
-                        </a>
-                    @endforeach
-                </div>
-            @endif
-        </section>
-
-        {{-- ══ OÙ DORMIR ══ --}}
-        @if($accommodations->isNotEmpty())
-            <section class="ox-sec tc-sec" id="ou-dormir">
-                <div class="tc-head">
-                    <div><p class="tc-label">{{ __('Séjourner') }}</p><h2 class="tc-h2">{{ __('Où dormir à :c', ['c' => $city->name]) }}</h2></div>
-                    @if($accomsCount > $accommodations->count())<a href="{{ route('accommodations.index') }}" class="tc-more">{{ __('Tout voir') }}<x-icon name="alt-arrow-right" /></a>@endif
-                </div>
-                <div class="tc-stays">
-                    @foreach($accommodations as $acc)
-                        @include('partials.home-sector-card', ['it' => \App\Support\HomeSectorShowcase::card($acc, 'hotels')])
-                    @endforeach
-                </div>
-            </section>
-        @endif
-
-        {{-- ══ PRÉPARER ══ --}}
-        <section class="tc-plan tc-sec" id="preparer">
-            <div>
-                <h2>{{ __('Envie de découvrir :c ?', ['c' => $city->name]) }}</h2>
-                <p>{{ __('Composez votre séjour jour par jour : sites, hébergements et budget.') }}</p>
             </div>
-            <a href="{{ route('trip.create') }}" class="tc-btn is-main" id="reserver"><x-icon name="route" />{{ __('Planifier mon séjour') }}</a>
-        </section>
+        @endif
+    </section>
+
+    <div class="tc-wrap">
+        {{-- ══ PRÉSENTATION ══ --}}
+        <header class="tc-intro">
+            <div>
+                <div class="tc-pills">
+                    <a href="{{ route('tourist.cities') }}">{{ __('Côte d\'Ivoire') }}</a>
+                    <a href="{{ route('tourist.cities') }}">{{ __('Destinations & villes') }}</a>
+                    @if($city->is_featured)<span class="is-star"><x-icon name="map-point" />{{ __('Destination phare') }}</span>@endif
+                </div>
+                <h1 class="tc-title">{{ $city->name }}</h1>
+                @if($region)<p class="tc-region"><x-icon name="map-point" />{{ $region }}@if($city->region_administrative && $city->district && mb_strtolower($city->region_administrative) !== mb_strtolower($city->district)), {{ $city->region_administrative }}@endif</p>@endif
+            </div>
+            <div>@if($city->description)<p class="tc-desc">{{ $city->localized('description') }}</p>@endif</div>
+            @if($mapsUrl)
+                <a href="{{ $mapsUrl }}" target="_blank" rel="noopener noreferrer" class="tc-map" @if($cover) style="background-image:url('{{ $city->thumbnail ?: $cover }}')" @endif>
+                    <span class="tc-map__row"><span class="tc-map__go"><x-icon name="map" /></span><span><b>{{ __('Découvrir :c sur la carte', ['c' => $city->name]) }}</b><small>Google Maps</small></span></span>
+                </a>
+            @elseif($city->website)
+                <a href="{{ $city->website }}" target="_blank" rel="noopener" class="tc-map"><span class="tc-map__row"><span class="tc-map__go"><x-icon name="global" /></span><span><b>{{ __('Site officiel') }}</b></span></span></a>
+            @endif
+        </header>
+
+        {{-- ══ RACCOURCIS ══ --}}
+        <ul class="tc-quick">
+            @foreach($quick as $q)
+                <li class="{{ $q[0] }}"><a href="{{ $q[1] }}"><x-icon name="{{ $q[2] }}" /><span><b>{{ $q[3] }}</b>{{ $q[4] }}</span></a></li>
+            @endforeach
+        </ul>
+
+        <div class="tc-bar">
+            <nav class="tc-tabs" data-ox-tabs aria-label="{{ __('Sections de la page') }}">
+                @if($sites->isNotEmpty())<a href="#incontournables"><x-icon name="widget" />{{ __('Incontournables') }}</a>@endif
+                <a href="#categories"><x-icon name="list" />{{ __('Catégories') }}</a>
+                @if($accommodations->isNotEmpty())<a href="#ou-dormir"><x-icon name="bed" />{{ __('Où dormir') }}</a>@endif
+                <a href="#preparer"><x-icon name="info-circle" />{{ __('Pratique') }}</a>
+            </nav>
+            <div class="tc-acts">
+                @if($mapsUrl)<a href="{{ $mapsUrl }}" target="_blank" rel="noopener noreferrer" class="tc-act is-orange"><x-icon name="map" />{{ __('Voir sur la carte') }}</a>@endif
+                <button type="button" class="tc-act" data-place-share="{{ url()->current() }}" data-place-title="{{ $city->name }}"><x-icon name="share" />{{ __('Partager') }}</button>
+            </div>
+        </div>
+
+        <div class="tc-main">
+            {{-- ══ INCONTOURNABLES ══ --}}
+            @if($sites->isNotEmpty())
+                <section class="tc-sec" id="incontournables">
+                    <div class="tc-head"><h2 class="tc-h2">{{ __('Les incontournables de :c', ['c' => $city->name]) }}</h2></div>
+                    <div class="tc-carousel" data-tc-scroller>
+                        @if($sites->count() > 4)<button type="button" class="tc-arrow is-prev" data-dir="-1" aria-label="{{ __('Précédent') }}"><x-icon name="alt-arrow-left" /></button>@endif
+                        <div class="tc-sites" data-row>
+                            @foreach($sites as $site)
+                                @php $img = $siteImg($site); $col = $site->category?->color ?: '#EB6E00'; @endphp
+                                <a href="{{ route('tourist.site', $site->slug) }}" class="tc-site">
+                                    <span class="tc-site__img">
+                                        <span class="tc-site__ph" style="background: {{ $col }}1a; color: {{ $col }}"><i class="{{ $site->category?->icon ?: 'fas fa-landmark' }}" aria-hidden="true"></i></span>
+                                        @if($img)<img src="{{ $img }}" alt="{{ $site->name }}" loading="lazy" decoding="async" onerror="this.remove()">@endif
+                                        @if($site->is_featured)<span class="tc-site__star"><x-icon name="star" />{{ __('Incontournable') }}</span>@endif
+                                    </span>
+                                    <span class="tc-site__body">
+                                        @if($site->category)<small>{{ $site->category->name }}</small>@endif
+                                        <b>{{ $site->name }}</b>
+                                        @if($site->short_description)<p>{{ $site->short_description }}</p>@endif
+                                    </span>
+                                </a>
+                            @endforeach
+                        </div>
+                        @if($sites->count() > 4)<button type="button" class="tc-arrow is-next" data-dir="1" aria-label="{{ __('Suivant') }}"><x-icon name="alt-arrow-right" /></button>@endif
+                    </div>
+                </section>
+            @endif
+
+            {{-- ══ CATÉGORIES ══ --}}
+            <section class="tc-sec" id="categories">
+                <div class="tc-head"><h2 class="tc-h2">{{ __('Catégories touristiques') }}</h2></div>
+                @if($categories->isEmpty())
+                    <p class="tc-empty">{{ __('Aucune catégorie touristique disponible pour') }} {{ $city->name }}.</p>
+                @else
+                    <div class="tc-cats">
+                        @foreach($categories as $cat)
+                            @php $col = $cat->color ?: '#EB6E00'; $n = $cat->sites_count + ($cat->accoms_count ?? 0); @endphp
+                            <a href="{{ route('tourist.category', [$city->slug, $cat->slug]) }}" class="tc-cat" style="background: {{ $col }}14; border: 1px solid {{ $col }}26">
+                                <span class="tc-cat__ic" style="color: {{ $col }}">@if($cat->icon_image_url)<img src="{{ $cat->icon_image_url }}" alt="">@else<i class="{{ $cat->icon ?: 'fas fa-tag' }}" aria-hidden="true"></i>@endif</span>
+                                <b>{{ $cat->name }}</b>
+                                @if($n)<small>{{ trans_choice(':count adresse|:count adresses', $n) }}</small>@endif
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+
+            {{-- ══ OÙ DORMIR ══ --}}
+            @if($accommodations->isNotEmpty())
+                <section class="tc-sec" id="ou-dormir">
+                    <div class="tc-head">
+                        <h2 class="tc-h2">{{ __('Où dormir à :c', ['c' => $city->name]) }}</h2>
+                        <a href="{{ route('accommodations.index') }}" class="tc-more">{{ __('Voir tous les hébergements') }}<x-icon name="arrow-right" /></a>
+                    </div>
+                    <div class="tc-stays">
+                        @foreach($accommodations as $acc)
+                            @include('partials.home-sector-card', ['it' => \App\Support\HomeSectorShowcase::card($acc, 'hotels')])
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
+            {{-- ══ PRATIQUE ══ --}}
+            <section class="tc-plan tc-sec" id="preparer">
+                <div>
+                    <h2>{{ __('Envie de découvrir :c ?', ['c' => $city->name]) }}</h2>
+                    <p>{{ __('Composez votre séjour jour par jour : sites, hébergements et budget.') }}</p>
+                </div>
+                <div class="tc-plan__btns">
+                    <a href="{{ route('trip.create') }}" class="tc-btn is-main" id="reserver"><x-icon name="route" />{{ __('Planifier mon séjour') }}</a>
+                    @if($city->website)<a href="{{ $city->website }}" target="_blank" rel="noopener" class="tc-btn is-line"><x-icon name="global" />{{ __('Site officiel') }}</a>@endif
+                </div>
+            </section>
+        </div>
     </div>
 </main>
 
@@ -315,8 +365,8 @@
 @include('partials.homepage-footer')
 @include('partials.place-card-script')
 <script>
-/* Diaporama des bannières de la ville : défilement automatique (pause au survol, au focus et si l'onglet est caché ;
-   désactivé si l'utilisateur limite les animations), flèches, points, glisser au doigt, flèches du clavier. */
+/* Diaporama des bannières : défilement automatique (pause si l'onglet est caché ; désactivé si l'utilisateur
+   limite les animations), points, glisser au doigt. */
 (function () {
     var root = document.querySelector('[data-tc-slider]');
     if (!root) return;
@@ -327,17 +377,21 @@
         slides.forEach(function (s, k) { s.classList.toggle('is-on', k === i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
         dots.forEach(function (d, k) { d.classList.toggle('is-on', k === i); d.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
     }
-    function play() { stop(); if (!reduce) timer = setInterval(function () { if (!document.hidden) go(i + 1); }, 3000); }
+    function play() { stop(); if (!reduce) timer = setInterval(function () { if (!document.hidden) go(i + 1); }, 4000); }
     function stop() { if (timer) clearInterval(timer); timer = null; }
-    root.querySelector('[data-tc-prev]').addEventListener('click', function () { go(i - 1); play(); });
-    root.querySelector('[data-tc-next]').addEventListener('click', function () { go(i + 1); play(); });
     dots.forEach(function (d) { d.addEventListener('click', function () { go(+d.dataset.tcDot); play(); }); });
-    root.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { go(i - 1); play(); } if (e.key === 'ArrowRight') { go(i + 1); play(); } });
-    var x0 = null;
-    root.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; stop(); }, { passive: true });
-    root.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; play(); });
+    var x0 = null, box = root.querySelector('.tc-slides');
+    box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; stop(); }, { passive: true });
+    box.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; play(); });
     play();
 })();
+/* Rangées défilantes (vignettes du héros, incontournables) : flèches = une « page » de cartes. */
+document.querySelectorAll('[data-tc-scroller]').forEach(function (s) {
+    var row = s.querySelector('[data-row]');
+    s.querySelectorAll('.tc-arrow').forEach(function (b) {
+        b.addEventListener('click', function () { row.scrollBy({ left: (+b.dataset.dir) * row.clientWidth * 0.9, behavior: 'smooth' }); });
+    });
+});
 </script>
 </body>
 </html>

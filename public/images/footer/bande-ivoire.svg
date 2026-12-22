@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2030 140" preserveAspectRatio="xMidYMax slice" role="presentation">
+  <!-- Bande décorative de bas de page : chevrons tricolores + silhouette d'Abidjan (charte « Le Joyau »). -->
+  <defs>
+    <pattern id="win" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect x="4" y="4" width="5" height="5" fill="#fff"/>
+    </pattern>
+    <clipPath id="chev"><rect x="0" y="72" width="1010" height="48"/></clipPath>
+    <linearGradient id="og" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#EB6E00"/>
+      <stop offset=".6" stop-color="#EB6E00"/>
+      <stop offset=".63" stop-color="#006B3F"/>
+      <stop offset="1" stop-color="#006B3F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Chevrons (orange puis vert) -->
+  <g clip-path="url(#chev)" fill="none" stroke="url(#og)" stroke-width="11" stroke-linejoin="miter">
+    <path d="M-60 120 L0 72 L60 120 L120 72 L180 120 L240 72 L300 120 L360 72 L420 120 L480 72 L540 120 L600 72 L660 120 L720 72 L780 120 L840 72 L900 120 L960 72 L1020 120 L1080 72"/>
+    <path d="M-60 150 L0 102 L60 150 L120 102 L180 150 L240 102 L300 150 L360 102 L420 150 L480 102 L540 150 L600 102 L660 150 L720 102 L780 150 L840 102 L900 150 L960 102 L1020 150 L1080 102"/>
+    <path d="M-60 90 L0 42 L60 90 L120 42 L180 90 L240 42 L300 90 L360 42 L420 90 L480 42 L540 90 L600 42 L660 90 L720 42 L780 90 L840 42 L900 90 L960 42 L1020 90 L1080 42"/>
+  </g>
+  <!-- Biseau de fin des chevrons -->
+  <path d="M1010 72 L1050 120 L1010 120 Z" fill="#006B3F"/>
+
+  <!-- Ligne de base -->
+  <rect x="0" y="126" width="2030" height="7" fill="#EB6E00"/>
+  <rect x="610" y="126" width="400" height="7" fill="#006B3F"/>
+
+  <!-- Silhouette d'Abidjan -->
+  <g fill="#EB6E00">
+    <!-- Végétation basse -->
+    <path d="M1040 122 q10 -16 24 -8 q8 -14 24 -4 q12 -6 18 4 q14 -10 26 2 L1132 122 Z"/>
+    <path d="M1300 122 q10 -14 24 -6 q12 -12 26 0 q10 -6 18 6 Z"/>
+    <path d="M1700 122 q12 -16 28 -6 q12 -10 26 2 q8 -4 16 4 Z"/>
+    <path d="M1930 122 q12 -12 26 -4 q10 -8 24 0 q10 -4 20 4 Z"/>
+
+    <!-- Immeubles -->
+    <rect x="1112" y="90" width="34" height="32"/>
+    <rect x="1160" y="62" width="40" height="60"/>
+    <rect x="1214" y="84" width="40" height="38"/>
+    <rect x="1272" y="54" width="36" height="68"/>
+    <rect x="1322" y="74" width="38" height="48"/>
+    <rect x="1366" y="92" width="26" height="30"/>
+    <rect x="1394" y="52" width="40" height="70"/>
+    <rect x="1440" y="88" width="36" height="34"/>
+    <rect x="1530" y="94" width="40" height="28"/>
+    <rect x="1582" y="62" width="40" height="60"/>
+    <rect x="1640" y="84" width="40" height="38"/>
+    <!-- Tour (pyramide de la tour BICICI / antenne) -->
+    <path d="M1488 122 L1498 40 L1500 22 L1502 40 L1512 122 Z"/>
+    <rect x="1493" y="32" width="14" height="10"/>
+    <rect x="1498.5" y="8" width="3" height="18"/>
+
+    <!-- Pont à haubans -->
+    <rect x="1756" y="108" width="210" height="6"/>
+    <rect x="1853" y="38" width="12" height="88"/>
+    <rect x="1851" y="34" width="16" height="6"/>
+  </g>
+  <!-- Fenêtres -->
+  <g fill="url(#win)">
+    <rect x="1112" y="90" width="34" height="28"/>
+    <rect x="1160" y="62" width="40" height="56"/>
+    <rect x="1214" y="84" width="40" height="34"/>
+    <rect x="1272" y="54" width="36" height="64"/>
+    <rect x="1322" y="74" width="38" height="44"/>
+    <rect x="1394" y="52" width="40" height="66"/>
+    <rect x="1440" y="88" width="36" height="30"/>
+    <rect x="1530" y="94" width="40" height="24"/>
+    <rect x="1582" y="62" width="40" height="56"/>
+    <rect x="1640" y="84" width="40" height="34"/>
+  </g>
+  <!-- Haubans -->
+  <g stroke="#EB6E00" stroke-width="2.4" fill="none">
+    <path d="M1859 42 L1766 109 M1859 50 L1786 109 M1859 58 L1806 109 M1859 66 L1826 109"/>
+    <path d="M1859 42 L1956 109 M1859 50 L1936 109 M1859 58 L1916 109 M1859 66 L1896 109"/>
+  </g>
+
+  <!-- Palmiers -->
+  <g fill="#EB6E00">
+    <path d="M1916 124 C1918 104 1922 88 1930 72 L1934 74 C1927 90 1923 106 1922 124 Z"/>
+    <path d="M1931 72 C1920 64 1906 64 1896 72 C1908 70 1920 72 1931 76 Z"/>
+    <path d="M1931 72 C1926 60 1914 54 1902 56 C1914 60 1924 66 1930 76 Z"/>
+    <path d="M1931 72 C1938 60 1950 56 1962 60 C1950 62 1940 68 1933 76 Z"/>
+    <path d="M1931 72 C1944 66 1958 70 1966 80 C1954 74 1942 74 1932 76 Z"/>
+    <path d="M1931 72 C1932 62 1930 54 1924 48 C1934 54 1936 64 1934 74 Z"/>
+
+    <path d="M1960 124 C1962 98 1968 76 1980 56 L1985 58 C1974 78 1968 100 1967 124 Z"/>
+    <path d="M1982 56 C1968 46 1950 46 1938 56 C1952 54 1968 56 1982 61 Z"/>
+    <path d="M1982 56 C1976 42 1962 34 1946 36 C1962 40 1974 48 1981 60 Z"/>
+    <path d="M1982 56 C1990 42 2004 36 2020 40 C2006 44 1994 50 1985 60 Z"/>
+    <path d="M1982 56 C1998 48 2014 54 2024 66 C2010 58 1996 58 1984 61 Z"/>
+    <path d="M1982 56 C1984 44 1980 34 1972 28 C1986 34 1988 46 1986 58 Z"/>
+  </g>
+</svg>

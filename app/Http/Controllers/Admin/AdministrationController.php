@@ -627,7 +627,7 @@ class AdministrationController extends Controller
         $social = SiteSocialSetting::singleton();
 
         $request->merge($this->emptyStringsToNull($request->only([
-            'facebook_url', 'twitter_url', 'linkedin_url', 'instagram_url', 'youtube_url', 'whatsapp_phone',
+            'facebook_url', 'twitter_url', 'linkedin_url', 'instagram_url', 'youtube_url', 'tiktok_url', 'whatsapp_phone',
         ])));
 
         $validated = $request->validate([
@@ -636,6 +636,7 @@ class AdministrationController extends Controller
             'linkedin_url' => ['nullable', 'string', 'max:500', 'url'],
             'instagram_url' => ['nullable', 'string', 'max:500', 'url'],
             'youtube_url' => ['nullable', 'string', 'max:500', 'url'],
+            'tiktok_url' => ['nullable', 'string', 'max:500', 'url'],
             'whatsapp_phone' => ['nullable', 'string', 'max:64', 'regex:/^\+?[0-9][0-9\s\-]{5,62}$/'],
         ]);
 

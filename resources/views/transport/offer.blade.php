@@ -33,6 +33,156 @@
     @include('partials.booking-page-theme')
     @include('partials.offer-page-theme')
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
+    <style>
+        /* ═══ Fiche offre de transport (maquette « Transfert aéroport ») ═══ */
+        body.dx { background: #FFFFFF; }
+        .tr { position: relative; font-family: 'Montserrat', sans-serif; color: #111111; }
+        .tr * { box-sizing: border-box; }
+        /* Icônes nues dans ce bloc (la règle générale du site les met sinon dans une pastille). */
+        html body .tr i.ico, html body .tr i[class*="fa-"] { width: auto !important; height: auto !important; min-width: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: inherit; }
+        html body .tr .ico > svg { width: 1.15em !important; height: 1.15em !important; }
+        .tr-crumb svg { display: block; width: 17px; height: 17px; }
+
+        /* Héros */
+        .tr-hero { position: relative; overflow: hidden; min-height: 390px; background: linear-gradient(90deg, #0A4A2A 0%, #006B3F 60%); color: #fff; }
+        .tr-hero.is-plain { min-height: 0; }
+        .tr-hero__photo { position: absolute; top: 0; right: 0; bottom: 0; left: 36%; background-size: cover; background-position: center; }
+        .tr-hero__photo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #04532F 0%, rgba(4,83,47,.85) 10%, rgba(4,83,47,.3) 26%, rgba(4,83,47,0) 42%); }
+        .tr-hero__in { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 16px 32px 96px; }
+        .tr-hero__txt { max-width: 620px; }
+        .tr-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin: 0; padding: 0; list-style: none; font-size: 14px; font-weight: 600; }
+        .tr-crumb a { color: #fff !important; } .tr-crumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .tr-crumb li + li::before { content: '›'; margin-right: 9px; font-size: 17px; opacity: .9; }
+        .tr-badge { display: inline-flex; align-items: center; gap: 9px; height: 34px; margin-top: 18px; padding: 0 16px; border-radius: 999px; background: #EB6E00; color: #fff; font-size: 14px; font-weight: 800; text-transform: uppercase; }
+        html body .tr-badge .ico { font-size: 19px !important; }
+        .tr-title { margin: 12px 0 0; font-size: clamp(36px, 2.8vw + 16px, 58px); font-weight: 900; line-height: 1.04; letter-spacing: -.015em; color: #fff !important; }
+        .tr-title em { font-style: normal; color: #EB6E00 !important; white-space: nowrap; }
+        .tr-lead { max-width: 46ch; margin: 14px 0 0; font-size: 18px; line-height: 1.4; color: #fff !important; }
+        .tr-where { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 0; margin: 16px 0 0; font-size: 16px; font-weight: 700; }
+        .tr-where > * { display: inline-flex; align-items: center; gap: 9px; color: #fff !important; }
+        .tr-where > * + * { margin-left: 16px; padding-left: 16px; border-left: 1.5px solid rgba(255,255,255,.55); }
+        .tr-where a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        html body .tr-where .ico { font-size: 20px !important; color: #F4B860; }
+        .tr-acts { position: absolute; z-index: 2; top: 16px; right: max(32px, calc(50% - 608px)); display: flex; gap: 12px; }
+        .tr-round { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border: 0; border-radius: 50%; background: #fff; color: #111111 !important; box-shadow: 0 8px 20px -8px rgba(0,0,0,.45); cursor: pointer; }
+        html body .tr-round .ico { font-size: 21px !important; }
+
+        .tr-wrap { position: relative; max-width: 1280px; margin: 0 auto; padding: 0 32px 56px; }
+
+        /* Bandeau d'infos clés, à cheval sur le héros */
+        .tr-keys { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: -62px 0 0; padding: 10px; list-style: none; border-radius: 22px; background: #fff; box-shadow: 0 18px 40px -22px rgba(17,17,17,.5); }
+        .tr-keys li { display: flex; align-items: center; gap: 14px; min-height: 70px; padding: 10px 16px; border-radius: 16px; background: #F5F9F6; border: 1px solid #E1ECE5; font-size: 14.5px; line-height: 1.25; color: #111111; }
+        .tr-keys li span { display: flex; flex-direction: column; }
+        .tr-keys li b { font-weight: 800; }
+        html body .tr-keys li .ico { font-size: 28px !important; color: #006B3F; }
+        .tr-keys li.is-orange { background: #EB6E00; border-color: #EB6E00; color: #fff; }
+        .tr-keys li.is-green { background: #006B3F; border-color: #006B3F; color: #fff; }
+        html body .tr-keys li.is-orange .ico, html body .tr-keys li.is-green .ico { color: #fff; }
+
+        /* Onglets */
+        .tr-tabs { display: flex; gap: 4px; margin: 18px 0 0; padding: 6px; overflow-x: auto; scrollbar-width: none; border-radius: 16px; background: #fff; border: 1px solid #ECE7DE; box-shadow: 0 10px 26px -20px rgba(17,17,17,.45); }
+        .tr-tabs::-webkit-scrollbar { display: none; }
+        .tr-tabs a { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 46px; padding: 0 18px; border-radius: 12px; font-size: 15px; font-weight: 700; color: #111111 !important; white-space: nowrap; }
+        html body .tr-tabs a .ico { font-size: 22px !important; color: #006B3F; }
+        .tr-tabs a:hover { background: #F0F6F2; }
+        .tr-tabs a.is-active { background: #006B3F; color: #fff !important; }
+        html body .tr-tabs a.is-active .ico { color: #fff; }
+        .tr-tabs a:focus-visible, .tr-zone:focus-visible, .tr-other:focus-visible, .tr-round:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
+
+        /* Colonnes */
+        .tr-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 36px; align-items: start; margin-top: 28px; }
+        .tr-main { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
+        .tr-sec { scroll-margin-top: 150px; }
+        .tr-h2 { position: relative; margin: 0 0 18px; padding-bottom: 10px; font-size: 30px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; color: #006B3F; }
+        .tr-h2 small { font-size: 18px; font-weight: 700; }
+        .tr-h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 5px; border-radius: 3px; background: #EB6E00; }
+
+        .tr-hl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin: 0; padding: 0; list-style: none; }
+        .tr-hl li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 14px; align-items: start; }
+        .tr-hl__ico { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 12px; background: #FFF1E2; color: #EB6E00; }
+        html body .tr-hl__ico .ico { font-size: 24px !important; }
+        .tr-hl b { display: block; font-size: 16.5px; font-weight: 800; color: #111111; }
+        .tr-hl small { display: block; margin-top: 2px; font-size: 14.5px; line-height: 1.4; color: #333333; }
+
+        .tr-route { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-radius: 16px; background: linear-gradient(90deg, #0A4A2A, #0F6A3A); color: #fff; }
+        .tr-route__ico { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.14); }
+        html body .tr-route__ico .ico { font-size: 24px !important; }
+        .tr-route b { display: block; font-size: 18px; font-weight: 800; }
+        .tr-route small { display: block; font-size: 13.5px; opacity: .92; }
+        .tr-zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+        .tr-zone { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 8px 16px; border: 1px solid #ECE7DE; border-radius: 14px; background: #fff; box-shadow: 0 8px 20px -18px rgba(17,17,17,.6); text-align: left; cursor: pointer; transition: border-color .2s ease; }
+        .tr-zone:hover, .tr-zone.is-on { border-color: #EB6E00; }
+        .tr-zone.is-on { background: #FFF6EC; }
+        html body .tr-zone .ico { font-size: 19px !important; color: #EB6E00; }
+        .tr-zone span { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; color: #111111; }
+        .tr-zone b { font-size: 15.5px; font-weight: 800; color: #EB6E00; white-space: nowrap; }
+
+        .tr-opts { margin: 0; padding: 6px 18px; list-style: none; border: 1px solid #ECE7DE; border-radius: 18px; background: #fff; box-shadow: 0 10px 26px -22px rgba(17,17,17,.5); }
+        .tr-opts li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 10px 0; }
+        .tr-opts li + li { border-top: 1px solid #EFEBE3; }
+        .tr-opts__ico { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #FFF1E2; color: #EB6E00; }
+        html body .tr-opts__ico .ico { font-size: 21px !important; }
+        .tr-opts span { font-size: 16px; font-weight: 700; color: #111111; }
+        .tr-opts b { font-size: 16.5px; font-weight: 800; color: #111111; white-space: nowrap; }
+        .tr-opts b small { font-size: 13px; font-weight: 500; color: #333333; }
+
+        .tr-others { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .tr-other { position: relative; display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 8px; border-radius: 18px; background: #fff; border: 1px solid #ECE7DE; box-shadow: 0 12px 30px -22px rgba(17,17,17,.5); color: #111111 !important; transition: transform .2s ease; }
+        .tr-other:hover { transform: translateY(-2px); }
+        .tr-other__img { display: flex; align-items: center; justify-content: center; min-height: 116px; overflow: hidden; border-radius: 12px; background: linear-gradient(135deg, #0A4A2A, #0F6A3A); color: #fff; }
+        .tr-other__img img { width: 100%; height: 100%; object-fit: cover; }
+        html body .tr-other__img i { font-size: 34px !important; }
+        .tr-other__body { display: flex; flex-direction: column; min-width: 0; padding: 6px 52px 6px 0; }
+        .tr-other__body b { font-size: 17px; font-weight: 800; line-height: 1.2; }
+        .tr-other__body small { margin-top: 4px; font-size: 13.5px; color: #333333; }
+        .tr-other__price { white-space: nowrap; margin-top: auto; padding-top: 8px; font-size: 21px; font-weight: 900; color: #EB6E00; }
+        .tr-other__price small { font-size: 14px; font-weight: 700; color: #EB6E00; }
+        .tr-other__go { position: absolute; right: 14px; bottom: 14px; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; background: #EB6E00; color: #fff; }
+        html body .tr-other__go .ico { font-size: 20px !important; }
+
+        /* Carte de réservation */
+        .tr-side { display: flex; flex-direction: column; gap: 18px; }
+        .tr .tr-book { padding: 0 !important; overflow: hidden; border: 1px solid #ECE7DE !important; border-radius: 24px !important; background: #fff !important; box-shadow: 0 22px 44px -26px rgba(17,17,17,.45) !important; }
+        .tr-book__head { display: flex; align-items: center; gap: 14px; margin: 0; padding: 20px 24px; border-radius: 0 0 22px 22px; background: linear-gradient(90deg, #0A4A2A, #0F6A3A); color: #fff; font-size: 21px; font-weight: 800; line-height: 1.2; }
+        html body .tr-book__head .ico { font-size: 30px !important; }
+        .tr-book__price { padding: 16px 24px 0; }
+        .tr-book__price small { display: block; font-size: 15px; font-weight: 600; color: #333333; }
+        .tr-book__price b { display: block; font-size: 36px; font-weight: 900; line-height: 1.1; color: #EB6E00; }
+        .tr .tr-book .ox-card__body { padding: 10px 24px 22px !important; }
+        .tr .tr-book .tp-submit { display: flex; width: 100%; height: 56px; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; background: #EB6E00 !important; color: #fff !important; font-size: 18px; font-weight: 800; box-shadow: 0 12px 24px -14px rgba(235,110,0,.95); }
+        .tr .tr-book .tp-submit:hover { background: #D46200 !important; }
+        .tr-trust { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; padding: 0 24px 22px; }
+        .tr-trust p { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border-radius: 14px; background: #F5F9F6; font-size: 13px; font-weight: 700; line-height: 1.25; color: #111111; }
+        html body .tr-trust .ico { font-size: 24px !important; color: #006B3F; }
+        .tr-why { padding: 20px 22px; border-radius: 20px; background: #F2F8F4; border: 1px solid #E1ECE5; }
+        .tr-why h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 20px; font-weight: 800; color: #006B3F; }
+        html body .tr-why h3 .ico { font-size: 24px !important; color: #EB6E00; }
+        .tr-why ul { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+        .tr-why li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.35; color: #333333; }
+        .tr-why__tick { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: #1E9C55; color: #fff; }
+
+        @media (max-width: 1100px) { .tr-grid { grid-template-columns: minmax(0, 1fr) 340px; gap: 26px; } .tr-others { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 1023px) { .tr-grid { grid-template-columns: minmax(0, 1fr); } .tr-side { max-width: 560px; } }
+        @media (max-width: 760px) {
+            .tr-hero { min-height: 0; }
+            .tr-hero__photo { left: 0; }
+            .tr-hero__photo::before { background: linear-gradient(0deg, rgba(4,83,47,.97) 40%, rgba(4,83,47,.55) 72%, rgba(4,83,47,.25)); }
+            .tr-hero__in { padding: 76px 18px 90px; }
+            .tr-acts { top: 14px; right: 18px; } .tr-round { width: 44px; height: 44px; }
+            .tr-lead { font-size: 16px; }
+            .tr-where { font-size: 14.5px; }
+            .tr-wrap { padding: 0 16px 48px; }
+            .tr-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: -58px; padding: 8px; }
+            .tr-keys li { min-height: 60px; gap: 10px; padding: 8px 12px; font-size: 13px; }
+            html body .tr-keys li .ico { font-size: 24px !important; }
+            .tr-tabs a { flex: none; }
+            .tr-h2 { font-size: 25px; }
+            .tr-hl, .tr-zones { grid-template-columns: minmax(0, 1fr); }
+            .tr-other { grid-template-columns: 96px minmax(0, 1fr); }
+            .tr-other__img { min-height: 96px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .tr-other, .tr-zone { transition: none; } }
+    </style>
 </head>
 <body class="dx text-[#0E3B2A]">
     @include('partials.page-background')
@@ -46,115 +196,195 @@
     $def = now('Africa/Abidjan')->addDay()->setTime(10, 0)->format('Y-m-d\TH:i');
     $perLabel = ['booking' => __('/ réservation'), 'day' => __('/ jour'), 'passenger' => __('/ passager')];
 @endphp
-<div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-    @if($company)<a href="{{ route('transport-company.show', $company->slug) }}" class="hx-back"><i class="fas fa-arrow-left" aria-hidden="true"></i>{{ $company->name }}</a>@endif
-    @php
-        $hrs = fn ($m) => intdiv($m, 60).' h '.str_pad((string) ($m % 60), 2, '0', STR_PAD_LEFT);
-        $zones = $offer->mode === 'transfer' ? $offer->zones() : [];
-    @endphp
-    <header class="ox-head">
-        <div class="min-w-0">
-            <div class="hx-pills">
-                <span class="hx-pill"><i class="fas {{ \App\Models\TransportOffer::MODE_ICONS[$offer->mode] ?? 'fa-car-side' }}" aria-hidden="true"></i>{{ $offer->modeLabel() }}</span>
-                @if($offer->vehicle_category)<span class="hx-pill"><i class="fas fa-car" aria-hidden="true"></i>{{ __(\App\Models\TransportOffer::VEHICLE_CATEGORIES[$offer->vehicle_category]) }}</span>@endif
+@php
+    $hrs = fn ($m) => intdiv($m, 60).' h '.str_pad((string) ($m % 60), 2, '0', STR_PAD_LEFT);
+    $zones = $offer->mode === 'transfer' ? $offer->zones() : [];
+
+    // ── Présentation (maquette « Transfert aéroport ») ──
+    $trHero = $images->first() ?: ($company?->cover_image ? (\Illuminate\Support\Str::startsWith($company->cover_image, ['http://', 'https://', '/']) ? $company->cover_image : asset('storage/'.ltrim($company->cover_image, '/'))) : null);
+    // Titre : la fin passe en orange (dernier mot, ou seconde moitié pour un titre long).
+    $trTitle = [$offer->name, ''];
+    $trW = preg_split('/\s+/', trim($offer->name));
+    if (count($trW) === 2) {
+        $trTitle = [$trW[0].' ', $trW[1]];
+    } elseif (preg_match('/^(.+?\s(?:de la|de l’|de l\'|du|des|de|d’|au|aux|à la|avec|sans)\s?)(\S.*)$/u', $offer->name, $trM)) {
+        $trTitle = [$trM[1], $trM[2]];
+    } elseif (count($trW) > 2) {
+        $trTitle = [implode(' ', array_slice($trW, 0, (int) ceil(count($trW) / 2))).' ', implode(' ', array_slice($trW, (int) ceil(count($trW) / 2)))];
+    }
+    $trIcon = ['transfer' => 'plane', 'chauffeur' => 'car', 'rental' => 'car', 'line' => 'bus'][$offer->mode] ?? 'car';
+    $trCancelShort = $offer->free_cancellation_hours === null ? null : ($offer->free_cancellation_hours === 0 ? __('Gratuite jusqu\'au départ') : __('Gratuite jusqu\'à :h h avant', ['h' => $offer->free_cancellation_hours]));
+    $trKeys = array_values(array_filter([
+        $offer->max_passengers ? ['users-group-rounded', __('Passagers'), __(':n max', ['n' => $offer->max_passengers])] : null,
+        $offer->max_luggage ? ['suitcase', __('Bagages'), __(':n bagages', ['n' => $offer->max_luggage])] : null,
+        $offer->mode === 'transfer' && $offer->free_waiting_minutes ? ['hourglass', __('Attente offerte'), $offer->free_waiting_minutes.' min'] : null,
+        $offer->mode === 'line' && $offer->trip_minutes ? ['clock-circle', __('Durée'), __('Environ :h', ['h' => $hrs($offer->trip_minutes)])] : null,
+        $offer->mode === 'rental' && $offer->included_km ? ['route', __('Kilométrage'), __(':n km / jour inclus', ['n' => $offer->included_km])] : null,
+        ['calendar', __('Réservation'), $offer->bookableOnline() ? __('Confirmation immédiate') : __('Sur demande')],
+        $trCancelShort ? ['restart', __('Annulation'), $trCancelShort] : null,
+    ]));
+    $trKeyTone = ['is-orange', '', 'is-green', 'is-orange', ''];
+    $trOptIcon = function (string $label): string {
+        $l = mb_strtolower($label);
+        return match (true) {
+            str_contains($l, 'siège') || str_contains($l, 'enfant') || str_contains($l, 'bébé') => 'accessibility',
+            str_contains($l, 'bagage') || str_contains($l, 'valise') => 'suitcase',
+            str_contains($l, 'gps') => 'map-point',
+            str_contains($l, 'chauffeur') || str_contains($l, 'conducteur') || str_contains($l, 'guide') || str_contains($l, 'bilingue') || str_contains($l, 'accueil') => 'user-id',
+            str_contains($l, 'nuit') => 'moon',
+            default => 'star',
+        };
+    };
+    $trBookTitle = ['transfer' => __('Réservez votre transfert'), 'chauffeur' => __('Réservez votre chauffeur'), 'rental' => __('Réservez votre véhicule'), 'line' => __('Réservez votre trajet')][$offer->mode] ?? __('Réserver');
+    $trWhy = array_values(array_filter([
+        $offer->mode === 'transfer' ? __('Prix fixe, sans compteur') : __('Prix connu avant de payer'),
+        $offer->bookableOnline() ? __('Confirmation immédiate') : null,
+        $offer->vehicle_category ? __('Véhicule : :v', ['v' => __(\App\Models\TransportOffer::VEHICLE_CATEGORIES[$offer->vehicle_category])]) : null,
+        $offer->cancellationLabel(),
+        __('Paiement Mobile Money, carte ou solde'),
+    ]));
+@endphp
+
+<div class="tr">
+    <section class="tr-hero{{ $trHero ? '' : ' is-plain' }}" aria-labelledby="tr-title">
+        @if($trHero)<div class="tr-hero__photo" style="background-image:url('{{ $trHero }}')" role="img" aria-label="{{ $offer->name }}"></div>@endif
+        <div class="tr-acts">
+            <button type="button" class="tr-round" data-place-share="{{ url()->current() }}" data-place-title="{{ $offer->name }}" aria-label="{{ __('Partager :name', ['name' => $offer->name]) }}" title="{{ __('Partager') }}"><x-icon name="share" /></button>
+        </div>
+        <div class="tr-hero__in">
+            <div class="tr-hero__txt">
+                <nav aria-label="{{ __('Fil d\'Ariane') }}">
+                    <ol class="tr-crumb">
+                        <li><a href="{{ url('/') }}" aria-label="{{ __('Accueil') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg></a></li>
+                        <li><a href="{{ route('transport-company.index') }}">{{ __('Transports & Mobilité') }}</a></li>
+                        @if($company)<li><a href="{{ route('transport-company.show', $company->slug) }}">{{ $company->name }}</a></li>@endif
+                        <li aria-current="page">{{ $offer->name }}</li>
+                    </ol>
+                </nav>
+                <span class="tr-badge"><x-icon name="{{ $trIcon }}" />{{ $offer->modeLabel() }}</span>
+                <h1 class="tr-title" id="tr-title">{{ $trTitle[0] }}@if($trTitle[1] !== '')<em>{{ $trTitle[1] }}</em>@endif</h1>
+                @if($offer->description)<p class="tr-lead">{{ \Illuminate\Support\Str::limit(strip_tags((string) $offer->description), 140) }}</p>@endif
+                <p class="tr-where">
+                    @if($company)<a href="{{ route('transport-company.show', $company->slug) }}"><x-icon name="map-point" />{{ $company->name }}</a>@endif
+                    @if($offer->mode === 'line')<span><x-icon name="route" />{{ $offer->route_from }} → {{ $offer->route_to }}</span>@endif
+                    @if($offer->mode === 'transfer' && $offer->origin_label)<span><x-icon name="plane" />{{ $offer->origin_label }}</span>@endif
+                    @if($offer->vehicle_category)<span><x-icon name="car" />{{ __(\App\Models\TransportOffer::VEHICLE_CATEGORIES[$offer->vehicle_category]) }}</span>@endif
+                </p>
             </div>
-            <h1 class="hx-title">{{ $offer->name }}</h1>
-            <p class="ox-where">
-                @if($company)<a href="{{ route('transport-company.show', $company->slug) }}"><x-icon name="buildings" />{{ $company->name }}</a>@endif
-                @if($offer->mode === 'line')<span><x-icon name="route" />{{ $offer->route_from }} → {{ $offer->route_to }}</span>@endif
-                @if($offer->mode === 'transfer' && $offer->origin_label)<span><x-icon name="plane" />{{ $offer->origin_label }}</span>@endif
-            </p>
         </div>
-        <div class="ox-head__side">
-            <button type="button" class="ti-round" data-place-share="{{ url()->current() }}" data-place-title="{{ $offer->name }}" aria-label="{{ __('Partager :name', ['name' => $offer->name]) }}" title="{{ __('Partager') }}"><x-icon name="share" /></button>
-        </div>
-    </header>
+    </section>
 
-    @if($images->isNotEmpty())
-        <div class="tp-gal is-{{ min($images->count(), 5) }} mb-5">@foreach($images->take(5) as $i => $img)<button type="button" data-lb="{{ $i }}" aria-label="{{ __('Agrandir la photo :n', ['n' => $i + 1]) }}"><img src="{{ $img }}" alt="{{ $offer->name }}" loading="{{ $i ? 'lazy' : 'eager' }}">@if($i === 4 && $images->count() > 5)<span class="tp-gal__more">+{{ $images->count() - 5 }}</span>@endif</button>@endforeach</div>
-    @endif
-
-    {{-- Infos clés --}}
-    <ul class="ox-keys">
-        @if($offer->max_passengers)<li><x-icon name="users-group-rounded" /><span><small>{{ __('Passagers') }}</small><b>{{ __(':n max', ['n' => $offer->max_passengers]) }}</b></span></li>@endif
-        @if($offer->max_luggage)<li><x-icon name="suitcase" /><span><small>{{ __('Bagages') }}</small><b>{{ __(':n bagages', ['n' => $offer->max_luggage]) }}</b></span></li>@endif
-        @if($offer->mode === 'transfer' && $offer->free_waiting_minutes)<li><x-icon name="hourglass" /><span><small>{{ __('Attente offerte') }}</small><b>{{ $offer->free_waiting_minutes }} min</b></span></li>@endif
-        @if($offer->mode === 'line' && $offer->trip_minutes)<li><x-icon name="clock-circle" /><span><small>{{ __('Durée') }}</small><b>{{ __('Environ :h', ['h' => $hrs($offer->trip_minutes)]) }}</b></span></li>@endif
-        @if($offer->mode === 'rental' && $offer->included_km)<li><x-icon name="route" /><span><small>{{ __('Kilométrage') }}</small><b>{{ __(':n km / jour inclus', ['n' => $offer->included_km]) }}</b></span></li>@endif
-        @if($offer->cancellationLabel())<li class="is-ok"><x-icon name="restart" /><span><small>{{ __('Annulation') }}</small><b>{{ $offer->cancellationLabel() }}</b></span></li>@endif
+<div class="tr-wrap">
+    <ul class="tr-keys">
+        @foreach($trKeys as $i => $k)
+            <li class="{{ $trKeyTone[$i % 5] }}"><x-icon name="{{ $k[0] }}" /><span>{{ $k[1] }}<b>{{ $k[2] }}</b></span></li>
+        @endforeach
     </ul>
 
-    <nav class="ox-tabs" data-ox-tabs aria-label="{{ __('Sections de la page') }}">
-        <a href="#apercu">{{ __('Aperçu') }}</a>
-        @if($zones)<a href="#tarifs">{{ __('Tarifs') }}</a>@endif
-        @if($extras)<a href="#options">{{ __('Options') }}</a>@endif
-        @if($others->isNotEmpty())<a href="#autres">{{ __('Autres offres') }}</a>@endif
+    <nav class="tr-tabs" data-ox-tabs aria-label="{{ __('Sections de la page') }}">
+        <a href="#apercu"><x-icon name="info-circle" />{{ __('Aperçu') }}</a>
+        @if($zones)<a href="#tarifs"><x-icon name="tag-price" />{{ __('Tarifs') }}</a>@endif
+        @if($extras)<a href="#options"><x-icon name="star" />{{ __('Options') }}</a>@endif
+        @if($images->isNotEmpty())<a href="#galerie"><x-icon name="gallery" />{{ __('Galerie') }}</a>@endif
+        @if($others->isNotEmpty())<a href="#autres"><x-icon name="widget" />{{ __('Autres offres') }}</a>@endif
     </nav>
 
-    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-10 items-start mt-8">
-        <div class="lg:col-span-3 space-y-12 min-w-0">
-            <section class="ox-sec" id="apercu">
-                <p class="hx-kicker">{{ __('L\'offre') }}</p>
-                <h2 class="tp-h2">{{ __('En bref') }}</h2>
-                @if($offer->description)<p class="hx-text">{{ $offer->description }}</p>@endif
-                <ul class="ox-hl">
+    <div class="tr-grid">
+        <div class="tr-main">
+            <section class="tr-sec" id="apercu">
+                <h2 class="tr-h2">{{ __('En bref') }}</h2>
+                <ul class="tr-hl">
+                    @php $hl = fn ($icon, $title, $text = null) => ['i' => $icon, 't' => $title, 'x' => $text]; $trHl = []; @endphp
                     @if($offer->mode === 'transfer')
-                        <li><x-icon name="tag-price" /><span><b>{{ __('Prix fixe, sans compteur') }}</b>{{ __('Le prix affiché est celui que vous payez.') }}</span></li>
-                        <li><x-icon name="plane" /><span><b>{{ __('Suivi de votre vol') }}</b>{{ __('Le chauffeur s\'adapte en cas de retard.') }}</span></li>
-                        <li><x-icon name="user-id" /><span><b>{{ __('Accueil personnalisé') }}</b>{{ __('Accueil avec pancarte à votre nom') }}</span></li>
-                        @if($offer->free_waiting_minutes)<li><x-icon name="hourglass" /><span><b>{{ __('Attente incluse') }}</b>{{ __(':n min d\'attente gratuite', ['n' => $offer->free_waiting_minutes]) }}</span></li>@endif
+                        @php
+                            $trHl[] = $hl('tag-price', __('Prix fixe, sans compteur'), __('Le prix affiché est celui que vous payez.'));
+                            $trHl[] = $hl('plane', __('Suivi de votre vol'), __('Le chauffeur s\'adapte en cas de retard.'));
+                            $trHl[] = $hl('user-id', __('Accueil personnalisé'), __('Accueil avec pancarte à votre nom'));
+                            if ($offer->free_waiting_minutes) $trHl[] = $hl('hourglass', __('Attente incluse'), __(':n min d\'attente gratuite', ['n' => $offer->free_waiting_minutes]));
+                        @endphp
                     @elseif($offer->mode === 'chauffeur')
-                        <li><x-icon name="calculator" /><span><b>{{ __('Prix connu d\'avance') }}</b>{{ __('Prix calculé avant de réserver') }}</span></li>
-                        @if($offer->half_day_xof)<li><x-icon name="clock-circle" /><span><b>{{ __('Demi-journée') }}</b>{{ $fmt($offer->half_day_xof) }}</span></li>@endif
-                        @if($offer->full_day_xof)<li><x-icon name="sun" /><span><b>{{ __('Journée') }}</b>{{ $fmt($offer->full_day_xof) }}</span></li>@endif
+                        @php
+                            $trHl[] = $hl('calculator', __('Prix connu d\'avance'), __('Prix calculé avant de réserver'));
+                            if ($offer->half_day_xof) $trHl[] = $hl('clock-circle', __('Demi-journée'), $fmt($offer->half_day_xof));
+                            if ($offer->full_day_xof) $trHl[] = $hl('sun', __('Journée'), $fmt($offer->full_day_xof));
+                        @endphp
                     @elseif($offer->mode === 'rental')
-                        <li><x-icon name="calendar" /><span><b>{{ __(':a / jour', ['a' => $fmt((int) $offer->price_xof)]) }}</b>@if($offer->weekly_daily_xof){{ __(':a / jour dès 7 jours', ['a' => $fmt($offer->weekly_daily_xof)]) }}@endif</span></li>
-                        @if($offer->included_km)<li><x-icon name="route" /><span><b>{{ __(':n km / jour inclus', ['n' => $offer->included_km]) }}</b>@if($offer->extra_km_xof){{ __(':a le km en plus', ['a' => $fmt($offer->extra_km_xof)]) }}@endif</span></li>@endif
-                        @if($offer->deposit_xof)<li><x-icon name="shield-check" /><span><b>{{ __('Caution') }}</b>{{ __('Caution de :a au retrait', ['a' => $fmt($offer->deposit_xof)]) }}</span></li>@endif
-                        <li><x-icon name="user-id" /><span><b>{{ __('Permis et pièce d\'identité en ligne') }}</b>@if($offer->min_driver_age){{ __('conducteur :n ans min.', ['n' => $offer->min_driver_age]) }}@endif</span></li>
+                        @php
+                            $trHl[] = $hl('calendar', __(':a / jour', ['a' => $fmt((int) $offer->price_xof)]), $offer->weekly_daily_xof ? __(':a / jour dès 7 jours', ['a' => $fmt($offer->weekly_daily_xof)]) : null);
+                            if ($offer->included_km) $trHl[] = $hl('route', __(':n km / jour inclus', ['n' => $offer->included_km]), $offer->extra_km_xof ? __(':a le km en plus', ['a' => $fmt($offer->extra_km_xof)]) : null);
+                            if ($offer->deposit_xof) $trHl[] = $hl('shield-check', __('Caution'), __('Caution de :a au retrait', ['a' => $fmt($offer->deposit_xof)]));
+                            $trHl[] = $hl('user-id', __('Permis et pièce d\'identité en ligne'), $offer->min_driver_age ? __('conducteur :n ans min.', ['n' => $offer->min_driver_age]) : null);
+                        @endphp
                     @elseif($offer->mode === 'line')
-                        <li><x-icon name="chair" /><span><b>{{ __('Choix du siège') }}</b>{{ __('Sur le plan du car, au moment de réserver.') }}</span></li>
-                        <li><x-icon name="qr-code" /><span><b>{{ __('Billet QR') }}</b>{{ __('Billet QR à présenter à l\'embarquement') }}</span></li>
+                        @php
+                            $trHl[] = $hl('chair', __('Choix du siège'), __('Sur le plan du car, au moment de réserver.'));
+                            $trHl[] = $hl('qr-code', __('Billet QR'), __('Billet QR à présenter à l\'embarquement'));
+                        @endphp
                     @endif
-                    @if($offer->night_surcharge_percent)<li><x-icon name="moon" /><span><b>{{ __('Tarif de nuit') }}</b>{{ __('Nuit (22 h – 6 h) : +:p %', ['p' => $offer->night_surcharge_percent]) }}</span></li>@endif
+                    @php if ($offer->night_surcharge_percent) $trHl[] = $hl('moon', __('Tarif de nuit'), __('Nuit (22 h – 6 h) : +:p %', ['p' => $offer->night_surcharge_percent])); @endphp
+                    @foreach($trHl as $h)
+                        <li><span class="tr-hl__ico"><x-icon name="{{ $h['i'] }}" /></span><span><b>{{ $h['t'] }}</b>@if($h['x'])<small>{{ $h['x'] }}</small>@endif</span></li>
+                    @endforeach
                 </ul>
             </section>
+
             @if($zones)
-                <section class="ox-sec" id="tarifs">
-                    <p class="hx-kicker">{{ __('Tarifs') }}</p>
-                    <h2 class="tp-h2">{{ __('Prix fixe par quartier') }}</h2>
-                    <div class="ox-route"><x-icon name="plane" /><span><b>{{ $offer->origin_label }}</b><small>{{ __('Dans les deux sens, même prix') }}@if($offer->round_trip_discount_percent) · {{ __('Aller-retour : −:p %', ['p' => $offer->round_trip_discount_percent]) }}@endif</small></span></div>
-                    <ul class="ox-zones">
+                <section class="tr-sec" id="tarifs">
+                    <h2 class="tr-h2">{{ __('Prix fixe par quartier') }}</h2>
+                    <div class="tr-route"><span class="tr-route__ico"><x-icon name="plane" /></span><span><b>{{ $offer->origin_label }}</b><small>{{ __('Dans les deux sens, même prix') }}@if($offer->round_trip_discount_percent) · {{ __('Aller-retour : −:p %', ['p' => $offer->round_trip_discount_percent]) }}@endif</small></span></div>
+                    <ul class="tr-zones">
                         @foreach($zones as $i => $z)
-                            <li><button type="button" class="ox-zone" data-ox-zone="{{ $i }}"><span>{{ $z['label'] }}</span><b>{{ $fmt($z['price_xof']) }}</b></button></li>
+                            <li><button type="button" class="tr-zone" data-ox-zone="{{ $i }}"><x-icon name="map-point" /><span>{{ $z['label'] }}</span><b>{{ $fmt($z['price_xof']) }}</b></button></li>
                         @endforeach
                     </ul>
                 </section>
             @endif
+
             @if($extras)
-                <section class="ox-sec" id="options">
-                    <p class="hx-kicker">{{ __('À la carte') }}</p>
-                    <h2 class="tp-h2">{{ __('Options') }}</h2>
-                    <ul class="ox-opts">@foreach($extras as $e)<li><span>{{ $e['label'] }}</span><b>{{ $fmt($e['price_xof']) }} <small>{{ $perLabel[$e['per']] }}</small></b></li>@endforeach</ul>
+                <section class="tr-sec" id="options">
+                    <h2 class="tr-h2">{{ __('Options') }} <small>({{ __('suppléments') }})</small></h2>
+                    <ul class="tr-opts">
+                        @foreach($extras as $e)
+                            <li><span class="tr-opts__ico"><x-icon name="{{ $trOptIcon($e['label']) }}" /></span><span>{{ $e['label'] }}</span><b>{{ $fmt($e['price_xof']) }} <small>{{ $perLabel[$e['per']] }}</small></b></li>
+                        @endforeach
+                    </ul>
                 </section>
             @endif
+
+            @if($images->isNotEmpty())
+                <section class="tr-sec" id="galerie">
+                    <h2 class="tr-h2">{{ __('Galerie') }}</h2>
+                    <div class="tp-gal is-{{ min($images->count(), 5) }}">@foreach($images->take(5) as $i => $img)<button type="button" data-lb="{{ $i }}" aria-label="{{ __('Agrandir la photo :n', ['n' => $i + 1]) }}"><img src="{{ $img }}" alt="{{ $offer->name }}" loading="lazy">@if($i === 4 && $images->count() > 5)<span class="tp-gal__more">+{{ $images->count() - 5 }}</span>@endif</button>@endforeach</div>
+                </section>
+            @endif
+
             @if($others->isNotEmpty())
-                <section class="ox-sec" id="autres">
-                    <p class="hx-kicker">{{ $company?->name }}</p>
-                    <h2 class="tp-h2">{{ __('Autres offres') }}</h2>
-                    <div class="dx-offers">@foreach($others as $o)<a href="{{ $o->slug ? route('transport-offer.show', $o->slug) : '#' }}" class="dx-offer"><span class="dx-offer__media"><i class="fas {{ \App\Models\TransportOffer::MODE_ICONS[$o->mode] ?? 'fa-car-side' }}" aria-hidden="true"></i></span><span class="dx-offer__body"><span class="dx-offer__name">{{ $o->name }}</span><span class="text-xs text-[#557466]">{{ $o->modeLabel() }}</span></span><span class="dx-offer__side"><span class="dx-offer__price font-bold">{{ $fmt($o->fromPrice()) }}</span><span class="dx-offer__ask"><i class="fas fa-arrow-right" aria-hidden="true"></i></span></span></a>@endforeach</div>
+                <section class="tr-sec" id="autres">
+                    <h2 class="tr-h2">{{ __('Autres offres') }}</h2>
+                    <div class="tr-others">
+                        @foreach($others as $o)
+                            @php $oImg = collect($o->images ?? [])->filter()->first(); @endphp
+                            <a href="{{ $o->slug ? route('transport-offer.show', $o->slug) : '#' }}" class="tr-other">
+                                <span class="tr-other__img">@if($oImg)<img src="{{ $oImg }}" alt="" loading="lazy">@else<i class="fas {{ \App\Models\TransportOffer::MODE_ICONS[$o->mode] ?? 'fa-car-side' }}" aria-hidden="true"></i>@endif</span>
+                                <span class="tr-other__body">
+                                    <b>{{ $o->name }}</b>
+                                    <small>{{ $o->modeLabel() }}</small>
+                                    <span class="tr-other__price">{{ $fmt($o->fromPrice()) }}@if($o->mode === 'rental') <small>{{ __('/ jour') }}</small>@endif</span>
+                                </span>
+                                <span class="tr-other__go"><x-icon name="arrow-right" /></span>
+                            </a>
+                        @endforeach
+                    </div>
                 </section>
             @endif
         </div>
 
-        <aside class="lg:col-span-2 w-full" id="reserver">
-            <div class="tp-card ox-card">
-                <div class="ox-card__head">
-                    <p class="tp-card__price">{{ __('À partir de') }} <b>{{ $fmt($offer->fromPrice()) }}</b></p>
-                    <div class="ox-card__badges">
-                        @if($offer->cancellationLabel())<span><x-icon name="restart" />{{ __('Annulation gratuite') }}</span>@endif
-                        @if($offer->mode === 'transfer')<span class="is-neutral"><x-icon name="tag-price" />{{ __('Prix fixe') }}</span>@endif
-                    </div>
+        <aside class="tr-side w-full" id="reserver">
+            <div class="tp-card ox-card tr-book">
+                <p class="tr-book__head"><x-icon name="{{ $trIcon === 'plane' ? 'car' : $trIcon }}" /><span>{{ $trBookTitle }}</span></p>
+                <div class="tr-book__price">
+                    <small>{{ __('À partir de') }}</small>
+                    <b>{{ $fmt($offer->fromPrice()) }}@if($offer->mode === 'rental') <small class="inline text-base">{{ __('/ jour') }}</small>@endif</b>
                 </div>
                 <div class="ox-card__body">
                 @if(! $offer->bookableOnline())
@@ -244,11 +474,25 @@
                     </form>
                 @endif
                 </div>
+                @if($offer->cancellationLabel() || $offer->mode === 'transfer')
+                    <div class="tr-trust">
+                        @if($offer->cancellationLabel())<p><x-icon name="shield-check" /><span>{{ __('Annulation gratuite') }}<small class="block font-medium">{{ $trCancelShort }}</small></span></p>@endif
+                        @if($offer->mode === 'transfer')<p><x-icon name="tag-price" /><span>{{ __('Prix fixe garanti') }}</span></p>@endif
+                    </div>
+                @endif
+            </div>
+            <div class="tr-why">
+                <h3><x-icon name="verified-check" />{{ __('Pourquoi réserver ici ?') }}</h3>
+                <ul>
+                    @foreach($trWhy as $w)
+                        <li><span class="tr-why__tick" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.2 6.3 4.8 8.8 9.8 3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>{{ $w }}</span></li>
+                    @endforeach
+                </ul>
             </div>
         </aside>
     </div>
 </div>
-
+</div>
 @if($offer->bookableOnline())
 <div class="ox-bar" data-ox-bar>
     <span><small>{{ __('À partir de') }}</small><b>{{ $fmt($offer->fromPrice()) }}</b></span>
@@ -374,6 +618,7 @@
     } else { quote(); }
 })();
 </script>
+@include('partials.place-card-script')
 @include('partials.homepage-footer')
 </body>
 </html>

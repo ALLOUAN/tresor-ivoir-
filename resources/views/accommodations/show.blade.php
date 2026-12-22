@@ -295,16 +295,203 @@
         @media (prefers-reduced-motion: reduce) { .hx-room, .hx-gallery__main img, .hx-gallery__tile img { transition: none; } }
     </style>
     <link rel="stylesheet" href="{{ asset('css/tw-99914b93.css') }}?v={{ @filemtime(public_path('css/tw-99914b93.css')) }}">
+    <style>
+        /* ═══ Fiche hébergement (maquette « Pullman Abidjan », réservation) ═══ */
+        .hx3 { font-family: 'Montserrat', sans-serif; color: #111111; }
+        html body .hx3 i[class*="fa-"] { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; min-width: 0 !important; }
+        .hx3-crumb { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 34px; padding: 4px 14px; border-radius: 10px; background: #F4F1EA; font-size: 13.5px; color: #333333; }
+        .hx3-crumb a { color: #333333 !important; }
+        .hx3-crumb a:hover { color: #B85600 !important; }
+        .hx3-crumb a .fa-house { color: #111111; font-size: 15px; }
+        .hx3-crumb > i { font-size: 10px; color: #8A938D; }
+        .hx3-crumb strong { font-weight: 800; color: #111111; }
+        .hx3-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-top: 16px; }
+        .hx3-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px .28em; margin: 0; font-size: clamp(32px, 2.6vw + 14px, 48px); font-weight: 800; line-height: 1.08; letter-spacing: -.02em; color: #0B4A2E !important; }
+        .hx3-title em { font-style: normal; color: #EB6E00 !important; }
+        .hx3-stars { color: #EB6E00; font-size: .5em; letter-spacing: 2px; }
+        .hx3-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin: 10px 0 0; font-size: 15px; color: #111111; }
+        .hx3-meta span { display: inline-flex; align-items: center; gap: 8px; }
+        .hx3-meta span + span { margin-left: 12px; padding-left: 12px; border-left: 2px solid #EB6E00; }
+        .hx3-meta i { color: #EB6E00; font-size: 17px; }
+        .hx3-actions { display: flex; align-items: center; gap: 12px; }
+        .hx3-round { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid #E3E6E3; background: #fff; color: #111111; font-size: 17px; box-shadow: 0 4px 12px -6px rgba(0,0,0,.25); transition: color .15s ease, border-color .15s ease; }
+        .hx3-round:hover { color: #EB6E00; border-color: #EB6E00; }
+        .hx3-actions .hx3-round .fa-heart, .hx3-actions .hx3-round[aria-pressed] i { color: #EB6E00; }
+        .hx3-cta { display: inline-flex; align-items: center; height: 46px; padding: 0 24px; border-radius: 999px; background: #EB6E00; color: #fff !important; font-size: 15.5px; font-weight: 800; box-shadow: 0 8px 18px -8px rgba(235,110,0,.8); transition: background-color .15s ease; }
+        .hx3-cta:hover { background: #B85600; }
+
+        /* Galerie : grande photo à gauche, 3 vignettes empilées à droite */
+        .hx3 .hx3-gal { display: grid !important; grid-template-columns: minmax(0, 1fr) 27%; gap: 10px; height: 420px; margin-top: 20px; }
+        .hx3 .hx3-gal.is-single { grid-template-columns: minmax(0, 1fr); }
+        .hx3 .hx3-gal .hx-gal__main { position: relative; order: 0; height: 100%; min-height: 0; overflow: hidden; border-radius: 18px; }
+        .hx3 .hx3-gal .hx-gal__thumbs { order: 1; display: grid !important; grid-auto-rows: calc((420px - 20px) / 3); grid-template-columns: minmax(0, 1fr); flex-direction: column; gap: 10px; height: 420px; max-height: none; overflow-y: auto; padding: 0; scrollbar-width: none; }
+        .hx3 .hx3-gal .hx-gal__thumbs::-webkit-scrollbar { display: none; }
+        .hx3 .hx3-gal .hx-gal__thumb { width: 100% !important; height: 100% !important; aspect-ratio: auto !important; border-radius: 16px; overflow: hidden; }
+        .hx3 .hx3-gal .hx-gal__thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .hx3-gal__badge { position: absolute; z-index: 3; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 16px; border-radius: 999px; background: #0B5B36; color: #fff; font-size: 14px; font-weight: 700; }
+        .hx3-gal__badge i { color: #F6B23A; }
+        .hx3 .hx3-gal .hx-gallery__room { top: 62px !important; left: 16px !important; right: auto !important; }
+        .hx3 .hx3-gal .hx-arrow { width: 40px; height: 40px; background: #fff; color: #111111; }
+        .hx3-gal__count { position: absolute; z-index: 3; left: 16px; bottom: 16px; display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px; background: #fff; color: #111111; font-size: 14px; font-weight: 700; }
+        .hx3-gal__all { position: absolute; z-index: 3; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: #111111; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px -4px rgba(0,0,0,.3); }
+        .hx3-gal__all:hover { color: #B85600; }
+
+        /* Onglets */
+        .hx3-tabs { display: flex; align-items: stretch; gap: 0; margin-top: 18px; padding: 6px; border-radius: 16px; background: #fff; box-shadow: 0 8px 26px -14px rgba(0,40,20,.35); border: 1px solid #ECEFEC; overflow-x: auto; scrollbar-width: none; }
+        .hx3-tabs::-webkit-scrollbar { display: none; }
+        .hx3-tabs button { border: 0; background: none; cursor: pointer; font-family: inherit; }
+        .hx3-tabs a, .hx3-tabs button { flex: 1 0 auto; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 20px; border-radius: 12px; color: #111111 !important; font-size: 15.5px; font-weight: 600; white-space: nowrap; }
+        .hx3-tabs > * + *::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1.5px; background: #DDE2DE; }
+        .hx3-tabs > .is-active + *::before { display: none; }
+        .hx3-tabs > * i { color: #0B5B36; font-size: 18px; }
+        .hx3-tabs > *:hover { background: #F4F7F5; }
+        .hx3-tabs > *:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
+        .hx3-tabs > .is-active, .hx3-tabs > .is-active:hover { background: #EB6E00; color: #fff !important; font-weight: 700; }
+        .hx3-tabs > .is-active i { color: #fff; }
+        .hx3 .hx3-sec.hx3-panel { min-height: 120px; margin-top: 0 !important; }
+        .hx3-panel[hidden] { display: none !important; }
+        .hx3-panel:focus { outline: none; }
+        .hx3-loc { margin-top: 40px !important; }
+        .hx3-conds { margin-top: 28px; }
+        .hx3-table { overflow-x: auto; border: 1px solid #E8ECE8; border-radius: 16px; background: #fff; }
+        .hx3-table table { width: 100%; border-collapse: collapse; font-size: 14px; color: #111111; }
+        .hx3-table th, .hx3-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #EEF1EE; vertical-align: middle; }
+        .hx3-table thead th { background: #F6F4EE; font-size: 12.5px; font-weight: 700; color: #333333; }
+        .hx3-table tbody tr:last-child > * { border-bottom: 0; }
+        .hx3-table tbody th { font-weight: 800; }
+        .hx3-table .is-num { text-align: right; white-space: nowrap; }
+        .hx3-table td { white-space: nowrap; }
+        .hx3-table td b { font-size: 15.5px; font-weight: 800; color: #EB6E00; }
+        .hx3-table td small { display: block; font-size: 12px; color: #B85600; }
+        .hx3-reviews { display: grid; gap: 12px; }
+        .hx3-review { padding: 14px 16px; border: 1px solid #E8ECE8; border-radius: 16px; background: #fff; }
+        .hx3-review__head { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; }
+        .hx3-review__head small { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #006B3F; }
+        .hx3-review__av { width: 38px; height: 38px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #0B5B36; color: #fff; font-weight: 800; }
+        .hx3-review__stars { margin-left: auto; color: #EB6E00; font-size: 13px; white-space: nowrap; }
+        .hx3-review__stars .is-off { color: #E3E6E3; }
+        .hx3-review__title { margin: 10px 0 0; font-weight: 700; }
+        .hx3-review__text { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; color: #333333; }
+
+        .hx3-sec { scroll-margin-top: 110px; }
+        .hx3-sec + .hx3-sec { margin-top: 40px !important; }
+        .hx3-h2 { margin: 0 0 14px; font-size: clamp(22px, 1vw + 16px, 28px); font-weight: 800; line-height: 1.2; color: #111111 !important; }
+        .hx3-sub { margin: -8px 0 14px; font-size: 15px; color: #333333; }
+        .hx3-text { margin: 0; font-size: 15.5px; line-height: 1.6; color: #333333; }
+        .hx3-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+        .hx3-facts li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 92px; padding: 10px 8px; border: 1.5px solid #E3E7E3; border-radius: 14px; background: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.25; text-align: center; color: #111111; }
+        .hx3-facts li i { color: #0B5B36; font-size: 24px; }
+        .hx3-facts__stars { color: #F2A21B; font-size: 22px; letter-spacing: 1px; line-height: 1; }
+        .hx3-amen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+        .hx3-amen li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 84px; padding: 10px 8px; border: 1.5px solid #E3E7E3; border-radius: 14px; background: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.25; text-align: center; color: #111111; }
+        .hx3-amen li i { color: #0B5B36; font-size: 24px; }
+
+        .hx3-rooms { display: grid; gap: 14px; }
+        .hx3-room { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 8px 16px 8px 8px; border: 1px solid #E8ECE8; border-radius: 16px; background: #fff; box-shadow: 0 6px 20px -14px rgba(0,40,20,.35); }
+        .hx3-room__media { display: flex; align-items: center; justify-content: center; height: 110px; overflow: hidden; border-radius: 12px; background: #E6F0EA; color: #557466; font-size: 28px; cursor: zoom-in; }
+        .hx3-room__media img { width: 100%; height: 100%; object-fit: cover; }
+        .hx3-room__name { margin: 0; font-size: 18px; font-weight: 800; color: #111111 !important; }
+        .hx3-room__specs, .hx3-room__amen { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; color: #111111; }
+        .hx3-room__specs li, .hx3-room__amen li { display: inline-flex; align-items: center; gap: 6px; }
+        .hx3-room__specs i { color: #EB6E00; }
+        .hx3-room__amen i { color: #0B5B36; }
+        .hx3-room__badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+        .hx3-room__badges span { padding: 2px 9px; border-radius: 999px; background: #E6F0EA; color: #006B3F; font-size: 11.5px; font-weight: 700; }
+        .hx3-room__cond { display: flex; gap: 6px; margin: 6px 0 0; font-size: 12.5px; color: #333333; }
+        .hx3-room__side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; text-align: right; }
+        .hx3-room__price { margin: 0; line-height: 1.15; }
+        .hx3-room__price strong { display: block; font-size: 22px; font-weight: 800; color: #111111; }
+        .hx3-room__price span { font-size: 13px; color: #333333; }
+        .hx3-book { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: #EB6E00; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; transition: background-color .15s ease; }
+        .hx3-book:hover { background: #B85600; }
+
+        .hx3-cond { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+        .hx3-cond li { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1.5px solid #E3E7E3; border-radius: 14px; background: #fff; font-size: 13.5px; line-height: 1.4; color: #111111; }
+        .hx3-cond li i { flex: none; font-size: 24px; color: #0B5B36; }
+        .hx3-cond li.is-ok { background: #EAF5EE; border-color: #CFE6D7; }
+        .hx3-cond__more { margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; color: #333333; }
+
+        .hx3-map { position: relative; height: 230px; overflow: hidden; border-radius: 18px; border: 1px solid #E3E7E3; background: #E6F0EA; }
+        .hx3-map iframe { width: 100%; height: 100%; border: 0; }
+        .hx3-map__card { position: absolute; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 14px; max-width: calc(100% - 28px); padding: 10px 18px 10px 10px; border-radius: 16px; background: #fff; box-shadow: 0 10px 28px -12px rgba(0,0,0,.35); }
+        .hx3-map__card img { width: 110px; height: 90px; flex: none; object-fit: cover; border-radius: 12px; }
+        .hx3-map__name { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; font-weight: 800; color: #111111; }
+        .hx3-map__name i { color: #EB6E00; }
+        .hx3-map__where { display: flex; gap: 8px; margin: 6px 0 0; font-size: 12.5px; line-height: 1.35; color: #333333; }
+        .hx3-map__where i { color: #0B5B36; margin-top: 2px; }
+        .hx3-map__btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; height: 34px; padding: 0 14px; border-radius: 999px; background: #0B5B36; color: #fff !important; font-size: 13px; font-weight: 700; }
+        .hx3-map__btn:hover { background: #006B3F; }
+        .hx3-map__note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: #557466; }
+
+        /* Colonne de réservation : habillage seulement */
+        .hx3-side .booking-card { border: 1px solid #E8ECE8 !important; background: #fff !important; box-shadow: 0 12px 34px -18px rgba(0,40,20,.4) !important; }
+        .hx3-side .hx-book-head { border-radius: 16px !important; background: #0B5B36 !important; }
+        .hx3-side .booking-card > h2 { margin: 14px -20px 4px !important; padding: 12px 20px; background: #FDF3E6; font-family: 'Montserrat', sans-serif !important; font-size: 20px !important; font-weight: 800 !important; color: #111111 !important; }
+        .hx3-side label { color: #111111 !important; font-size: 12.5px !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; }
+        .hx3-side #bkp-submit { border-radius: 999px !important; }
+        .hx3-why { padding: 18px 20px; border-radius: 20px; background: #EAF5EE; border: 1px solid #D3E9DB; }
+        .hx3-why__h { margin: 0 0 12px; font-size: 19px; font-weight: 800; color: #111111 !important; }
+        .hx3-why ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+        .hx3-why li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 500; color: #111111; }
+        .hx3-why li i { color: #1E9C55; font-size: 18px; }
+        .hx3-rate { padding: 18px 20px; border-radius: 20px; background: #fff; border: 1px solid #E8ECE8; box-shadow: 0 10px 28px -18px rgba(0,40,20,.4); scroll-margin-top: 110px; }
+        .hx3-rate__top { display: flex; align-items: center; gap: 16px; }
+        .hx3-rate__score { margin: 0; font-size: 18px; font-weight: 700; color: #111111; }
+        .hx3-rate__score strong { font-size: 34px; font-weight: 800; }
+        .hx3-rate__stars { color: #EB6E00; font-size: 17px; }
+        .hx3-rate__stars .is-off { color: #E3E6E3; }
+        .hx3-rate__count { margin: 2px 0 0; font-size: 13px; color: #333333; }
+        .hx3-rate__quote { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: #111111; }
+        .hx3-rate__who { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; font-size: 13.5px; color: #111111; }
+        .hx3-rate__who > span:first-child { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #0B5B36; color: #fff; font-weight: 800; }
+        .hx3-rate__who small { display: block; color: #557466; font-size: 12px; }
+
+        .hx3-near { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        .hx3-near__card { overflow: hidden; border-radius: 16px; background: #fff; border: 1px solid #E8ECE8; box-shadow: 0 8px 24px -16px rgba(0,40,20,.4); }
+        .hx3-near__img { display: flex; align-items: center; justify-content: center; height: 150px; margin: 6px 6px 0; overflow: hidden; border-radius: 12px; background: #E6F0EA; color: #557466; font-size: 30px; }
+        .hx3-near__img img { width: 100%; height: 100%; object-fit: cover; }
+        .hx3-near__body { padding: 10px 14px 14px; }
+        .hx3-near__body h3 { margin: 0; font-size: 17px; font-weight: 800; }
+        .hx3-near__body h3 a { color: #111111 !important; }
+        .hx3-near__stars { margin: 4px 0 0; color: #EB6E00; font-size: 15px; letter-spacing: 1px; }
+        .hx3-near__where { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 13px; color: #333333; }
+        .hx3-near__where i { color: #EB6E00; }
+        .hx3-near__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+        .hx3-near__foot p { margin: 0; font-size: 13px; color: #333333; }
+        .hx3-near__foot b { color: #111111; font-weight: 800; }
+        .hx3-near__btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: #EB6E00; color: #fff !important; font-size: 12.5px; font-weight: 800; }
+        .hx3-near__btn:hover { background: #B85600; }
+
+        @media (max-width: 1023px) {
+            .hx3-amen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .hx3-near { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 767px) {
+            .hx3 .hx3-gal { grid-template-columns: minmax(0, 1fr); height: auto; }
+            .hx3 .hx3-gal .hx-gal__main { height: 260px; }
+            .hx3 .hx3-gal .hx-gal__thumbs { display: flex !important; flex-direction: row; height: 76px; overflow-x: auto; overflow-y: hidden; }
+            .hx3 .hx3-gal .hx-gal__thumb { flex: 0 0 100px; width: 100px !important; }
+            .hx3-gal__all span, .hx3-gal__badge { font-size: 12.5px; }
+            .hx3-gal__all { height: 32px; padding: 0 12px; font-size: 12.5px; }
+            .hx3-tabs > * { padding: 0 14px !important; font-size: 14px !important; }
+            .hx3-meta { flex-direction: column; align-items: flex-start; }
+            .hx3-meta span + span { margin-left: 0; padding-left: 0; border-left: 0; }
+            .hx3-amen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .hx3-room { grid-template-columns: 96px minmax(0, 1fr); padding-right: 10px; }
+            .hx3-room__media { height: 84px; }
+            .hx3-room__side { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; text-align: left; }
+            .hx3-cond { grid-template-columns: minmax(0, 1fr); }
+            .hx3-map { height: 300px; }
+            .hx3-map__card { top: auto; bottom: 12px; transform: none; }
+            .hx3-near { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
 </head>
 <body class="text-[#0E3B2A]">
     @include('partials.page-background')
     @include('partials.public-top-nav')
 
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        <a href="{{ route('accommodations.index') }}" class="hx-back">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ __('Résidences & Hôtels') }}
-        </a>
-
+    <div class="hx3 max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-8 sm:pb-10">
         @php
             $photos = $accommodation->photos;
             $mainPhoto = $photos->first()?->url ?: $accommodation->cover_image;
@@ -313,39 +500,6 @@
             $hxPrices = collect($accommodation->room_types ?? [])->pluck('price_xof')->filter(fn ($p) => (int) $p > 0);
             $hxWhere = collect([$accommodation->quartier, $accommodation->city?->name, $accommodation->city?->region_administrative])->filter()->unique()->join(' · ');
         @endphp
-
-        {{-- ── EN-TÊTE : type, nom, lieu, note, actions ─────────────────── --}}
-        <header class="hx-head reveal is-visible">
-            <div class="min-w-0">
-                <div class="hx-pills">
-                    <span class="hx-pill"><i class="fas fa-hotel" aria-hidden="true"></i>{{ $accommodation->type_label }}</span>
-                    @if($accommodation->stars)
-                        <span class="hx-pill is-gold" aria-label="{{ $accommodation->stars }} {{ __('étoiles') }}">{{ str_repeat('★', $accommodation->stars) }}</span>
-                    @endif
-                    @if($accommodation->provider?->is_verified)
-                        <span class="hx-pill is-ok"><i class="fas fa-circle-check" aria-hidden="true"></i>{{ __('Vérifié') }}</span>
-                    @endif
-                </div>
-                <h1 class="hx-title">{{ $accommodation->name }}</h1>
-                <p class="hx-meta">
-                    @if($hxWhere)<span><i class="fas fa-location-dot" aria-hidden="true"></i>{{ $hxWhere }}</span>@endif
-                    @if($hxRating > 0)
-                        <span class="hx-rate"><i class="fas fa-star" aria-hidden="true"></i>{{ number_format($hxRating, 1, ',', ' ') }}@if($hxReviews > 0)<small>({{ trans_choice(':count avis|:count avis', $hxReviews) }})</small>@endif</span>
-                    @else
-                        <span class="hx-rate is-new"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>{{ __('Nouveau') }}</span>
-                    @endif
-                </p>
-            </div>
-            <div class="hx-actions">
-                <button type="button" class="ti-round" data-place-share="{{ route('accommodations.show', $accommodation->slug) }}" data-place-title="{{ $accommodation->name }}" aria-label="{{ __('Partager :name', ['name' => $accommodation->name]) }}" title="{{ __('Partager') }}"><i class="fas fa-share-nodes" aria-hidden="true"></i></button>
-                @include('partials.place-card-fav', ['providerId' => $accommodation->provider_id, 'name' => $accommodation->name, 'favClass' => 'ti-round'])
-                @if($hxPrices->isNotEmpty())
-                    <a href="#booking-module" class="ti-cta">{{ __('Réserver') }}<i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                @endif
-            </div>
-        </header>
-
-        {{-- ── GALERIE en mosaïque (photo principale + 4 vignettes) ───────── --}}
         @php
             // Photos de la galerie : celles de la chambre demandée (?room=…) en premier, puis celles de
             // l'établissement ; sans chambre précisée, l'établissement puis toutes les chambres.
@@ -367,9 +521,95 @@
             $hxThumbs = $hxGalleryUrls->slice(1, 4)->values();
             $hxMorePhotos = max(0, $hxGalleryUrls->count() - 5);
         @endphp
+        @php
+            $freeDays = (new \App\Models\Reservation(['accommodation_id' => $accommodation->id]))->setRelation('accommodation', $accommodation)->freeCancellationDays();
+            $hx3Words = preg_split('/\s+/u', trim($accommodation->name));
+            $hx3Last = count($hx3Words) > 1 ? array_pop($hx3Words) : null;
+            $hx3First = implode(' ', $hx3Words);
+            $hx3City = collect([$accommodation->quartier, $accommodation->city?->name])->filter()->unique()->join(', ');
+            $hx3Cats = $accommodation->categories->pluck('name')->filter()->take(2);
+            $hx3Rooms = collect($accommodation->room_types ?? []);
+            $hx3Amen = collect($accommodation->amenities ?? []);
+            $hx3PhotoCount = $hxGalleryUrls->count();
+            $hx3RoomIcon = function (string $label): string {
+                $l = \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($label));
+                foreach ([
+                    'clim' => 'fa-snowflake', 'coffre' => 'fa-lock', 'minibar' => 'fa-martini-glass', 'bureau' => 'fa-briefcase',
+                    'vue' => 'fa-city', 'nespresso' => 'fa-mug-hot', 'cafe' => 'fa-mug-hot', 'baignoire' => 'fa-bath', 'douche' => 'fa-shower',
+                    'tv' => 'fa-tv', 'wifi' => 'fa-wifi', 'wi-fi' => 'fa-wifi', 'balcon' => 'fa-door-open', 'terrasse' => 'fa-umbrella-beach',
+                    'piscine' => 'fa-person-swimming', 'cuisine' => 'fa-kitchen-set', 'parking' => 'fa-square-parking', 'lit' => 'fa-bed',
+                ] as $k => $icon) {
+                    if (str_contains($l, $k)) return $icon;
+                }
+                return 'fa-circle-check';
+            };
+        @endphp
+
+        {{-- ── EN-TÊTE : fil d'Ariane, nom, lieu, actions ─────────────────── --}}
+        <nav class="hx3-crumb" aria-label="{{ __('Fil d\'Ariane') }}">
+            <a href="{{ route('home') }}" aria-label="{{ __('Accueil') }}"><i class="fas fa-house" aria-hidden="true"></i></a>
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            <a href="{{ route('accommodations.index') }}">{{ __('Hébergements') }}</a>
+            @if($accommodation->city)
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                <a href="{{ route('accommodations.index', ['ville' => $accommodation->city_id]) }}">{{ $accommodation->city->name }}</a>
+            @endif
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            <strong aria-current="page">{{ $accommodation->name }}</strong>
+        </nav>
+
+        <header class="hx3-head">
+            <div class="min-w-0">
+                <h1 class="hx3-title">{{ $hx3First }}@if($hx3Last) <em>{{ $hx3Last }}</em>@endif
+                    @if($accommodation->stars)<span class="hx3-stars" role="img" aria-label="{{ $accommodation->stars }} {{ __('étoiles') }}">{{ str_repeat('★', (int) $accommodation->stars) }}</span>@endif
+                </h1>
+                <p class="hx3-meta">
+                    @if($hx3City)<span><i class="fas fa-location-dot" aria-hidden="true"></i>{{ $hx3City }}</span>@endif
+                    <span>{{ $accommodation->type_label }}</span>
+                    @foreach($hx3Cats as $cat)<span>{{ $cat }}</span>@endforeach
+                </p>
+            </div>
+            <div class="hx3-actions">
+                <button type="button" class="hx3-round" data-place-share="{{ route('accommodations.show', $accommodation->slug) }}" data-place-title="{{ $accommodation->name }}" aria-label="{{ __('Partager :name', ['name' => $accommodation->name]) }}" title="{{ __('Partager') }}"><i class="fas fa-share-nodes" aria-hidden="true"></i></button>
+                @include('partials.place-card-fav', ['providerId' => $accommodation->provider_id, 'name' => $accommodation->name, 'favClass' => 'hx3-round'])
+                @if($hxPrices->isNotEmpty())
+                    <a href="#booking-module" class="hx3-cta">{{ __('Réserver maintenant') }}</a>
+                @endif
+            </div>
+        </header>
+
+        {{-- ── GALERIE : grande photo + 3 vignettes à droite ──────────────── --}}
         <script id="hero-gallery-json" type="application/json">@json($heroGalleryItems->values())</script>
-        <div class="hx-gal {{ $heroGalleryItems->count() <= 1 ? 'is-single' : '' }} reveal is-visible">
-            {{-- Bande de vignettes : toutes les photos (et vidéos), la vignette active est encadrée --}}
+        <div class="hx-gal hx3-gal {{ $heroGalleryItems->count() <= 1 ? 'is-single' : '' }}">
+            <div class="hero-cover hx-gal__main" id="hero-cover">
+                @if($accommodation->stars || $accommodation->city)
+                    <span class="hx3-gal__badge"><i class="fas fa-crown" aria-hidden="true"></i>{{ $accommodation->type_label }}@if($accommodation->stars) {{ $accommodation->stars }}★@endif @if($accommodation->city){{ __('à') }} {{ $accommodation->city->name }}@endif</span>
+                @endif
+                @if($hxGalleryLabel)
+                    <span class="hx-gallery__room"><i class="fas fa-bed" aria-hidden="true"></i>{{ __('Photos : :room', ['room' => $hxGalleryLabel]) }}</span>
+                @endif
+                @if($mainPhoto)
+                    <img id="hero-cover-img" src="{{ $mainPhoto }}" alt="{{ $hxGalleryLabel ? $hxGalleryLabel.' — '.$accommodation->name : $accommodation->name }}"
+                         class="w-full h-full object-cover cursor-zoom-in" decoding="async"
+                         onclick="openLightbox(this.currentSrc || this.src)">
+                @else
+                    <div id="hero-cover-empty" class="hx-gallery__empty"><i class="fas fa-hotel" aria-hidden="true"></i></div>
+                @endif
+                <div id="hero-cover-video-wrap" class="absolute inset-0 hidden">
+                    <iframe id="hero-cover-video-iframe" src="" class="w-full h-full hidden" loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen></iframe>
+                    <video id="hero-cover-video-native" src="" controls preload="metadata" class="w-full h-full object-cover hidden"></video>
+                </div>
+                @if($heroGalleryItems->count() > 1)
+                    <button type="button" onclick="heroSlide(-1)" class="hx-arrow is-prev" aria-label="{{ __('Photo précédente') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                    <button type="button" onclick="heroSlide(+1)" class="hx-arrow is-next" aria-label="{{ __('Photo suivante') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                    <span class="hx3-gal__count"><span id="hero-index">1</span>&nbsp;/&nbsp;{{ $heroGalleryItems->count() }}</span>
+                @endif
+                @if($mainPhoto)
+                    <button type="button" class="hx3-gal__all" onclick="const i = document.getElementById('hero-cover-img'); openLightbox(i.currentSrc || i.src)"><i class="far fa-image" aria-hidden="true"></i>{{ __('Voir la galerie') }} ({{ trans_choice(':count photo|:count photos', $hx3PhotoCount) }})</button>
+                @endif
+            </div>
             @if($heroGalleryItems->count() > 1)
                 <div class="hx-gal__thumbs" aria-label="{{ __('Photos de :name', ['name' => $accommodation->name]) }}">
                     @foreach($heroGalleryItems as $i => $item)
@@ -387,136 +627,90 @@
                     @endforeach
                 </div>
             @endif
-
-            <div class="hero-cover hx-gal__main" id="hero-cover">
-                @if($hxGalleryLabel)
-                    <span class="hx-gallery__room"><i class="fas fa-bed" aria-hidden="true"></i>{{ __('Photos : :room', ['room' => $hxGalleryLabel]) }}</span>
-                @endif
-                @if($mainPhoto)
-                    <img id="hero-cover-img" src="{{ $mainPhoto }}" alt="{{ $hxGalleryLabel ? $hxGalleryLabel.' — '.$accommodation->name : $accommodation->name }}"
-                         class="w-full h-full object-cover cursor-zoom-in" decoding="async"
-                         onclick="openLightbox(this.currentSrc || this.src)">
-                @else
-                    <div id="hero-cover-empty" class="hx-gallery__empty"><i class="fas fa-hotel" aria-hidden="true"></i></div>
-                @endif
-                <div id="hero-cover-video-wrap" class="absolute inset-0 hidden">
-                    <iframe id="hero-cover-video-iframe" src="" class="w-full h-full hidden" loading="lazy"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowfullscreen></iframe>
-                    <video id="hero-cover-video-native" src="" controls preload="metadata" class="w-full h-full object-cover hidden"></video>
-                </div>
-
-                {{-- Actions en haut à droite : favori, agrandir --}}
-                <div class="hx-gal__tools">
-                    @include('partials.place-card-fav', ['providerId' => $accommodation->provider_id, 'name' => $accommodation->name, 'favClass' => 'hx-gal__tool'])
-                    @if($mainPhoto)
-                        <button type="button" id="hero-zoom-hint" class="hx-gal__tool" onclick="const i = document.getElementById('hero-cover-img'); openLightbox(i.currentSrc || i.src)" aria-label="{{ __('Agrandir la photo') }}" title="{{ __('Agrandir la photo') }}"><i class="fas fa-expand" aria-hidden="true"></i></button>
-                    @endif
-                </div>
-
-                @if($heroGalleryItems->count() > 1)
-                    <button type="button" onclick="heroSlide(-1)" class="hx-arrow is-prev" aria-label="{{ __('Photo précédente') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
-                    <button type="button" onclick="heroSlide(+1)" class="hx-arrow is-next" aria-label="{{ __('Photo suivante') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
-                    <span class="hx-gallery__count"><i class="fas fa-images" aria-hidden="true"></i><span id="hero-index">1</span>&nbsp;/&nbsp;{{ $heroGalleryItems->count() }}</span>
-                @endif
-            </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-10 items-start mt-8">
-            <div class="lg:col-span-3 space-y-12">
+        {{-- Navigation de la fiche (ancres) --}}
+        <div class="hx3-tabs" role="tablist" aria-label="{{ __('Sections de la fiche') }}" data-hx3-tabs>
+            <button type="button" role="tab" id="tab-apercu" aria-controls="apercu" aria-selected="true" class="is-active"><i class="fas fa-bed" aria-hidden="true"></i>{{ __('Aperçu') }}</button>
+            @if($hx3Amen->isNotEmpty())<button type="button" role="tab" id="tab-equipements" aria-controls="equipements" aria-selected="false" tabindex="-1"><i class="fas fa-shield-heart" aria-hidden="true"></i>{{ __('Équipements') }}</button>@endif
+            @if($hx3Rooms->isNotEmpty())<button type="button" role="tab" id="tab-chambres" aria-controls="chambres-disponibles" aria-selected="false" tabindex="-1"><i class="fas fa-bed" aria-hidden="true"></i>{{ __('Chambres') }}</button>@endif
+            <button type="button" role="tab" id="tab-tarifs" aria-controls="tarifs" aria-selected="false" tabindex="-1"><i class="fas fa-coins" aria-hidden="true"></i>{{ __('Tarifs') }}</button>
+            @if($reviews->isNotEmpty())<button type="button" role="tab" id="tab-avis" aria-controls="avis" aria-selected="false" tabindex="-1"><i class="far fa-comments" aria-hidden="true"></i>{{ __('Avis') }} ({{ max($hxReviews, $reviews->count()) }})</button>@endif
+        </div>
 
-                {{-- Navigation de la fiche (ancres) --}}
-                <nav class="hx-tabs" aria-label="{{ __('Sections de la fiche') }}">
-                    <a href="#apercu">{{ __('Aperçu') }}</a>
-                    @if(!empty($accommodation->amenities))<a href="#equipements">{{ __('Équipements') }}</a>@endif
-                    @if(!empty($accommodation->room_types))<a href="#chambres-disponibles">{{ __('Chambres') }}</a>@endif
-                    <a href="#conditions">{{ __('Conditions') }}</a>
-                    <a href="#localisation">{{ __('Localisation') }}</a>
-                    @if($reviews->isNotEmpty())<a href="#avis">{{ __('Avis') }}</a>@endif
-                </nav>
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start mt-6">
+            <div class="lg:col-span-3 space-y-10 min-w-0">
 
-                {{-- ── APERÇU ─────────────────────────────────────────────── --}}
-                <section class="reveal" id="apercu">
-                    @if($accommodation->short_description)
-                        <p class="hx-lead">{{ $accommodation->localized('short_description') }}</p>
-                    @endif
-                    <p class="hx-text">{{ $accommodation->localized('description') ?: __('Description non disponible.') }}</p>
-
-                    <ul class="hx-facts">
-                        @if($accommodation->check_in_time)
-                            <li><span class="hx-facts__icon"><i class="fas fa-right-to-bracket" aria-hidden="true"></i></span><span><small>{{ __('Arrivée') }}</small>{{ \Illuminate\Support\Str::of($accommodation->check_in_time)->substr(0, 5) }}</span></li>
-                        @endif
-                        @if($accommodation->check_out_time)
-                            <li><span class="hx-facts__icon"><i class="fas fa-right-from-bracket" aria-hidden="true"></i></span><span><small>{{ __('Départ') }}</small>{{ \Illuminate\Support\Str::of($accommodation->check_out_time)->substr(0, 5) }}</span></li>
-                        @endif
-                        <li><span class="hx-facts__icon"><i class="fas fa-city" aria-hidden="true"></i></span><span><small>{{ __('Ville') }}</small>{{ $accommodation->city?->name ?: 'N/A' }}</span></li>
-                        <li><span class="hx-facts__icon"><i class="fas fa-phone" aria-hidden="true"></i></span><span class="min-w-0"><small>{{ __('Contact') }}</small><span class="block truncate">{{ $accommodation->phone ?: __('Via réservation') }}</span></span></li>
+                {{-- ── À PROPOS ─────────────────────────────────────────── --}}
+                <section id="apercu" class="hx3-sec hx3-panel" role="tabpanel" aria-labelledby="tab-apercu" tabindex="0">
+                    <h2 class="hx3-h2">{{ __('À propos de l\'hôtel') }}</h2>
+                    <p class="hx3-text">{{ $accommodation->localized('description') ?: ($accommodation->localized('short_description') ?: __('Description non disponible.')) }}</p>
+                    <ul class="hx3-facts">
+                        @if($accommodation->stars)<li><span class="hx3-facts__stars" aria-hidden="true">{{ str_repeat('★', min(2, (int) $accommodation->stars)) }}</span>{{ trans_choice(':count étoile|:count étoiles', (int) $accommodation->stars) }}</li>@endif
+                        @if($hx3Rooms->isNotEmpty())<li><i class="fas fa-bed" aria-hidden="true"></i>{{ trans_choice(':count type de chambre|:count types de chambres', $hx3Rooms->count()) }}</li>@endif
+                        @foreach($hx3Amen->take($accommodation->stars ? 3 : 4) as $am)
+                            <li><i class="{{ $am['icon'] ?? 'fas fa-check' }}" aria-hidden="true"></i>{{ $am['label'] ?? '' }}</li>
+                        @endforeach
                     </ul>
                 </section>
 
                 {{-- ── ÉQUIPEMENTS ────────────────────────────────────────── --}}
-                @if(!empty($accommodation->amenities))
-                <section class="reveal" id="equipements">
-                    <p class="hx-kicker">{{ __('Confort') }}</p>
-                    <h2 class="hx-h2">{{ __('Équipements & services') }}</h2>
-                    <ul class="hx-amen">
-                        @foreach($accommodation->amenities as $am)
-                            <li><span class="hx-amen__icon"><i class="{{ $am['icon'] ?? 'fas fa-check' }}" aria-hidden="true"></i></span>{{ $am['label'] ?? '' }}</li>
+                @if($hx3Amen->isNotEmpty())
+                <section id="equipements" class="hx3-sec hx3-panel" role="tabpanel" aria-labelledby="tab-equipements" tabindex="0" hidden>
+                    <h2 class="hx3-h2">{{ __('Équipements & services') }}</h2>
+                    <ul class="hx3-amen">
+                        @foreach($hx3Amen as $am)
+                            <li><i class="{{ $am['icon'] ?? 'fas fa-check' }}" aria-hidden="true"></i>{{ $am['label'] ?? '' }}</li>
                         @endforeach
                     </ul>
                 </section>
                 @endif
 
                 {{-- ── CHAMBRES ───────────────────────────────────────────── --}}
-                @if(!empty($accommodation->room_types))
-                <section class="reveal" id="chambres-disponibles">
-                    <div class="hx-sechead">
-                        <div>
-                            <p class="hx-kicker">{{ __('Hébergement') }}</p>
-                            <h2 class="hx-h2">{{ __('Chambres & logements disponibles') }}</h2>
-                        </div>
-                        <a href="{{ route('accommodations.rooms', $accommodation->slug) }}" class="hx-link">{{ __('Voir sur une page dédiée') }}<i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                    </div>
-                    <div class="hx-rooms">
-                        @foreach($accommodation->room_types as $room)
+                @if($hx3Rooms->isNotEmpty())
+                <section id="chambres-disponibles" class="hx3-sec hx3-panel" role="tabpanel" aria-labelledby="tab-chambres" tabindex="0" hidden>
+                    <h2 class="hx3-h2">{{ __('Chambres & logements disponibles') }}</h2>
+                    <p class="hx3-sub">{{ __('Choisissez le type de chambre qui vous convient.') }}</p>
+                    <div class="hx3-rooms">
+                        @foreach($hx3Rooms as $room)
                         @php
                             $roomPhotos = array_values(array_filter((array) ($room['photos'] ?? [])));
+                            $roomAmen = is_array($room['amenities'] ?? null) ? $room['amenities'] : array_filter(array_map('trim', explode(',', (string) ($room['amenities'] ?? ''))));
                             $roomBadges = app(\App\Services\RoomRates::class)->badges($room);
                         @endphp
-                        <article class="hx-room">
-                            <div class="hx-room__media" @if(!empty($roomPhotos)) role="button" tabindex="0" onclick="openLightbox('{{ $roomPhotos[0] }}')" onkeydown="if(event.key==='Enter'){openLightbox('{{ $roomPhotos[0] }}')}" aria-label="{{ __('Agrandir la photo de :name', ['name' => $room['name'] ?? __('Chambre')]) }}" @endif>
+                        <article class="hx3-room">
+                            <div class="hx3-room__media" @if(!empty($roomPhotos)) role="button" tabindex="0" onclick="openLightbox('{{ $roomPhotos[0] }}')" onkeydown="if(event.key==='Enter'){openLightbox('{{ $roomPhotos[0] }}')}" aria-label="{{ __('Agrandir la photo de :name', ['name' => $room['name'] ?? __('Chambre')]) }}" @endif>
                                 @if(!empty($roomPhotos))
                                     <img src="{{ $roomPhotos[0] }}" alt="" loading="lazy" decoding="async">
-                                    @if(count($roomPhotos) > 1)<span class="hx-room__count">+{{ count($roomPhotos) - 1 }}</span>@endif
                                 @else
                                     <i class="fas fa-bed" aria-hidden="true"></i>
                                 @endif
                             </div>
-                            <div class="hx-room__body">
-                                <h3 class="hx-room__name">{{ $room['name'] ?? __('Chambre') }}</h3>
-                                <ul class="hx-room__specs">
-                                    <li><i class="fas fa-user-group" aria-hidden="true"></i>{{ $room['max_adults'] ?? 2 }} {{ __('pers. max') }}</li>
+                            <div class="hx3-room__body">
+                                <h3 class="hx3-room__name">{{ $room['name'] ?? __('Chambre') }}</h3>
+                                <ul class="hx3-room__specs">
+                                    <li><i class="fas fa-user" aria-hidden="true"></i>{{ $room['max_adults'] ?? 2 }} {{ __('pers. max') }}</li>
+                                    @if(!empty($room['area_m2']))<li><i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i>{{ $room['area_m2'] }} m²</li>@endif
                                     @if(!empty($room['beds']))<li><i class="fas fa-bed" aria-hidden="true"></i>{{ $room['beds'] }}</li>@endif
-                                    @if(!empty($room['area_m2']))<li><i class="fas fa-ruler-combined" aria-hidden="true"></i>{{ $room['area_m2'] }} m²</li>@endif
                                 </ul>
-                                @if(!empty($room['amenities']))
-                                    <p class="hx-room__amen">{{ is_array($room['amenities']) ? implode(' · ', $room['amenities']) : $room['amenities'] }}</p>
+                                @if(!empty($roomAmen))
+                                    <ul class="hx3-room__amen">
+                                        @foreach(array_slice($roomAmen, 0, 3) as $ra)<li><i class="fas {{ $hx3RoomIcon($ra) }}" aria-hidden="true"></i>{{ $ra }}</li>@endforeach
+                                    </ul>
                                 @endif
                                 @if($roomBadges)
-                                    <p class="hx-room__badges">@foreach($roomBadges as $badge)<span><i class="fas fa-tag" aria-hidden="true"></i>{{ $badge }}</span>@endforeach</p>
+                                    <p class="hx3-room__badges">@foreach($roomBadges as $badge)<span>{{ $badge }}</span>@endforeach</p>
                                 @endif
                                 @if(!empty($room['conditions']))
-                                    <p class="hx-room__cond"><i class="fas fa-circle-info" aria-hidden="true"></i>{{ $room['conditions'] }}</p>
+                                    <p class="hx3-room__cond"><i class="fas fa-circle-info" aria-hidden="true"></i>{{ $room['conditions'] }}</p>
                                 @endif
                             </div>
-                            <div class="hx-room__side">
+                            <div class="hx3-room__side">
                                 @if(!empty($room['price_xof']))
-                                    <p class="hx-room__price"><small>{{ __('À partir de') }}</small><strong>{{ number_format((int) $room['price_xof'], 0, ',', ' ') }}</strong> <em>{{ __('FCFA / nuit') }}</em></p>
-                                    <button type="button" onclick="reserveThisRoom('{{ addslashes($room['name'] ?? __('Chambre')) }}')" class="ti-cta">
-                                        {{ __('Choisir') }}<i class="fas fa-arrow-right" aria-hidden="true"></i>
-                                    </button>
+                                    <p class="hx3-room__price"><strong>{{ number_format((int) $room['price_xof'], 0, ',', ' ') }}</strong><span>{{ __('FCFA') }} / {{ __('nuit') }}</span></p>
+                                    <button type="button" onclick="reserveThisRoom('{{ addslashes($room['name'] ?? __('Chambre')) }}')" class="hx3-book">{{ __('Réserver') }}<i class="fas fa-arrow-right" aria-hidden="true"></i></button>
                                 @else
-                                    <p class="hx-room__price"><small>{{ __('Tarif') }}</small><strong>{{ __('Sur demande') }}</strong></p>
+                                    <p class="hx3-room__price"><strong>{{ __('Sur demande') }}</strong></p>
                                 @endif
                             </div>
                         </article>
@@ -525,86 +719,94 @@
                 </section>
                 @endif
 
-                {{-- ── CONDITIONS ─────────────────────────────────────────── --}}
-                @php $freeDays = (new \App\Models\Reservation(['accommodation_id' => $accommodation->id]))->setRelation('accommodation', $accommodation)->freeCancellationDays(); @endphp
-                <section class="reveal" id="conditions">
-                    <p class="hx-kicker">{{ __('À savoir') }}</p>
-                    <h2 class="hx-h2">{{ __('Conditions de réservation & d\'annulation') }}</h2>
-                    <div class="hx-cond">
-                        <div class="hx-cond__item is-ok">
-                            <span class="hx-cond__icon"><i class="fas fa-rotate-left" aria-hidden="true"></i></span>
-                            <p>{{ __('Annulation gratuite en ligne jusqu\'à') }} {{ $freeDays }} {{ __('jour') }}{{ $freeDays > 1 ? 's' : '' }} {{ __('avant l\'arrivée : l\'acompte est remboursé en totalité. Au-delà, l\'acompte n\'est plus remboursable.') }}</p>
-                        </div>
-                        <div class="hx-cond__item">
-                            <span class="hx-cond__icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
-                            <p>{{ __('Paiement sécurisé via CinetPay · solde réglé sur place') }}</p>
-                        </div>
-                        @if($accommodation->cancellation_policy)
-                            <div class="hx-cond__item is-wide">
-                                <span class="hx-cond__icon"><i class="fas fa-file-lines" aria-hidden="true"></i></span>
-                                <p class="whitespace-pre-line">{{ $accommodation->cancellation_policy }}</p>
-                            </div>
-                        @endif
+                {{-- ── TARIFS : prix par chambre + conditions ───────────────── --}}
+                <div id="tarifs" class="hx3-sec hx3-panel" role="tabpanel" aria-labelledby="tab-tarifs" tabindex="0" hidden>
+                @if($hx3Rooms->isNotEmpty())
+                <section class="hx3-prices">
+                    <h2 class="hx3-h2">{{ __('Tarifs par nuit') }}</h2>
+                    <div class="hx3-table">
+                        <table>
+                            <thead><tr><th scope="col">{{ __('Chambre') }}</th><th scope="col">{{ __('Voyageurs') }}</th><th scope="col">{{ __('Surface') }}</th><th scope="col" class="is-num">{{ __('Prix / nuit') }}</th><th scope="col"><span class="sr-only">{{ __('Réserver') }}</span></th></tr></thead>
+                            <tbody>
+                                @foreach($hx3Rooms as $room)
+                                    <tr>
+                                        <th scope="row">{{ $room['name'] ?? __('Chambre') }}</th>
+                                        <td>{{ $room['max_adults'] ?? 2 }} {{ __('pers. max') }}</td>
+                                        <td>{{ !empty($room['area_m2']) ? $room['area_m2'].' m²' : '—' }}</td>
+                                        <td class="is-num">
+                                            @if(!empty($room['price_xof']))
+                                                <b>{{ number_format((int) $room['price_xof'], 0, ',', ' ') }} {{ __('FCFA') }}</b>
+                                                @if(!empty($room['weekend_price_xof']) && (int) $room['weekend_price_xof'] !== (int) $room['price_xof'])<small>{{ __('Week-end :') }} {{ number_format((int) $room['weekend_price_xof'], 0, ',', ' ') }} {{ __('FCFA') }}</small>@endif
+                                            @else
+                                                {{ __('Sur demande') }}
+                                            @endif
+                                        </td>
+                                        <td class="is-num">@if(!empty($room['price_xof']))<button type="button" onclick="reserveThisRoom('{{ addslashes($room['name'] ?? __('Chambre')) }}')" class="hx3-book">{{ __('Réserver') }}<i class="fas fa-arrow-right" aria-hidden="true"></i></button>@endif</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
+                    <p class="hx3-sub" style="margin:10px 0 0">{{ __('Acompte de') }} {{ rtrim(rtrim(number_format(app(\App\Services\ReservationPricingService::class)->depositPercent(), 1), '0'), '.') }}{{ __('% payé en ligne · solde réglé sur place à l\'hôtel.') }}</p>
                 </section>
-
-                {{-- ── LOCALISATION (floutée avant réservation payée) ─────── --}}
-                <section class="reveal" id="localisation">
-                    <p class="hx-kicker">{{ __('Où se trouve l\'établissement') }}</p>
-                    <h2 class="hx-h2">{{ __('Localisation') }}</h2>
-                    <div class="hx-map">
-                        @if($accommodation->city?->name)
-                            <iframe src="https://www.google.com/maps?q={{ urlencode($accommodation->city->name) }}&z=12&output=embed"
-                                    title="{{ __('Carte : :name', ['name' => $accommodation->city->name]) }}"
-                                    loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                        @endif
-                        <div class="hx-map__lock">
-                            <span class="hx-cond__icon"><i class="fas fa-lock" aria-hidden="true"></i></span>
-                            <div class="min-w-0">
-                                <p class="hx-map__title">{{ __('Adresse exacte et itinéraire précis') }}</p>
-                                <p class="hx-map__text">{{ __('Pour des raisons de sécurité, l\'adresse précise n\'est communiquée qu\'aux voyageurs ayant réservé et payé l\'acompte en ligne. Elle apparaîtra automatiquement sur votre page de confirmation.') }}</p>
-                                <a href="#booking-module" class="hx-link">{{ __('Réserver pour débloquer') }}<i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                            </div>
-                        </div>
-                    </div>
+                @endif
+                <section id="conditions" class="hx3-conds">
+                    <h2 class="hx3-h2">{{ __('Conditions de réservation & d\'annulation') }}</h2>
+                    <ul class="hx3-cond">
+                        <li class="is-ok"><i class="far fa-calendar-check" aria-hidden="true"></i><span>{{ trans_choice('Annulation gratuite jusqu\'à :count jour avant la date d\'arrivée.|Annulation gratuite jusqu\'à :count jours avant la date d\'arrivée.', $freeDays) }}</span></li>
+                        <li><i class="far fa-credit-card" aria-hidden="true"></i><span>{{ __('Acompte payé en ligne (sécurisé), solde réglé sur place.') }}</span></li>
+                        <li><i class="fas fa-shield-halved" aria-hidden="true"></i><span>{{ __('Réservation confirmée par e-mail.') }}</span></li>
+                    </ul>
+                    @if($accommodation->cancellation_policy)
+                        <p class="hx3-cond__more whitespace-pre-line">{{ $accommodation->cancellation_policy }}</p>
+                    @endif
                 </section>
+                </div>
 
-                {{-- ── AVIS ────────────────────────────────────────────────── --}}
+                {{-- ── AVIS ───────────────────────────────────────────────── --}}
                 @if($reviews->isNotEmpty())
-                <section class="reveal" id="avis">
-                    <div class="hx-sechead">
-                        <div>
-                            <p class="hx-kicker">{{ __('Retours d\'expérience') }}</p>
-                            <h2 class="hx-h2">{{ __('Avis clients') }}</h2>
-                        </div>
-                        @if($hxRating > 0)
-                            <span class="hx-score"><strong>{{ number_format($hxRating, 1, ',', ' ') }}</strong><span><i class="fas fa-star" aria-hidden="true"></i> {{ trans_choice(':count avis|:count avis', max($hxReviews, $reviews->count())) }}</span></span>
-                        @endif
-                    </div>
-                    <div class="hx-reviews">
+                <section id="avis" class="hx3-sec hx3-panel" role="tabpanel" aria-labelledby="tab-avis" tabindex="0" hidden>
+                    <h2 class="hx3-h2">{{ __('Avis clients') }}</h2>
+                    <div class="hx3-reviews">
                         @foreach($reviews as $review)
                             @php $rvName = $review->author_name ?: ($review->user->full_name ?? __('Anonyme')); @endphp
-                            <article class="hx-review">
-                                <div class="hx-review__head">
-                                    <span class="hx-review__avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($rvName, 0, 1)) }}</span>
-                                    <span class="min-w-0">
-                                        <span class="hx-review__name">{{ $rvName }}</span>
-                                        @if($review->is_verified)<span class="hx-review__ok"><i class="fas fa-circle-check" aria-hidden="true"></i>{{ __('Séjour vérifié') }}</span>@endif
-                                    </span>
-                                    <span class="hx-review__stars" aria-label="{{ $review->rating }}/5">@for($s = 1; $s <= 5; $s++)<i class="fas fa-star {{ $s <= (int) $review->rating ? '' : 'is-off' }}" aria-hidden="true"></i>@endfor</span>
-                                </div>
-                                @if($review->title)<p class="hx-review__title">{{ $review->title }}</p>@endif
-                                <p class="hx-review__text">{{ $review->comment }}</p>
+                            <article class="hx3-review">
+                                <p class="hx3-review__head"><span class="hx3-review__av" aria-hidden="true">{{ mb_strtoupper(mb_substr($rvName, 0, 1)) }}</span><span class="min-w-0"><b>{{ $rvName }}</b>@if($review->is_verified)<small><i class="fas fa-circle-check" aria-hidden="true"></i>{{ __('Séjour vérifié') }}</small>@endif</span><span class="hx3-review__stars" role="img" aria-label="{{ $review->rating }}/5">@for($st = 1; $st <= 5; $st++)<i class="fas fa-star {{ $st <= (int) $review->rating ? '' : 'is-off' }}" aria-hidden="true"></i>@endfor</span></p>
+                                @if($review->title)<p class="hx3-review__title">{{ $review->title }}</p>@endif
+                                <p class="hx3-review__text">{{ $review->comment }}</p>
                             </article>
                         @endforeach
                     </div>
                 </section>
                 @endif
+
+                {{-- ── LOCALISATION (adresse exacte communiquée après réservation payée) ── --}}
+                <section id="localisation" class="hx3-sec hx3-loc">
+                    <h2 class="hx3-h2">{{ __('Localisation') }}</h2>
+                    <div class="hx3-map">
+                        @if($accommodation->city?->name)
+                            <iframe src="https://www.google.com/maps?q={{ urlencode($accommodation->city->name) }}&z=12&output=embed"
+                                    title="{{ __('Carte : :name', ['name' => $accommodation->city->name]) }}"
+                                    loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        @endif
+                        <div class="hx3-map__card">
+                            @if($accommodation->thumbnail ?: $accommodation->cover_image)
+                                <img src="{{ $accommodation->thumbnail ?: $accommodation->cover_image }}" alt="" loading="lazy" decoding="async">
+                            @endif
+                            <div class="min-w-0">
+                                <p class="hx3-map__name"><i class="fas fa-location-dot" aria-hidden="true"></i>{{ $accommodation->name }}</p>
+                                @if($hx3City)<p class="hx3-map__where"><i class="fas fa-globe" aria-hidden="true"></i><span>{{ $hx3City }}<br>{{ __('Côte d\'Ivoire') }}</span></p>@endif
+                                <a href="#booking-module" class="hx3-map__btn"><i class="fas fa-lock" aria-hidden="true"></i>{{ __('Itinéraire après réservation') }}</a>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="hx3-map__note">{{ __('Pour des raisons de sécurité, l\'adresse précise n\'est communiquée qu\'aux voyageurs ayant réservé et payé l\'acompte en ligne. Elle apparaîtra automatiquement sur votre page de confirmation.') }}</p>
+                </section>
             </div>
 
             {{-- ═══ SIDEBAR RÉSERVATION (sticky) ═══════════════════════════ --}}
             <div class="lg:col-span-2">
-                <div class="lg:sticky lg:top-24 space-y-3 reveal" id="booking-anchor">
+                <div class="hx3-side lg:sticky lg:top-24 space-y-4 reveal is-visible" id="booking-anchor">
                     @if(!empty($accommodation->room_types))
                     @php
                         $depositPercent = app(\App\Services\ReservationPricingService::class)->depositPercent();
@@ -613,8 +815,6 @@
                         // Lecture seule : ne crée pas de wallet juste pour afficher un solde à 0.
                         $walletBalanceXof = $canBook ? (int) (\App\Models\Wallet::where('user_id', auth()->id())->value('balance_available_xof') ?? 0) : 0;
                     @endphp
-                    @include('partials.trust-badges', ['provider' => $accommodation->provider, 'freeCancelDays' => $freeDays ?? 0])
-                    @if($accommodation->provider?->gift_cards_enabled)<div class="mb-3">@include('partials.gift-card-cta', ['provider' => $accommodation->provider])</div>@endif
                     <div class="booking-card rounded-3xl p-5 relative" id="booking-module" data-deposit-percent="{{ $depositPercent }}">
                         @if($hxPrices->isNotEmpty())
                         <div class="hx-book-head">
@@ -622,7 +822,7 @@
                             @if($hxRating > 0)<span class="hx-book-rate"><i class="fas fa-star" aria-hidden="true"></i>{{ number_format($hxRating, 1, ',', ' ') }}</span>@endif
                         </div>
                         @endif
-                        <h2 class="font-serif text-xl font-bold mb-1">{{ __('Réserver une chambre') }}</h2>
+                        <h2 class="font-serif text-xl font-bold mb-1">{{ __('Réserver votre chambre') }}</h2>
                         <p class="text-[#557466] text-xs mb-4">{{ __('Acompte de') }} {{ rtrim(rtrim(number_format($depositPercent, 1), '0'), '.') }}{{ __('% payé en ligne · solde réglé sur place à l\'hôtel.') }}</p>
 
 
@@ -799,17 +999,62 @@
                         </a>
                     </div>
                     @endif
+
+                    {{-- Pourquoi réserver ici ? (faits de la plateforme et de l'établissement) --}}
+                    @if(!empty($accommodation->room_types))
+                        @php $hx3Response = $accommodation->provider?->responseBadge(); @endphp
+                        <div class="hx3-why">
+                            <h2 class="hx3-why__h">{{ __('Pourquoi réserver ici ?') }}</h2>
+                            <ul>
+                                @if(($freeDays ?? 0) > 0)<li><i class="fas fa-circle-check" aria-hidden="true"></i>{{ trans_choice('Annulation gratuite jusqu\'à :count jour avant|Annulation gratuite jusqu\'à :count jours avant', $freeDays) }}</li>@endif
+                                <li><i class="fas fa-circle-check" aria-hidden="true"></i>{{ __('Paiement sécurisé via CinetPay') }}</li>
+                                <li><i class="fas fa-circle-check" aria-hidden="true"></i>{{ __('Acompte de') }} {{ rtrim(rtrim(number_format($depositPercent ?? 0, 1), '0'), '.') }}{{ __('% en ligne, solde sur place') }}</li>
+                                <li><i class="fas fa-circle-check" aria-hidden="true"></i>{{ __('Confirmation par e-mail') }}</li>
+                                @if($hx3Response)<li><i class="fas fa-circle-check" aria-hidden="true"></i>{{ $hx3Response }}</li>@endif
+                            </ul>
+                        </div>
+                    @endif
+
+                    {{-- Note et dernier avis --}}
+                    @if($reviews->isNotEmpty())
+                        @php $hx3Rv = $reviews->first(); $hx3RvName = $hx3Rv->author_name ?: ($hx3Rv->user->full_name ?? __('Anonyme')); @endphp
+                        <div class="hx3-rate" id="avis-note">
+                            <div class="hx3-rate__top">
+                                @if($hxRating > 0)<p class="hx3-rate__score"><strong>{{ number_format($hxRating, 1, ',', ' ') }}</strong> / 5</p>@endif
+                                <div>
+                                    <span class="hx3-rate__stars" aria-hidden="true">@for($s = 1; $s <= 5; $s++)<i class="fas fa-star {{ $s <= round($hxRating ?: $hx3Rv->rating) ? '' : 'is-off' }}"></i>@endfor</span>
+                                    <p class="hx3-rate__count">({{ trans_choice(':count avis client|:count avis clients', max($hxReviews, $reviews->count())) }})</p>
+                                </div>
+                            </div>
+                            <blockquote class="hx3-rate__quote">« {{ \Illuminate\Support\Str::limit($hx3Rv->comment, 160) }} »</blockquote>
+                            <p class="hx3-rate__who"><span aria-hidden="true">{{ mb_strtoupper(mb_substr($hx3RvName, 0, 1)) }}</span><span><b>{{ $hx3RvName }}</b>@if($hx3Rv->created_at)<small>{{ $hx3Rv->created_at->translatedFormat('M Y') }}</small>@endif</span></p>
+                        </div>
+                    @endif
+                    @if($accommodation->provider?->gift_cards_enabled)<div>@include('partials.gift-card-cta', ['provider' => $accommodation->provider])</div>@endif
                 </div>
             </div>
         </div>
 
         @if($related->isNotEmpty())
-        <section class="mt-16 reveal">
-            <p class="hx-kicker">{{ __('Dans la même ville') }}</p>
-            <h2 class="hx-h2">{{ __('Autres hébergements') }}</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <section class="hx3-sec mt-14">
+            <h2 class="hx3-h2">{{ __('Autres hébergements à proximité') }}</h2>
+            <div class="hx3-near">
                 @foreach($related as $r)
-                    @include('partials.home-sector-card', ['it' => \App\Support\HomeSectorShowcase::card($r, 'hotels')])
+                    @php $rImg = $r->cover_image ?: $r->thumbnail; $rWhere = collect([$r->quartier, $r->city?->name])->filter()->unique()->join(', '); $rPrice = $r->starting_price_xof; @endphp
+                    <article class="hx3-near__card">
+                        <a href="{{ route('accommodations.show', $r->slug) }}" class="hx3-near__img" tabindex="-1" aria-hidden="true">
+                            @if($rImg)<img src="{{ $rImg }}" alt="" loading="lazy" decoding="async">@else<i class="fas fa-hotel"></i>@endif
+                        </a>
+                        <div class="hx3-near__body">
+                            <h3><a href="{{ route('accommodations.show', $r->slug) }}">{{ $r->name }}</a></h3>
+                            @if($r->stars)<p class="hx3-near__stars" role="img" aria-label="{{ $r->stars }} {{ __('étoiles') }}">{{ str_repeat('★', (int) $r->stars) }}</p>@endif
+                            @if($rWhere)<p class="hx3-near__where"><i class="fas fa-location-dot" aria-hidden="true"></i>{{ $rWhere }}</p>@endif
+                            <div class="hx3-near__foot">
+                                <p>@if($rPrice)<b>{{ __('Dès') }} {{ number_format((int) $rPrice, 0, ',', ' ') }} {{ __('FCFA') }}</b> / {{ __('nuit') }}@else<b>{{ __('Tarif sur demande') }}</b>@endif</p>
+                                <a href="{{ route('accommodations.show', $r->slug) }}" class="hx3-near__btn">{{ __('Voir l\'hôtel') }}<i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            </div>
+                        </div>
+                    </article>
                 @endforeach
             </div>
         </section>
@@ -930,7 +1175,12 @@ function setHeroVideo(embedUrl, directUrl) {
             const on = Number(t.dataset.heroIndex) === heroIndex;
             t.classList.toggle('is-active', on);
             t.setAttribute('aria-current', on ? 'true' : 'false');
-            if (on) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            // Fait défiler la bande de vignettes seule, jamais la page.
+            if (on && t.parentElement) {
+                const box = t.parentElement, tr = t.getBoundingClientRect(), br = box.getBoundingClientRect();
+                if (tr.top < br.top) box.scrollTop += tr.top - br.top; else if (tr.bottom > br.bottom) box.scrollTop += tr.bottom - br.bottom;
+                if (tr.left < br.left) box.scrollLeft += tr.left - br.left; else if (tr.right > br.right) box.scrollLeft += tr.right - br.right;
+            }
         });
     }
 
@@ -1291,6 +1541,40 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbo
 
 // ── Depuis la liste illustrée des chambres (sur cette même page) : présélectionne
 // la chambre dans le module de réservation puis y amène.
+// Onglets de la fiche : un clic affiche le panneau correspondant sous la barre d'onglets.
+(function () {
+    const bar = document.querySelector('[data-hx3-tabs]');
+    if (!bar) return;
+    const tabs = Array.from(bar.querySelectorAll('[role="tab"]'));
+    function open(tab, focus) {
+        tabs.forEach(function (t) {
+            const on = t === tab, panel = document.getElementById(t.getAttribute('aria-controls'));
+            t.classList.toggle('is-active', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.tabIndex = on ? 0 : -1;
+            if (panel) panel.hidden = !on;
+        });
+        if (focus) tab.focus();
+    }
+    tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { open(t); });
+        t.addEventListener('keydown', function (e) {
+            const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (d) { e.preventDefault(); open(tabs[(i + d + tabs.length) % tabs.length], true); }
+        });
+    });
+    // Lien direct (#chambres-disponibles, #conditions, #avis…) : ouvre l'onglet qui contient la cible.
+    window.hx3OpenFor = function (id) {
+        const el = id && document.getElementById(id);
+        const panel = el && el.closest('.hx3-panel');
+        const tab = panel && tabs.find(function (t) { return t.getAttribute('aria-controls') === panel.id; });
+        if (tab) { open(tab); return true; }
+        return false;
+    };
+    if (location.hash) window.hx3OpenFor(decodeURIComponent(location.hash.slice(1)));
+    window.addEventListener('hashchange', function () { window.hx3OpenFor(decodeURIComponent(location.hash.slice(1))); });
+})();
+
 function reserveThisRoom(roomName) {
     const card = document.querySelector('.bkp-room-card[data-room-name="' + roomName.replace(/"/g, '\\"') + '"]');
     if (card) card.click();

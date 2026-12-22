@@ -50,7 +50,7 @@
                 <p class="text-gray-200 text-xl max-w-2xl mx-auto">{{ __('Hôtels et résidences vérifiés partout en Côte d\'Ivoire — réservation en ligne avec acompte sécurisé.') }}</p>
             </div>
         </div>
-        @include('partials.hero-separator', ['class' => 'relative z-10 mt-10'])
+        @include('partials.hero-separator', ['class' => 'relative z-10 mt-10', 'motif' => 'ville'])
     </section>
 
     <div class="max-w-6xl mx-auto px-4 sm:px-6 -mt-8 relative z-10 pb-16">

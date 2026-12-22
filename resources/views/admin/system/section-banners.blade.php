@@ -4,6 +4,15 @@
 @section('page-title', 'Bannières des sections — Accueil')
 
 @section('content')
+<style>
+    .sb-row { display: grid; grid-template-columns: 1fr; gap: .5rem; align-items: start; }
+    @media (min-width: 768px) {
+        .sb-row--3 { grid-template-columns: 200px 1fr 1fr; }
+        .sb-row--2 { grid-template-columns: 200px 1fr; gap: .75rem; }
+        .sb-label { padding-top: .5rem; }
+        .sb-save { width: auto; }
+    }
+</style>
 @include('admin.system.partials.administration-settings-tabs', ['active' => 'section-banners'])
 
 @if(session('success'))
@@ -20,7 +29,7 @@
 @endif
 
 <p class="mb-5 text-sm text-slate-400">
-    Chaque section de la page d'accueil a une photo en bandeau, à droite du titre. Ajoutez ici une bannière pour la remplacer.
+    Chaque section de la page d'accueil a une photo en bandeau, à droite du titre. Ajoutez ici une bannière pour la remplacer. Les textes du bandeau (badge, titre, accroche, bouton) et le filigrane se modifient dans « Textes et filigrane du bandeau », sous chaque photo.
     Sans bannière (ou bannière désactivée), la photo par défaut est affichée.
     Format paysage conseillé : au moins 1600 × 600 px, sujet principal plutôt à droite (le côté gauche est fondu sous le titre).
 </p>
@@ -101,6 +110,62 @@
                 </form>
             </div>
         </div>
+
+        {{-- Textes et filigrane --}}
+        @php
+            $tFields = \App\Models\HomeSectionBanner::textFieldsFor($key);
+            $tDefaults = \App\Models\HomeSectionBanner::DEFAULT_TEXTS[$key] ?? [];
+            $tValues = $banner->texts ?? [];
+        @endphp
+        <details class="border-t border-slate-800" @if($errors->any() && old('_section') === $key) open @endif>
+            <summary class="px-6 py-4 cursor-pointer text-sm font-semibold text-white hover:text-orange-300 flex items-center gap-2">
+                <i class="fas fa-pen-to-square text-orange-400"></i> Textes et filigrane du bandeau
+                @if($tValues || $banner->watermark_url)<span class="ml-2 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Personnalisés</span>@endif
+            </summary>
+            <form method="POST" action="{{ route('admin.administration.section-banners.texts', $key) }}" enctype="multipart/form-data" class="px-6 pb-6 space-y-5">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="_section" value="{{ $key }}">
+                <p class="text-xs text-slate-400">Laissez un champ vide pour garder le texte par défaut (affiché en gris). Sans texte anglais, la version anglaise du site garde sa traduction par défaut.</p>
+
+                <div class="grid grid-cols-1 gap-4">
+                    @foreach($tFields as $field => [$fLabel, $fMax])
+                        @php $def = array_key_exists($field, $tDefaults) ? ($tDefaults[$field] ?? 'Texte automatique (calculé par la page)') : null; @endphp
+                        <div class="sb-row sb-row--3">
+                            <span class="sb-label text-sm text-slate-300">{{ $fLabel }}</span>
+                            <label class="block">
+                                <span class="sr-only">{{ $fLabel }} — français</span>
+                                <input type="text" name="texts[{{ $field }}][fr]" maxlength="{{ $fMax }}" value="{{ old('texts.'.$field.'.fr', $tValues[$field]['fr'] ?? '') }}" placeholder="{{ $def ? 'FR : '.$def : 'Français' }}"
+                                       class="w-full rounded-lg bg-slate-800 border border-slate-700 text-white text-sm px-3 py-2 placeholder-slate-500 focus:border-orange-500 focus:ring-orange-500">
+                            </label>
+                            <label class="block">
+                                <span class="sr-only">{{ $fLabel }} — anglais</span>
+                                <input type="text" name="texts[{{ $field }}][en]" maxlength="{{ $fMax }}" value="{{ old('texts.'.$field.'.en', $tValues[$field]['en'] ?? '') }}" placeholder="EN : traduction par défaut"
+                                       class="w-full rounded-lg bg-slate-800 border border-slate-700 text-white text-sm px-3 py-2 placeholder-slate-500 focus:border-orange-500 focus:ring-orange-500">
+                            </label>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="sb-row sb-row--2 pt-2 border-t border-slate-800">
+                    <span class="sb-label text-sm text-slate-300">Filigrane (image en transparence dans la carte du titre)</span>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <img src="{{ \App\Models\HomeSectionBanner::watermarkFor($key) }}" alt="" class="h-20 w-20 object-contain rounded-lg p-1" style="background:rgba(255,255,255,.9)">
+                        <div class="space-y-2">
+                            <input type="file" name="watermark_file" accept="image/png,image/webp,image/jpeg" class="block text-xs text-slate-300 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white">
+                            <p class="text-xs text-slate-500">PNG ou WebP à fond transparent conseillé, 2 Mo max.</p>
+                            @if($banner->watermark_url)
+                                <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" name="watermark_reset" value="1" class="rounded border-slate-600 bg-slate-800 text-orange-500"> Revenir au filigrane par défaut</label>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="sb-save w-full px-6 py-2.5 bg-orange-500 hover:bg-orange-600 text-black font-bold text-sm rounded-xl transition inline-flex items-center justify-center gap-2">
+                    <i class="fas fa-save"></i> Enregistrer les textes
+                </button>
+            </form>
+        </details>
     </div>
 @endforeach
 </div>

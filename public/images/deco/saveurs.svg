@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 130" role="presentation">
+  <!-- Séparateur « saveurs » : cabosse de cacao, noix de cajou, grains de café, ananas, bananes. -->
+  <g id="w">
+    <path d="M20 100 C170 82 330 76 460 92 C330 84 175 92 20 104 Z" fill="#EB6E00"/>
+    <path d="M70 108 C210 94 340 90 460 100 C340 96 215 102 70 112 Z" fill="#006B3F"/>
+  </g>
+  <use href="#w" transform="translate(1200 0) scale(-1 1)"/>
+
+  <!-- Cacao -->
+  <g transform="translate(498 60) rotate(-20)">
+    <path d="M0 -28 C20 -28 26 -6 22 10 C18 24 8 30 0 30 C-8 30 -18 24 -22 10 C-26 -6 -20 -28 0 -28 Z" fill="#EB6E00"/>
+    <path d="M0 -26 L0 28 M-11 -22 C-16 0 -14 16 -8 26 M11 -22 C16 0 14 16 8 26" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>
+    <path d="M0 -28 L2 -40" stroke="#006B3F" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- Cajou -->
+  <g transform="translate(548 50)">
+    <path d="M0 0 C16 -6 30 6 28 22 C26 34 12 38 4 32 C-6 24 -10 6 0 0 Z" fill="#EB6E00" opacity=".85"/>
+    <path d="M6 32 C0 46 10 56 20 50 C14 50 10 44 14 36 Z" fill="#006B3F"/>
+  </g>
+  <!-- Café -->
+  <g fill="#006B3F">
+    <g transform="translate(594 84) rotate(-25)"><ellipse rx="9" ry="12"/><path d="M0 -11 C-4 -3 4 3 0 11" stroke="#fff" stroke-width="2" fill="none"/></g>
+    <g transform="translate(612 92) rotate(20)"><ellipse rx="8" ry="11"/><path d="M0 -10 C-4 -3 4 3 0 10" stroke="#fff" stroke-width="2" fill="none"/></g>
+  </g>
+  <!-- Ananas -->
+  <g transform="translate(642 0)">
+    <path d="M18 38 L10 14 L18 26 L20 6 L24 26 L32 12 L26 38 Z" fill="#006B3F"/>
+    <ellipse cx="22" cy="68" rx="18" ry="30" fill="#EB6E00"/>
+    <path d="M8 52 L36 84 M6 68 L28 96 M14 42 L38 70 M36 52 L8 84 M38 68 L16 96 M30 42 L6 70" stroke="#fff" stroke-width="1.6" opacity=".7"/>
+  </g>
+  <!-- Bananes -->
+  <g transform="translate(686 0)" fill="#EB6E00">
+    <path d="M10 46 C4 70 16 96 40 102 C26 92 18 72 18 48 Z"/>
+    <path d="M18 44 C16 68 30 90 50 94 C38 84 28 66 26 46 Z" opacity=".8"/>
+    <path d="M12 40 L22 40 L22 48 L12 48 Z" fill="#006B3F"/>
+  </g>
+  <rect x="470" y="111" width="270" height="3" fill="#006B3F"/>
+</svg>

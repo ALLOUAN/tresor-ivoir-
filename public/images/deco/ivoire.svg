@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 130" role="presentation">
+  <!-- Séparateur « Côte d'Ivoire » : vagues tricolores ; l'illustration (ivoire-embleme) est posée au centre par partials/deco-divider. -->
+  <g id="w">
+    <path d="M20 94 C170 76 320 68 455 86 C320 76 175 84 20 98 Z" fill="#EB6E00"/>
+    <path d="M70 102 C220 86 350 82 455 94 C350 88 220 94 70 106 Z" fill="#006B3F"/>
+  </g>
+  <use href="#w" transform="translate(1200 0) scale(-1 1)"/>
+
+</svg>

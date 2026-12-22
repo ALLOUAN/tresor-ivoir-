@@ -13,8 +13,22 @@
       $lead1, $lead2  les deux lignes du texte
       $stats      liste de ['icon' => SVG, 'value' => nombre|null, 'label' => texte, 'url' => lien]
       $btnLabel, $btnUrl, $arrow   bouton final (flèche en SVG)
+      $bannerKey  clé de la section (HomeSectionBanner) : textes et filigrane modifiables dans l'administration
 --}}
 @php
+    // $bannerKey (facultatif) : clé de HomeSectionBanner. Les textes et le filigrane saisis dans
+    // l'administration (Bannières des sections) remplacent alors ceux passés en paramètre.
+    $bannerKey = $bannerKey ?? null;
+    if ($bannerKey) {
+        $hsbT = fn (string $field, ?string $default) => \App\Models\HomeSectionBanner::text($bannerKey, $field, $default);
+        $badge = $hsbT('badge', $badge);
+        $titleA = $hsbT('title_a', $titleA);
+        $titleB = $hsbT('title_b', $titleB);
+        $lead1 = $hsbT('lead_1', $lead1);
+        $lead2 = $hsbT('lead_2', $lead2);
+        $btnLabel = $hsbT('button', $btnLabel);
+    }
+    $hsbMark = \App\Models\HomeSectionBanner::watermarkFor($bannerKey);
     $hsbPattern = 'hsbKente-'.$uid;
     $hsbPagne = 'hsbPagne-'.$uid;
 @endphp
@@ -41,9 +55,9 @@
     <div class="hsb-card reveal">
         <p class="hsb-badge">{!! $badgeIcon !!}{{ $badge }}</p>
         <h2 class="hsb-h" @isset($titleSize) style="--hsb-title: {{ $titleSize }}cqw" @endisset><span>{{ $titleA }}</span> <em>{{ $titleB }}</em></h2>
-        <p class="hsb-lead">{{ $lead1 }}<br>{{ $lead2 }}</p>
-        {{-- Filigrane : carte de la Côte d'Ivoire avec éléphant, baobab et case (images/brand/filigrane-ci.webp). --}}
-        <img class="hsb-map" src="{{ asset('images/brand/filigrane-ci.webp') }}" alt="" width="640" height="614" loading="lazy" decoding="async">
+        <p class="hsb-lead">{{ $lead1 }}@if($lead1 && $lead2)<br>@endif{{ $lead2 }}</p>
+        {{-- Filigrane : par défaut, carte de la Côte d'Ivoire avec éléphant, baobab et case (images/brand/filigrane-ci.webp). --}}
+        <img class="hsb-map" src="{{ $hsbMark }}" alt="" width="640" height="614" loading="lazy" decoding="async">
     </div>
 
     {{-- Pagne orange et coin vert : devant le bord gauche de la carte. --}}
