@@ -792,6 +792,22 @@
         .flash-ticker-item { font-size: 15px; padding: 2px 12px; }
         .flash-ticker-marker { width: 9px; height: 9px; margin-right: 9px; }
     }
+    /* Menu agrandi : l'en-tête seul s'élargit jusqu'à 1480 px et le texte du menu suit la largeur de l'écran. */
+    @media (min-width: 1280px) {
+        html body #main-header > div:not(#public-mobile-menu) { max-width: 1480px !important; padding-left: 24px !important; padding-right: 24px !important; }
+        html body #main-header .public-nav-rail { margin: 0 10px !important; padding: 0 4px !important; }
+        #main-header#main-header .public-nav-pill { font-size: clamp(13.5px, calc((min(100vw, 1480px) - 620px) / 50), 18px) !important; padding: .32rem .42rem !important; }
+        #main-header#main-header .public-nav-pill-glow::after { left: .42rem; right: .42rem; }
+    }
+    @media (min-width: 1280px) {
+        #main-header#main-header .public-nav-rail { margin: 0 4px !important; padding: 0 !important; }
+        #main-header#main-header .public-nav-pill { font-size: clamp(14.5px, calc((min(100vw, 1480px) - 560px) / 49), 19px) !important; padding: .3rem .34rem !important; }
+        #main-header#main-header .public-nav-pill-glow::after { left: .34rem; right: .34rem; }
+        #main-header#main-header .tiv-logo__mark { width: 44px; } #main-header#main-header .tiv-logo__name { font-size: 20px; } #main-header#main-header .tiv-logo { gap: 8px; }
+        #main-header#main-header .btn-ghost-header, #main-header#main-header .btn-gold-header { height: 40px; font-size: 14.5px !important; padding-left: 11px !important; padding-right: 11px !important; border-radius: 12px; }
+        #main-header#main-header a.hdr-btn[href*="search"] { width: 34px; height: 34px; margin-right: 2px; } #main-header#main-header a.hdr-btn[href*="search"] i { font-size: 21px; }
+        #main-header#main-header > div:not(#public-mobile-menu) > div:last-child { gap: 6px !important; }
+    }
 </style>
 
 {{-- ══════════════════════════════════════════════════════════
