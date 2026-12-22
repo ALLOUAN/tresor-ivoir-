@@ -45,6 +45,10 @@
         .awx-stage { position: relative; aspect-ratio: 4 / 3.3; border-radius: 24px; overflow: hidden; background: #1d2a22; display: flex; align-items: center; justify-content: center; }
         .awx-stage__bg { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(26px) saturate(1.1); opacity: .75; }
         .awx-stage__img { position: relative; width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+        .awx-stage__img { transition: opacity .2s ease; }
+        .awx-stage.is-loading .awx-stage__img { opacity: .45; }
+        .awx-stage.is-loading::after { content: ''; position: absolute; z-index: 3; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 999px; border: 4px solid rgba(255,255,255,.35); border-top-color: #EB6E00; animation: awx-spin .8s linear infinite; }
+        @keyframes awx-spin { to { transform: rotate(360deg); } }
         .awx-stage__btn { position: absolute; display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; }
         .awx-stage__zoom { top: 16px; right: 16px; width: 46px; height: 46px; border-radius: 999px; background: #0B3B26; color: #fff; font-size: 17px; box-shadow: 0 6px 16px rgba(0,0,0,.3); }
         .awx-stage__zoom:hover { background: #006B3F; }
@@ -368,10 +372,34 @@
     const thumbs = Array.from(document.querySelectorAll('.artwork-thumb'));
     const count = document.getElementById('aw-count');
     let at = 0;
+    // Les images reçoivent des versions allégées (srcset /img/…) côté serveur : changer seulement « src »
+    // ne suffit pas, le navigateur garde le srcset de la 1re photo. On reprend le srcset de la miniature.
+    const stage = main.closest('.awx-stage');
+    function setPhoto(img, k, sizes) {
+        const t = thumbs[k]?.querySelector('img');
+        if (t && t.getAttribute('srcset')) {
+            if (sizes) img.sizes = sizes;
+            img.srcset = t.getAttribute('srcset');
+            img.src = t.getAttribute('src');
+        } else {
+            img.removeAttribute('srcset');
+            img.src = photos[k];
+        }
+    }
+    let loadTimer;
+    const done = () => { clearTimeout(loadTimer); stage?.classList.remove('is-loading'); };
+    main.addEventListener('load', done);
+    main.addEventListener('error', done);
     function show(i) {
+        const prev = at;
         at = (i + photos.length) % photos.length;
-        main.src = photos[at];
-        if (bg) bg.src = photos[at];
+        if (at !== prev) {
+            stage?.classList.add('is-loading');
+            clearTimeout(loadTimer);
+            loadTimer = setTimeout(done, 15000);
+            setPhoto(main, at);
+            if (bg) setPhoto(bg, at);
+        }
         if (count) count.textContent = at + 1;
         thumbs.forEach((t, k) => t.classList.toggle('is-active', k === at));
         thumbs[at]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -379,17 +407,17 @@
     thumbs.forEach((t, k) => t.addEventListener('click', () => show(k)));
     document.querySelectorAll('[data-aw-step]').forEach(b => b.addEventListener('click', () => show(at + (+b.dataset.awStep))));
     const lb = document.getElementById('tp-lb'), lbImg = lb.querySelector('img');
-    const open = () => { lbImg.src = photos[at]; lb.classList.add('is-open'); lb.querySelector('[data-lb-close]').focus(); };
+    const open = () => { setPhoto(lbImg, at, '100vw'); lb.classList.add('is-open'); lb.querySelector('[data-lb-close]').focus(); };
     main.addEventListener('click', open);
     document.getElementById('aw-zoom')?.addEventListener('click', open);
     lb.querySelector('[data-lb-close]').addEventListener('click', () => lb.classList.remove('is-open'));
-    lb.querySelectorAll('[data-lb-step]').forEach(b => b.addEventListener('click', () => { show(at + (+b.dataset.lbStep)); lbImg.src = photos[at]; }));
+    lb.querySelectorAll('[data-lb-step]').forEach(b => b.addEventListener('click', () => { show(at + (+b.dataset.lbStep)); setPhoto(lbImg, at, '100vw'); }));
     lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('is-open'); });
     document.addEventListener('keydown', e => {
         if (!lb.classList.contains('is-open')) return;
         if (e.key === 'Escape') lb.classList.remove('is-open');
-        if (e.key === 'ArrowLeft') { show(at - 1); lbImg.src = photos[at]; }
-        if (e.key === 'ArrowRight') { show(at + 1); lbImg.src = photos[at]; }
+        if (e.key === 'ArrowLeft') { show(at - 1); setPhoto(lbImg, at, '100vw'); }
+        if (e.key === 'ArrowRight') { show(at + 1); setPhoto(lbImg, at, '100vw'); }
     });
 })();
 (function () {
