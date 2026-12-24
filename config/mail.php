@@ -116,4 +116,10 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    | Adresses qui reçoivent aussi chaque message du formulaire de contact
+    | (demandes de devis comprises), séparées par des virgules.
+    */
+    'contact_copy_to' => env('CONTACT_FORM_COPY_TO'),
+
 ];

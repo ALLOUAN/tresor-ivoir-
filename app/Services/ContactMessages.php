@@ -39,7 +39,10 @@ class ContactMessages
         }
 
         try {
-            Mail::to($to)->send(new ContactFormMail($v['name'], $v['email'], $v['subject'], $v['message']));
+            $copies = array_filter(array_map('trim', explode(',', (string) config('mail.contact_copy_to'))), fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL));
+            $recipients = array_values(array_unique(array_map('strtolower', [$to, ...$copies])));
+
+            Mail::to($recipients)->send(new ContactFormMail($v['name'], $v['email'], $v['subject'], $v['message']));
         } catch (Throwable $e) {
             report($e);
 
