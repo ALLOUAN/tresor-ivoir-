@@ -101,7 +101,7 @@
         .tc-sec { scroll-margin-top: 150px; }
         .tc-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
         .tc-h2 { position: relative; margin: 0; padding-bottom: 10px; font-size: clamp(25px, 1vw + 18px, 32px); font-weight: 800; line-height: 1.15; color: #111111; }
-        .tc-h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 5px; border-radius: 3px; background: #EB6E00; }
+        .tc-h2::after { content: none; position: absolute; left: 0; bottom: 0; width: 64px; height: 5px; border-radius: 3px; background: #EB6E00; }
         .tc-more { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 700; color: #EB6E00 !important; }
         .tc-more:hover { text-decoration: underline; text-underline-offset: 3px; }
 

@@ -68,7 +68,7 @@
     .cx-tabs a.is-active i { color: #fff; }
 
     .cx-h2 { position: relative; margin: 0 0 22px; padding-bottom: 12px; font-size: 26px; font-weight: 800; line-height: 1.2; color: #006B3F !important; }
-    .cx-h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 48px; height: 4px; border-radius: 4px; background: #EB6E00; }
+    .cx-h2::after { content: none; position: absolute; left: 0; bottom: 0; width: 48px; height: 4px; border-radius: 4px; background: #EB6E00; }
     .cx-text { margin: 0; max-width: 62ch; font-size: 15.5px; line-height: 1.6; color: #333333; white-space: pre-line; }
     .cx-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
     .cx-tiles li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 92px; padding: 12px 10px; border-radius: 14px; background: #fff; border: 1px solid #ECEFEC; box-shadow: 0 6px 18px -12px rgba(0,40,20,.35); text-align: center; font-size: 13.5px; font-weight: 700; line-height: 1.25; color: #111111; }

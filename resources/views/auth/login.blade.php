@@ -36,7 +36,7 @@
         .login-aside__city { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 0; width: 100%; height: 40%; pointer-events: none; }
         .login-aside__txt { max-width: 340px; }
         .login-aside__kicker { position: relative; display: inline-block; margin: 0; padding-bottom: 14px; font-size: 17px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #FFFFFF; }
-        .login-aside__kicker::after { content: ''; position: absolute; left: 0; bottom: 0; width: 230px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #EB6E00 0%, #EB6E00 55%, rgba(235,110,0,0) 100%); }
+        .login-aside__kicker::after { content: none; position: absolute; left: 0; bottom: 0; width: 230px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #EB6E00 0%, #EB6E00 55%, rgba(235,110,0,0) 100%); }
         .login-aside__title { margin: 26px 0 0; font-family: 'Montserrat', sans-serif; font-size: clamp(38px, 2.6vw + 12px, 54px); line-height: 1.08; font-weight: 800; letter-spacing: -.02em; color: #ffffff !important; }
         .login-aside__title em { font-style: normal; color: #EB6E00 !important; }
         .login-aside__lead { margin: 18px 0 0; max-width: 25rem; font-size: 16px; line-height: 1.5; font-weight: 500; color: #ffffff !important; }
@@ -54,7 +54,7 @@
         .login-back i { color: #EB6E00 !important; }
         .login-back:hover { color: #B85600 !important; }
         .login-title { position: relative; margin: 22px 0 0; padding-bottom: 14px; font-family: 'Montserrat', sans-serif; font-size: clamp(34px, 2vw + 14px, 46px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: #00552F !important; }
-        .login-title::after { content: ''; position: absolute; left: 0; bottom: 0; width: 96px; height: 5px; border-radius: 5px; background: #EB6E00; }
+        .login-title::after { content: none; position: absolute; left: 0; bottom: 0; width: 96px; height: 5px; border-radius: 5px; background: #EB6E00; }
         .login-subtitle { margin: 18px 0 26px; font-size: 17px; color: #333333; }
         .login-label { display: block; margin-bottom: 8px; font-size: 16px; font-weight: 700; color: #111111; }
         html:not(.dark) .login-input {

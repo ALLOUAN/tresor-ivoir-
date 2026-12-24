@@ -183,6 +183,153 @@
             .pr-cta { padding: 30px 22px; border-radius: 24px; }
             .pr-cta__actions .pr-btn { flex: 1 1 100%; }
         }
+        /* ═══ Maquette « Espace prestataires » (2026-12) ═══ */
+        body { background: #fff; }
+        .px-in { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 28px); }
+        .px a:focus-visible, .px button:focus-visible { outline: 3px solid #EB6E00; outline-offset: 2px; }
+        .px :is(.px-ben__ic, .px-card__ic, .px-step__ic, .px-stat__ic, .px-badge, .px-btn) > i,
+        .px :is(.px-ben__ic, .px-card__ic, .px-step__ic, .px-stat__ic) i { width: auto; height: auto; margin: 0; border: 0; border-radius: 0; background: none; }
+        .px-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; padding: 0 26px; border-radius: 999px; font-size: 16px; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease; }
+        .px-btn--orange { background: #EB6E00; color: #fff; box-shadow: 0 12px 24px -14px rgba(235,110,0,.9); }
+        .px-btn--orange:hover { background: #B85600; color: #fff; }
+        .px-btn--line { background: #fff; color: #006B3F; border: 2px solid #006B3F; }
+        .px-btn--line:hover { background: #E8F3ED; }
+        .px-btn--white-line { background: transparent; color: #fff; border: 2px solid #fff; }
+        .px-btn--white-line:hover { background: rgba(255,255,255,.12); }
+
+        /* Héros */
+        .px-hero { position: relative; overflow: hidden; background: linear-gradient(90deg, #fff 0%, #FBF7F0 45%, #fff 100%); }
+        .px-hero__grid { position: relative; display: grid; grid-template-columns: 28% minmax(0, 1fr) 31%; min-height: 470px; }
+        .px-hero__woman { position: relative; }
+        .px-hero__woman img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
+        .px-hero__txt { position: relative; z-index: 2; padding: 36px 10px 92px 24px; }
+        .px-badge { display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 18px; border: 2px solid #EB6E00; border-radius: 999px; background: #fff; color: #B85600; font-size: 14px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+        .px-badge i { color: #EB6E00; font-size: 16px; }
+        .px-hero h1 { margin: 16px 0 0; font-size: clamp(30px, 1.9vw + 14px, 46px); font-weight: 800; line-height: 1.08; color: #006B3F; letter-spacing: -.01em; }
+        .px-hero h1 em { font-style: italic; color: #EB6E00; }
+        .px-hero__lead { margin: 14px 0 0; max-width: 560px; font-size: 15.5px; line-height: 1.6; color: #333; }
+        .px-hero__btns { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
+        .px-hero__side { position: relative; }
+        .px-hero__side > span, .px-hero__visual { position: absolute; inset: 0; }
+        .px-hero__side > .b1 { background: #EB6E00; clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
+        .px-hero__side > .b2 { background: #fff; clip-path: polygon(14% 0, 100% 0, 100% 100%, 2% 100%); }
+        .px-hero__side > .b3 { background: #006B3F; clip-path: polygon(15.5% 0, 100% 0, 100% 100%, 3.5% 100%); }
+        .px-hero__visual { clip-path: polygon(17.5% 0, 100% 0, 100% 100%, 5.5% 100%); background: #F4EFE4; overflow: hidden; }
+        .px-hero__visual > img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 60%; }
+        .px-hero__visual .prestation-cover-frame { position: absolute; inset: 0; aspect-ratio: auto; border: 0; border-radius: 0; }
+        .px-hero__visual .pr-slide-card { left: 22%; right: 12px; bottom: 78px; padding: 12px 14px; border-radius: 16px; }
+        .px-hero__visual .pr-slide-card b { font-size: 16px; }
+        .px-hero__visual .pr-carousel-ui { top: 12px; right: 12px; }
+
+        /* Avantages */
+        .px-ben { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: -60px auto 0; padding: 16px 10px; border-radius: 20px; background: #fff; box-shadow: 0 18px 40px -24px rgba(0,0,0,.45); border: 1px solid #EFEFEF; list-style: none; }
+        .px-ben li { display: flex; align-items: center; gap: 14px; padding: 6px 18px; border-left: 2px solid #F3C8A0; font-size: 14px; line-height: 1.35; color: #333; }
+        .px-ben li:first-child { border-left: 0; }
+        .px-ben b { display: block; color: #111; font-weight: 700; }
+        .px-ben__ic { flex: none; width: 58px; height: 58px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; }
+        .px-ben__ic.is-g { background: #E8F3ED; color: #006B3F; } .px-ben__ic.is-o { background: #FDEBDA; color: #EB6E00; }
+
+        /* Titres de section */
+        .px-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 30px; margin: 46px 0 22px; }
+        .px-h2 { margin: 0; font-size: clamp(28px, 1.3vw + 18px, 38px); font-weight: 800; color: #006B3F; line-height: 1.1; }
+        .px-h2::after { content: none; display: block; width: 58px; height: 5px; margin-top: 8px; border-radius: 99px; background: #EB6E00; }
+        .px-head p { margin: 0; font-size: 16.5px; color: #333; }
+
+        /* Cartes prestations */
+        .px-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+        .px-card { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid #ECECEC; box-shadow: 0 14px 30px -22px rgba(0,0,0,.45); text-align: center; }
+        .px-card__img { position: relative; aspect-ratio: 16 / 9.5; background: #F4EFE4; }
+        .px-card__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .px-card__ic { position: absolute; left: 50%; bottom: -30px; width: 60px; height: 60px; margin-left: -30px; border-radius: 999px; border: 4px solid #fff; background: #EB6E00; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 8px 16px -8px rgba(0,0,0,.4); }
+        .px-card__body { display: flex; flex: 1; flex-direction: column; align-items: center; padding: 40px 18px 22px; }
+        .px-card h3 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.15; color: #111; }
+        .px-card p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: #333; }
+        .px-card__link { margin-top: auto; padding-top: 12px; font-size: 14px; font-weight: 700; color: #B85600; background: none; border: 0; cursor: pointer; }
+        .px-card__link:hover { text-decoration: underline; }
+
+        /* Bandeau 4 étapes */
+        .px-steps { position: relative; display: grid; grid-template-columns: 370px minmax(0, 1fr); align-items: center; margin-top: 30px; border-radius: 22px; overflow: hidden; background: linear-gradient(100deg, #02542C, #006B3F 60%, #0B6B40); color: #fff; }
+        .px-steps__intro { position: relative; display: flex; align-items: center; gap: 4px; min-height: 150px; padding: 14px 10px 14px 0; }
+        .px-steps__intro img { width: 118px; height: 118px; object-fit: contain; flex: none; margin: 0 14px 0 18px; padding: 6px; border-radius: 999px; background: #fff; box-shadow: 0 8px 18px -10px rgba(0,0,0,.5); }
+        .px-steps__intro h2 { margin: 0; font-size: 23px; font-weight: 800; line-height: 1.15; }
+        .px-steps__intro h2 em { display: inline-block; font-style: normal; color: #F7A23B; }
+        .px-steps ol { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin: 0; padding: 18px 22px 18px 6px; list-style: none; }
+        .px-step { position: relative; flex: 1; text-align: center; }
+        .px-step + .px-step::before { content: "›"; position: absolute; left: -10px; top: 18px; font-size: 30px; line-height: 1; color: rgba(255,255,255,.75); }
+        .px-step__ic { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 999px; background: #fff; color: #EB6E00; font-size: 25px; }
+        .px-step__n { position: absolute; left: -12px; top: 14px; width: 26px; height: 26px; border-radius: 999px; background: #EB6E00; color: #fff; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+        .px-step b { display: block; margin-top: 8px; font-size: 16px; font-weight: 800; }
+        .px-step > span:not(.px-step__ic) { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.88); }
+
+        /* Vidéo + pourquoi nous */
+        .px-duo { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; margin-top: 26px; }
+        .px-video { position: relative; min-height: 300px; border-radius: 20px; overflow: hidden; background: #0B3B26; }
+        .px-video iframe, .px-video video, .px-video__poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .px-video__poster { object-fit: cover; }
+        .px-video__play { position: absolute; inset: 0; display: flex; align-items: center; gap: 22px; padding: 0 34px; border: 0; background: linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.05)); color: #fff; text-align: left; cursor: pointer; }
+        .px-video__play b { font-size: clamp(26px, 1.4vw + 14px, 36px); font-weight: 800; font-style: italic; line-height: 1.1; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
+        .px-video__play i { flex: none; width: 72px; height: 72px; border-radius: 999px; background: #E62117; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; padding-left: 5px; box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+        .px-video__play:hover i { background: #C4120A; }
+        .px-why { position: relative; padding: 24px 26px; border-radius: 20px; overflow: hidden; background: #FBF7F0; border: 1px solid #F0E6D6; }
+        .px-why__deco { position: absolute; right: -20px; bottom: -10px; width: 62%; opacity: .2; pointer-events: none; }
+        .px-why h2 { position: relative; margin: 0; font-size: 25px; font-weight: 800; line-height: 1.15; color: #111; }
+        .px-why h2 em { display: block; font-style: normal; font-size: 30px; color: #EB6E00; text-transform: uppercase; }
+        .px-why ul { position: relative; margin: 16px 0 0; padding: 0; list-style: none; }
+        .px-why li { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 15px; color: #222; }
+        .px-why li i { flex: none; width: 24px; height: 24px; border-radius: 999px; background: #1E9E4A; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+
+        /* Chiffres */
+        .px-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 22px; margin-bottom: 56px; padding: 14px 8px; border-radius: 18px; background: #fff; border: 1px solid #ECECEC; box-shadow: 0 14px 30px -24px rgba(0,0,0,.45); }
+        .px-stat { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 12px; border-left: 1px solid #EAEAEA; }
+        .px-stat:first-child { border-left: 0; }
+        .px-stat__ic { flex: none; width: 54px; height: 54px; border-radius: 999px; background: #FDEBDA; color: #EB6E00; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; }
+        .px-stat b { display: block; font-size: 28px; font-weight: 800; line-height: 1; color: #111; }
+        .px-stat > span:last-child > span { display: block; margin-top: 3px; font-size: 13.5px; color: #333; }
+
+        /* Appel final */
+        .px-cta { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 22px 30px; margin: 28px 0 56px; padding: 26px 30px; border-radius: 22px; background: linear-gradient(100deg, #02542C, #006B3F); color: #fff; }
+        .px-cta h2 { margin: 0; font-size: clamp(24px, 1vw + 16px, 30px); font-weight: 800; line-height: 1.15; }
+        .px-cta h2 em { font-style: normal; color: #F7A23B; }
+        .px-cta p { margin: 0; padding-left: 26px; border-left: 2px solid rgba(255,255,255,.4); font-size: 16px; line-height: 1.5; color: rgba(255,255,255,.92); }
+        .px-cta__btns { display: flex; flex-wrap: wrap; gap: 12px; }
+
+        @media (max-width: 1199px) {
+            .px-hero__grid { grid-template-columns: 24% minmax(0, 1fr) 27%; }
+            .px-ben { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+            .px-ben li:nth-child(3) { border-left: 0; }
+            .px-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .px-steps { grid-template-columns: minmax(0, 1fr); }
+            .px-steps__intro { padding: 14px 20px 0 10px; min-height: 0; }
+            .px-steps__intro img { width: 96px; height: 96px; margin-left: 10px; }
+            .px-cta { grid-template-columns: minmax(0, 1fr); }
+            .px-cta p { padding-left: 0; border-left: 0; }
+        }
+        @media (max-width: 1023px) {
+            .px-hero__grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+            .px-hero__woman, .px-hero__side { display: none; }
+            .px-hero__txt { padding: 30px clamp(16px, 4vw, 28px) 84px; }
+            .px-duo { grid-template-columns: minmax(0, 1fr); }
+            .px-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+            .px-stat:nth-child(3) { border-left: 0; }
+        }
+        @media (max-width: 639px) {
+            .px-ben { grid-template-columns: minmax(0, 1fr); }
+            .px-ben li { border-left: 0; padding: 4px 8px; }
+            .px-cards { grid-template-columns: minmax(0, 1fr); }
+            .px-steps__intro h2 { font-size: 20px; }
+            .px-steps ol { flex-direction: column; align-items: stretch; gap: 14px; padding: 16px 20px 22px; }
+            .px-step { display: grid; grid-template-columns: 58px minmax(0, 1fr); column-gap: 14px; text-align: left; align-items: center; }
+            .px-step + .px-step::before { display: none; }
+            .px-step__ic { grid-row: span 2; }
+            .px-step b { margin-top: 0; }
+            .px-stats { grid-template-columns: minmax(0, 1fr); }
+            .px-stat { justify-content: flex-start; border-left: 0; }
+            .px-video { min-height: 220px; }
+            .px-video__play { padding: 0 20px; gap: 14px; }
+            .px-video__play i { width: 56px; height: 56px; font-size: 22px; }
+            .px-hero__btns .px-btn { flex: 1 1 100%; }
+            .px-cta__btns .px-btn { flex: 1 1 100%; }
+        }
     </style>
     <link rel="stylesheet" href="{{ asset('css/tw-354c0e2d.css') }}?v={{ @filemtime(public_path('css/tw-354c0e2d.css')) }}">
 </head>
@@ -193,178 +340,174 @@
     $fmtN = fn ($n) => number_format((int) $n, 0, ',', ' ');
 @endphp
 
-{{-- ══ HÉROS : promesse + bannières administrées ══ --}}
-<section class="pr-hero">
-    @include('partials.ivorian-motifs', ['culture' => 'national'])
-    <div class="pr-hero__in">
-        <div class="pr-hero__txt reveal">
-            <span class="pr-kicker"><x-icon name="case" />{{ __('Pour les professionnels du tourisme et de la culture') }}</span>
-            <h1 class="pr-title">{{ __('Faites rayonner votre établissement') }} <em>{{ __('en Côte d\'Ivoire') }}</em></h1>
-            <p class="pr-lead">{{ __('Reportages, référencement, réservation en ligne et vidéo : nous mettons votre offre devant les voyageurs qui préparent leur séjour, et vous aidons à transformer leur intérêt en réservations.') }}</p>
-            <div class="pr-actions">
-                <button type="button" class="pr-btn is-main" onclick="window.openContactModal && window.openContactModal()"><x-icon name="chat-round-dots" />{{ __('Demander un devis') }}</button>
-                <a href="#prestation-items" class="pr-btn is-line"><x-icon name="widget" />{{ __('Voir nos prestations') }}</a>
+{{-- ══ HÉROS (maquette « Espace prestataires ») ══ --}}
+@php
+    $pxImg = fn (string $f) => asset('images/prestations/'.$f).'?v='.@filemtime(public_path('images/prestations/'.$f));
+    $pxDefaults = [
+        ['img' => 'reportages.webp', 'icon' => 'fas fa-bed', 'title' => __('Reportages & magazines'), 'text' => __('Mettez en valeur votre établissement.')],
+        ['img' => 'referencement.webp', 'icon' => 'fas fa-utensils', 'title' => __('Référencement premium'), 'text' => __('Soyez visible dans notre annuaire touristique et culturel.')],
+        ['img' => 'videos.webp', 'icon' => 'fas fa-play', 'title' => __('Réalisation de vidéos'), 'text' => __('Valorisez vos offres avec des vidéos professionnelles et attractives.')],
+        ['img' => 'diffusion.webp', 'icon' => 'fas fa-laptop', 'title' => __('Diffusion & visibilité'), 'text' => __('Profitez de notre site, de nos réseaux sociaux et de notre web TV.')],
+    ];
+    $pxYt = null;
+    if ($settings->hasVideo() && $settings->video_source !== 'upload' && preg_match('~(?:youtube(?:-nocookie)?\.com/(?:embed/|watch\?v=)|youtu\.be/)([\w-]{11})~', (string) $settings->video_embed_src, $m)) {
+        $pxYt = $m[1];
+    }
+@endphp
+<div class="px">
+<section class="px-hero">
+    <div class="px-hero__grid">
+        <div class="px-hero__woman" aria-hidden="true"><img src="{{ $pxImg('femme.webp') }}" alt="" width="640" height="800" fetchpriority="high"></div>
+        <div class="px-hero__txt reveal">
+            <span class="px-badge"><i class="fas fa-handshake" aria-hidden="true"></i>{{ __('Espace prestataires') }}</span>
+            <h1>{{ __('Donnez plus de visibilité à votre établissement') }}<br><em>{{ __('en Côte d\'Ivoire') }}</em></h1>
+            <p class="px-hero__lead">{{ __('Hôtels, restaurants, agences de voyages, sites touristiques, artisans, organisateurs d\'événements… Rejoignez la plateforme de référence du tourisme, de la culture et du patrimoine ivoiriens.') }}</p>
+            <div class="px-hero__btns">
+                <a href="{{ route('register') }}" class="px-btn px-btn--orange"><i class="fas fa-handshake" aria-hidden="true"></i>{{ __('Devenir prestataire') }}<i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                <a href="{{ route('plans.public') }}" class="px-btn px-btn--line"><i class="far fa-circle-play" aria-hidden="true"></i>{{ __('Voir nos offres') }}</a>
             </div>
-            <ul class="pr-trust">
-                <li><x-icon name="check-circle" />{{ __('Réponse sous 48 h') }}</li>
-                <li><x-icon name="check-circle" />{{ __('Devis gratuit') }}</li>
-                <li><x-icon name="check-circle" />{{ __('Contenus en français et en anglais') }}</li>
-            </ul>
         </div>
-
-        <div class="pr-visual reveal">
-            @if($banners->isNotEmpty())
-                <div class="prestation-cover-frame" id="prestation-banner-carousel">
-                    @foreach($banners as $i => $banner)
-                        <div class="prestation-banner-slide {{ $i === 0 ? '' : 'hidden' }}">
-                            @if($banner->image_url)<img src="{{ $banner->image_url }}" alt="{{ $banner->title ?: __('Nos Prestations') }}" @if($i > 0) loading="lazy" @endif>@endif
-                            @if($banner->title || $banner->content || $banner->link_url)
-                                <div class="pr-slide-card">
-                                    <small>{{ __('Trésors d\'Ivoire') }}</small>
-                                    @if($banner->title)<b>{{ $banner->title }}</b>@endif
-                                    @if($banner->content)<p>{{ $banner->content }}</p>@endif
-                                    @if($banner->link_url)<a href="{{ $banner->link_url }}">{{ $banner->link_label ?: __('Demander un devis') }} →</a>@endif
-                                </div>
-                            @endif
-                        </div>
-                    @endforeach
-                    @if($banners->count() > 1)
-                        <div class="pr-carousel-ui">
-                            <div class="prestation-banner-dots">
-                                @foreach($banners as $i => $banner)
-                                    <button type="button" class="prestation-banner-dot {{ $i === 0 ? 'is-active' : '' }}" aria-label="{{ __('Bannière :n', ['n' => $i + 1]) }}"></button>
-                                @endforeach
+        <div class="px-hero__side">
+            <span class="b1" aria-hidden="true"></span><span class="b2" aria-hidden="true"></span><span class="b3" aria-hidden="true"></span>
+            <div class="px-hero__visual">
+                @if($banners->isNotEmpty())
+                    <div class="prestation-cover-frame" id="prestation-banner-carousel">
+                        @foreach($banners as $i => $banner)
+                            <div class="prestation-banner-slide {{ $i === 0 ? '' : 'hidden' }}">
+                                @if($banner->image_url)<img src="{{ $banner->image_url }}" alt="{{ $banner->title ?: __('Nos Prestations') }}" @if($i > 0) loading="lazy" @endif>@endif
+                                @if($banner->title || $banner->content || $banner->link_url)
+                                    <div class="pr-slide-card">
+                                        <small>{{ __('Trésors d\'Ivoire') }}</small>
+                                        @if($banner->title)<b>{{ $banner->title }}</b>@endif
+                                        @if($banner->content)<p>{{ $banner->content }}</p>@endif
+                                        @if($banner->link_url)<a href="{{ $banner->link_url }}">{{ $banner->link_label ?: __('Demander un devis') }} →</a>@endif
+                                    </div>
+                                @endif
                             </div>
-                            <button type="button" class="prestation-banner-arrow" id="prestation-banner-prev" aria-label="{{ __('Bannière précédente') }}">‹</button>
-                            <button type="button" class="prestation-banner-arrow" id="prestation-banner-next" aria-label="{{ __('Bannière suivante') }}">›</button>
-                        </div>
-                    @endif
-                </div>
-            @else
-                <div class="pr-visual--empty" aria-hidden="true">
-                    <div><x-icon name="notes" /><b>{{ __('Reportages') }}</b></div>
-                    <div><x-icon name="streets-map-point" /><b>{{ __('Référencement') }}</b></div>
-                    <div><x-icon name="calendar" /><b>{{ __('Réservation') }}</b></div>
-                    <div><x-icon name="videocamera-record" /><b>{{ __('Vidéo') }}</b></div>
-                </div>
-            @endif
+                        @endforeach
+                        @if($banners->count() > 1)
+                            <div class="pr-carousel-ui">
+                                <div class="prestation-banner-dots">
+                                    @foreach($banners as $i => $banner)
+                                        <button type="button" class="prestation-banner-dot {{ $i === 0 ? 'is-active' : '' }}" aria-label="{{ __('Bannière :n', ['n' => $i + 1]) }}"></button>
+                                    @endforeach
+                                </div>
+                                <button type="button" class="prestation-banner-arrow" id="prestation-banner-prev" aria-label="{{ __('Bannière précédente') }}">‹</button>
+                                <button type="button" class="prestation-banner-arrow" id="prestation-banner-next" aria-label="{{ __('Bannière suivante') }}">›</button>
+                            </div>
+                        @endif
+                    </div>
+                @else
+                    <img src="{{ $pxImg('lodge.webp') }}" alt="" aria-hidden="true" width="900" height="675">
+                @endif
+            </div>
         </div>
     </div>
 </section>
 
-{{-- ══ CHIFFRES ══ --}}
-<div class="pr-wrap">
-    <div class="pr-stats reveal" aria-label="{{ __('La plateforme en chiffres') }}">
-        <div class="pr-stat is-sun"><span class="pr-stat__ic"><x-icon name="shop" /></span><b>{{ $fmtN($stats['providers']) }}</b><span>{{ __('établissements partenaires') }}</span></div>
-        <div class="pr-stat is-palm"><span class="pr-stat__ic"><x-icon name="city" /></span><b>{{ $fmtN($stats['cities']) }}</b><span>{{ __('villes et destinations') }}</span></div>
-        <div class="pr-stat is-lagoon"><span class="pr-stat__ic"><x-icon name="map-point" /></span><b>{{ $fmtN($stats['sites']) }}</b><span>{{ __('sites touristiques référencés') }}</span></div>
-        <div class="pr-stat is-gold"><span class="pr-stat__ic"><x-icon name="book" /></span><b>{{ $fmtN($stats['articles']) }}</b><span>{{ __('articles publiés') }}</span></div>
-    </div>
-</div>
+<div class="px-in">
+    <ul class="px-ben reveal" aria-label="{{ __('Vos avantages') }}">
+        <li><span class="px-ben__ic is-g"><i class="fas fa-chart-column" aria-hidden="true"></i></span><span><b>{{ __('Plus de visibilité') }}</b>{{ __('au niveau national et international') }}</span></li>
+        <li><span class="px-ben__ic is-o"><i class="fas fa-users" aria-hidden="true"></i></span><span><b>{{ __('Une audience qualifiée') }}</b>{{ __('(passionnés de tourisme et de culture)') }}</span></li>
+        <li><span class="px-ben__ic is-o"><i class="fas fa-bullseye" aria-hidden="true"></i></span><span><b>{{ __('Un accompagnement') }}</b>{{ __('professionnel et personnalisé') }}</span></li>
+        <li><span class="px-ben__ic is-g"><i class="fas fa-shield-halved" aria-hidden="true"></i></span><span><b>{{ __('Une plateforme fiable') }}</b>{{ __('et sécurisée') }}</span></li>
+    </ul>
 
-{{-- ══ PRESTATIONS (administrées) ══ --}}
-<section id="prestation-items" class="pr-sec scroll-mt-20">
-    <div class="pr-wrap">
-        <div class="pr-head reveal">
-            <div>
-                <p class="pr-label">{{ __('Ce que nous proposons') }}</p>
-                <h2 class="pr-h2">{{ __('Nos différentes prestations') }}</h2>
-                <p class="pr-sub">{{ __('Des formules pensées pour les hôtels, restaurants, agences, sites culturels et organisateurs d\'événements.') }}</p>
-            </div>
-            <button type="button" class="pr-btn is-line" onclick="window.openContactModal && window.openContactModal()"><x-icon name="chat-round-dots" />{{ __('Parler à un conseiller') }}</button>
+    {{-- Prestations : celles publiées dans l'administration, sinon les 4 prestations de base --}}
+    <section id="prestation-items" class="scroll-mt-20" aria-labelledby="px-services-title">
+        <div class="px-head">
+            <h2 class="px-h2" id="px-services-title">{{ __('Nos prestations') }}</h2>
+            <p>{{ __('Des solutions sur mesure pour valoriser votre activité.') }}</p>
         </div>
-
-        @if($items->isEmpty())
-            <p class="pr-empty">{{ __('Aucune prestation publiée pour le moment.') }}</p>
-        @else
-            <div class="pr-cards">
+        <div class="px-cards">
+            @if($items->isNotEmpty())
                 @foreach($items as $item)
-                    <article class="pr-card reveal">
-                        @if($item->image_url)
-                            <div class="pr-card__img"><img src="{{ $item->image_url }}" alt="{{ $item->title }}" loading="lazy" decoding="async"></div>
-                        @endif
-                        <div class="pr-card__body">
-                            <div class="pr-card__top">
-                                <span class="pr-card__ic">
-                                    @if($item->icon && str_contains($item->icon, 'fa-'))<i class="{{ $item->icon }}" aria-hidden="true"></i>@else<x-icon name="star-shine" />@endif
-                                </span>
-                                <span class="pr-card__num" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                            </div>
+                    @php $fallback = $pxDefaults[$loop->index % 4]; @endphp
+                    <article class="px-card reveal">
+                        <div class="px-card__img">
+                            <img src="{{ $item->image_url ?: $pxImg($fallback['img']) }}" alt="{{ $item->title }}" loading="lazy" decoding="async">
+                            <span class="px-card__ic"><i class="{{ $item->icon && str_contains($item->icon, 'fa-') ? $item->icon : $fallback['icon'] }}" aria-hidden="true"></i></span>
+                        </div>
+                        <div class="px-card__body">
                             <h3>{{ $item->title }}</h3>
                             @if($item->description)<p>{{ $item->description }}</p>@endif
                             @if($item->link_url)
-                                <a href="{{ $item->link_url }}" class="pr-card__link">{{ $item->link_label ?: __('En savoir plus') }} →</a>
+                                <a href="{{ $item->link_url }}" class="px-card__link">{{ $item->link_label ?: __('En savoir plus') }} →</a>
                             @else
-                                <button type="button" class="pr-card__link" style="background:none;border:0;padding-left:0;cursor:pointer" onclick="window.openContactModal && window.openContactModal()">{{ __('Demander un devis') }} →</button>
+                                <button type="button" class="px-card__link" onclick="window.openContactModal && window.openContactModal()">{{ __('Demander un devis') }} →</button>
                             @endif
                         </div>
                     </article>
                 @endforeach
-            </div>
-        @endif
-    </div>
-</section>
-
-{{-- ══ MÉTHODE ══ --}}
-<section class="pr-sec" style="padding-top: 0">
-    <div class="pr-wrap">
-        <div class="pr-head reveal">
-            <div>
-                <p class="pr-label">{{ __('Comment ça marche') }}</p>
-                <h2 class="pr-h2">{{ __('De votre demande à la mise en ligne') }}</h2>
-            </div>
-        </div>
-        <ol class="pr-steps">
-            <li class="pr-step reveal"><b class="n">1</b><h3>{{ __('Échange') }}</h3><p>{{ __('Vous nous présentez votre établissement, vos objectifs et votre saison.') }}</p><small>{{ __('Gratuit') }}</small></li>
-            <li class="pr-step reveal"><b class="n">2</b><h3>{{ __('Proposition') }}</h3><p>{{ __('Nous vous envoyons une offre détaillée : contenus, formats, calendrier et budget.') }}</p><small>{{ __('Devis sous 48 h') }}</small></li>
-            <li class="pr-step reveal"><b class="n">3</b><h3>{{ __('Production') }}</h3><p>{{ __('Reportage, photos, vidéo et fiche optimisée, validés avec vous avant publication.') }}</p><small>{{ __('Vous validez') }}</small></li>
-            <li class="pr-step reveal"><b class="n">4</b><h3>{{ __('Diffusion & suivi') }}</h3><p>{{ __('Mise en ligne sur le magazine et l\'annuaire, relais sur nos réseaux, suivi des visites et des demandes.') }}</p><small>{{ __('Tableau de bord') }}</small></li>
-        </ol>
-    </div>
-</section>
-
-{{-- ══ ATOUTS ══ --}}
-<section class="pr-sec" style="padding-top: 0">
-    <div class="pr-wrap">
-        <div class="pr-pillars">
-            <div class="pr-pillar-main reveal">
-                <div>
-                    <p class="pr-label" style="color:#FFFFFF">{{ __('Pourquoi Trésors d\'Ivoire') }}</p>
-                    <h3>{{ __('Un magazine, un annuaire et une plateforme de réservation, réunis') }}</h3>
-                    <p>{{ __('Vos clients découvrent votre établissement dans un contenu éditorial, le retrouvent sur la carte et réservent sans quitter le site.') }}</p>
-                </div>
-                <ul>
-                    <li><x-icon name="verified-check" />{{ __('Badge « Vérifié » pour les établissements contrôlés') }}</li>
-                    <li><x-icon name="global" />{{ __('Pages en français et en anglais') }}</li>
-                    <li><x-icon name="shield-check" />{{ __('Paiements et réservations sécurisés') }}</li>
-                </ul>
-            </div>
-            <div class="pr-pillar-grid">
-                <div class="pr-pillar reveal"><x-icon name="notes" /><b>{{ __('Visibilité éditoriale') }}</b><span>{{ __('Articles, portraits et guides qui donnent envie de venir.') }}</span></div>
-                <div class="pr-pillar reveal"><x-icon name="streets-map-point" /><b>{{ __('Référencement local') }}</b><span>{{ __('Fiche complète, carte, itinéraire et recherche « autour de moi ».') }}</span></div>
-                <div class="pr-pillar reveal"><x-icon name="calendar" /><b>{{ __('Réservation en ligne') }}</b><span>{{ __('Chambres, tables, activités et billets réservables directement.') }}</span></div>
-                <div class="pr-pillar reveal"><x-icon name="videocamera-record" /><b>{{ __('Vidéo & médiathèque') }}</b><span>{{ __('Vos vidéos mises en avant, reliées à vos offres.') }}</span></div>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- ══ VIDÉO DE PRÉSENTATION ══ --}}
-@if($settings->hasVideo())
-<section class="pr-sec" style="padding-top: 0">
-    <div class="pr-wrap">
-        <div class="pr-head reveal"><div><p class="pr-label">{{ __('Découvrir') }}</p><h2 class="pr-h2">{{ __('Notre vidéo de présentation') }}</h2></div></div>
-        <div class="pr-video reveal">
-            @if($settings->video_source === 'upload')
-                <video src="{{ $settings->video_url }}" @if($settings->video_poster_url) poster="{{ $settings->video_poster_url }}" @endif controls preload="none"></video>
             @else
-                <iframe src="{{ $settings->video_embed_src }}" title="{{ __('Vidéo de présentation — Nos Prestations') }}"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                @foreach($pxDefaults as $d)
+                    <article class="px-card reveal">
+                        <div class="px-card__img">
+                            <img src="{{ $pxImg($d['img']) }}" alt="{{ $d['title'] }}" loading="lazy" decoding="async" width="720" height="450">
+                            <span class="px-card__ic"><i class="{{ $d['icon'] }}" aria-hidden="true"></i></span>
+                        </div>
+                        <div class="px-card__body">
+                            <h3>{{ $d['title'] }}</h3>
+                            <p>{{ $d['text'] }}</p>
+                            <button type="button" class="px-card__link" onclick="window.openContactModal && window.openContactModal()">{{ __('Demander un devis') }} →</button>
+                        </div>
+                    </article>
+                @endforeach
             @endif
         </div>
+    </section>
+
+    {{-- Méthode en 4 étapes --}}
+    <section class="px-steps reveal" aria-labelledby="px-steps-title">
+        <div class="px-steps__intro">
+            <img src="{{ $pxImg('lodge.webp') }}" alt="" aria-hidden="true" loading="lazy">
+            <h2 id="px-steps-title">{{ __('Un accompagnement') }}<br>{{ __('en') }} <em>{{ __('4 étapes') }}</em></h2>
+        </div>
+        <ol>
+            <li class="px-step"><span class="px-step__ic"><span class="px-step__n">1</span><i class="far fa-file-lines" aria-hidden="true"></i></span><b>{{ __('Votre demande') }}</b><span>{{ __('(décrivez votre besoin)') }}</span></li>
+            <li class="px-step"><span class="px-step__ic"><span class="px-step__n">2</span><i class="fas fa-headset" aria-hidden="true"></i></span><b>{{ __('Notre analyse') }}</b><span>{{ __('(étude et proposition)') }}</span></li>
+            <li class="px-step"><span class="px-step__ic"><span class="px-step__n">3</span><i class="fas fa-gear" aria-hidden="true"></i></span><b>{{ __('La production') }}</b><span>{{ __('(reportage, fiche, vidéo…)') }}</span></li>
+            <li class="px-step"><span class="px-step__ic"><span class="px-step__n">4</span><i class="fas fa-bullhorn" aria-hidden="true"></i></span><b>{{ __('La diffusion') }}</b><span>{{ __('sur nos canaux (site, web TV, réseaux)') }}</span></li>
+        </ol>
+    </section>
+
+    {{-- Vidéo de présentation + pourquoi nous choisir --}}
+    <div class="px-duo">
+        <div class="px-video reveal" id="px-video">
+            @if($pxYt)
+                <img class="px-video__poster" src="https://i.ytimg.com/vi/{{ $pxYt }}/hqdefault.jpg" alt="" loading="lazy">
+                <button type="button" class="px-video__play" data-yt="{{ $pxYt }}" aria-label="{{ __('Lire la vidéo de présentation') }}"><b>{{ __('Découvrez') }}<br>{{ __('la Côte d\'Ivoire') }}<br>{{ __('autrement') }}</b><i class="fas fa-play" aria-hidden="true"></i></button>
+            @elseif($settings->hasVideo() && $settings->video_source === 'upload')
+                <video src="{{ $settings->video_url }}" @if($settings->video_poster_url) poster="{{ $settings->video_poster_url }}" @endif controls preload="none"></video>
+            @elseif($settings->hasVideo())
+                <iframe src="{{ $settings->video_embed_src }}" title="{{ __('Vidéo de présentation — Nos Prestations') }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+            @else
+                <img class="px-video__poster" src="{{ $pxImg('lodge.webp') }}" alt="" loading="lazy">
+                <a href="{{ route('plans.public') }}" class="px-video__play" style="text-decoration:none"><b>{{ __('Découvrez') }}<br>{{ __('la Côte d\'Ivoire') }}<br>{{ __('autrement') }}</b></a>
+            @endif
+        </div>
+        <section class="px-why reveal" aria-labelledby="px-why-title">
+            <img class="px-why__deco" src="{{ asset('images/abonnements/savane.webp') }}" alt="" aria-hidden="true" loading="lazy">
+            <h2 id="px-why-title">{{ __('Pourquoi choisir') }} <em>{{ __('Trésors d\'Ivoire ?') }}</em></h2>
+            <ul>
+                <li><i class="fas fa-check" aria-hidden="true"></i>{{ __('Un média dédié au tourisme, à la culture et au patrimoine') }}</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i>{{ __('Une communauté engagée et grandissante') }}</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i>{{ __('Des contenus de qualité (articles, photos, vidéos)') }}</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i>{{ __('Une mise en relation avec de nouveaux visiteurs') }}</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i>{{ __('Un véritable partenaire de votre croissance') }}</li>
+            </ul>
+        </section>
     </div>
-</section>
-@endif
+
+    {{-- Chiffres réels de la plateforme --}}
+    <div class="px-stats reveal" aria-label="{{ __('La plateforme en chiffres') }}">
+        <div class="px-stat"><span class="px-stat__ic"><i class="fas fa-store" aria-hidden="true"></i></span><span><b>{{ $fmtN($stats['providers']) }}</b><span>{{ __('établissements partenaires') }}</span></span></div>
+        <div class="px-stat"><span class="px-stat__ic"><i class="fas fa-city" aria-hidden="true"></i></span><span><b>{{ $fmtN($stats['cities']) }}</b><span>{{ __('villes et destinations') }}</span></span></div>
+        <div class="px-stat"><span class="px-stat__ic"><i class="fas fa-location-dot" aria-hidden="true"></i></span><span><b>{{ $fmtN($stats['sites']) }}</b><span>{{ __('sites touristiques référencés') }}</span></span></div>
+        <div class="px-stat"><span class="px-stat__ic"><i class="far fa-newspaper" aria-hidden="true"></i></span><span><b>{{ $fmtN($stats['articles']) }}</b><span>{{ __('articles publiés') }}</span></span></div>
+    </div>
+</div>
+</div>
 
 {{-- ══ CATALOGUE INTERACTIF ══ --}}
 @if($settings->catalog_enabled && $settings->catalog_file_url)
@@ -471,22 +614,18 @@
 @endif
 
 {{-- ══ APPEL FINAL ══ --}}
-<section class="pr-sec" style="padding-top: 0">
-    <div class="pr-wrap">
-        <div class="pr-cta reveal">
-            @include('partials.ivorian-motifs', ['culture' => 'national', 'band' => false])
-            <div class="pr-cta__in">
-                <h2>{{ __('Prêt à accueillir plus de visiteurs ?') }}</h2>
-                <p>{{ __('Parlez-nous de votre projet : nous revenons vers vous avec une proposition adaptée à votre établissement et à votre budget.') }}</p>
+<div class="px">
+    <div class="px-in">
+        <section class="px-cta reveal" aria-labelledby="px-cta-title">
+            <h2 id="px-cta-title">{{ __('Prêt à accueillir') }}<br>{{ __('plus de') }} <em>{{ __('visiteurs ?') }}</em></h2>
+            <p>{{ __('Rejoignez dès maintenant le réseau des prestataires de Trésors d\'Ivoire.') }}</p>
+            <div class="px-cta__btns">
+                <button type="button" class="px-btn px-btn--orange" onclick="window.openContactModal && window.openContactModal()"><i class="fas fa-handshake" aria-hidden="true"></i>{{ __('Demander un devis') }}</button>
+                <a href="{{ route('register') }}" class="px-btn px-btn--white-line"><i class="fas fa-user-plus" aria-hidden="true"></i>{{ __('Créer mon compte pro') }}</a>
             </div>
-            <div class="pr-cta__actions pr-cta__in">
-                <button type="button" class="pr-btn is-white" onclick="window.openContactModal && window.openContactModal()"><x-icon name="chat-round-dots" />{{ __('Demander un devis') }}</button>
-                <a href="{{ route('plans.public') }}" class="pr-btn is-ghost"><x-icon name="star" />{{ __('Voir les abonnements') }}</a>
-                <a href="{{ route('register') }}" class="pr-btn is-ghost"><x-icon name="shop" />{{ __('Devenir prestataire') }}</a>
-            </div>
-        </div>
+        </section>
     </div>
-</section>
+</div>
 
 @include('partials.homepage-footer')
 
@@ -523,6 +662,17 @@
     })();
 </script>
 @endif
+<script>
+    document.querySelectorAll('.px-video__play[data-yt]').forEach(btn => btn.addEventListener('click', () => {
+        const box = btn.closest('.px-video');
+        const f = document.createElement('iframe');
+        f.src = 'https://www.youtube.com/embed/' + btn.dataset.yt + '?autoplay=1&rel=0';
+        f.title = btn.getAttribute('aria-label');
+        f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        f.allowFullscreen = true;
+        box.replaceChildren(f);
+    }));
+</script>
 <script>
     const revealEls = document.querySelectorAll('.reveal');
     const revealObs = new IntersectionObserver((entries) => {

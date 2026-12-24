@@ -87,7 +87,7 @@
         .awx-mid { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(22px, 3vw, 36px); margin-top: 44px; align-items: start; }
         .awx-mid::before { content: ""; position: absolute; top: -6px; left: calc(50% - 50vw); width: max(0px, calc(50vw - 50% - 14px)); max-width: 90px; height: 260px; background: url("{{ asset('images/deco/kente.svg') }}") center / 90px auto repeat-y; opacity: .5; pointer-events: none; }
         .awx-h2 { margin: 0; font-size: clamp(24px, 1vw + 18px, 30px); font-weight: 800; color: #006B3F; line-height: 1.15; }
-        .awx-h2--bar::after { content: ""; display: block; width: 52px; height: 5px; margin-top: 8px; border-radius: 99px; background: #EB6E00; }
+        .awx-h2--bar::after { content: none; display: block; width: 52px; height: 5px; margin-top: 8px; border-radius: 99px; background: #EB6E00; }
         .awx-text { margin: 14px 0 0; font-size: 16.5px; line-height: 1.7; color: #333; white-space: pre-line; }
         .awx-card { border-radius: 18px; background: #fff; border: 1px solid #E3E3E3; box-shadow: 0 12px 30px -22px rgba(0,0,0,.4); }
         .awx-ship { margin-top: 26px; padding: 18px 22px 20px; }

@@ -29,7 +29,7 @@
         font-family: var(--font-serif, 'Montserrat', serif); font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem); font-weight: 800;
         margin: 3rem 0 1.1rem; padding-bottom: .7rem; position: relative;
     }
-    .prose-content h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 4px; border-radius: 4px; background: #EB6E00; }
+    .prose-content h2::after { content: none; position: absolute; left: 0; bottom: 0; width: 64px; height: 4px; border-radius: 4px; background: #EB6E00; }
     .prose-content h3 {
         font-family: var(--font-serif, 'Montserrat', serif); font-size: clamp(1.3rem, 1.1rem + .9vw, 1.65rem); font-weight: 700;
         margin: 2.6rem 0 1rem; padding: .15rem 0 .15rem 1rem; border-left: 4px solid transparent;
@@ -41,7 +41,7 @@
         font-family: var(--font-sans, 'Montserrat', sans-serif); font-size: clamp(1.2rem, 1.08rem + .5vw, 1.4rem); font-weight: 750; letter-spacing: -.02em; line-height: 1.25; text-transform: none; color: #111111;
     }
     .prose-content h4::before { content: none; }
-    .prose-content h4::after { content: ''; position: absolute; left: 0; bottom: 0; width: 38px; height: 3px; border-radius: 3px; background: #EB6E00; }
+    .prose-content h4::after { content: none; position: absolute; left: 0; bottom: 0; width: 38px; height: 3px; border-radius: 3px; background: #EB6E00; }
     .prose-content h5 { font-size: 1rem; font-weight: 700; margin: 1.6rem 0 .6rem; }
 
     /* Listes à puces : cartes avec coche */

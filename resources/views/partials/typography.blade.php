@@ -88,7 +88,7 @@
     .sec-kicker::before { content: ''; flex: none; width: 22px; height: 22px; border-radius: 999px; background: #fff url('/images/brand/emblem.png?v=2026-10') center / 13px auto no-repeat; box-shadow: 0 0 0 1px #F6D6BA; }
     .sec-title { margin: 0; font-size: clamp(30px, 3.2vw, 44px); font-weight: 800; line-height: 1.08; letter-spacing: -.02em; color: #111111 !important; }
     .sec-title em { font-style: normal; color: inherit; }
-    .sec-title::after { content: ''; display: block; width: 44px; height: 4px; margin-top: 16px; border-radius: 2px; background: #EB6E00; box-shadow: 52px 0 0 0 #006B3F; }
+    .sec-title::after { content: none; display: block; width: 44px; height: 4px; margin-top: 16px; border-radius: 2px; background: #EB6E00; box-shadow: 52px 0 0 0 #006B3F; }
     .sec-head--center .sec-title::after { margin-left: calc(50% - 48px); }
     .sec-lead { margin: 16px 0 0; max-width: 56ch; font-size: 17px; font-weight: 500; line-height: 1.6; color: #557466 !important; }
     .sec-head--center .sec-lead { margin-left: auto; margin-right: auto; }

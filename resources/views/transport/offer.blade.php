@@ -95,7 +95,7 @@
         .tr-sec { scroll-margin-top: 150px; }
         .tr-h2 { position: relative; margin: 0 0 18px; padding-bottom: 10px; font-size: 30px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; color: #006B3F; }
         .tr-h2 small { font-size: 18px; font-weight: 700; }
-        .tr-h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 5px; border-radius: 3px; background: #EB6E00; }
+        .tr-h2::after { content: none; position: absolute; left: 0; bottom: 0; width: 64px; height: 5px; border-radius: 3px; background: #EB6E00; }
 
         .tr-hl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin: 0; padding: 0; list-style: none; }
         .tr-hl li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 14px; align-items: start; }

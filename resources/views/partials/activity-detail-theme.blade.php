@@ -62,7 +62,7 @@
         .ax-sec { scroll-margin-top: 160px; }
         .ax .hx-kicker { display: none; }
         .ax-h2, .ax .tp-h2 { position: relative; margin: 0 0 18px; padding-bottom: 10px; font-size: 30px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; color: #111111; }
-        .ax-h2::after, .ax .tp-h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 5px; border-radius: 3px; background: #EB6E00; }
+        .ax-h2::after, .ax .tp-h2::after { content: none; position: absolute; left: 0; bottom: 0; width: 64px; height: 5px; border-radius: 3px; background: #EB6E00; }
         .ax-brief { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: start; }
         .ax-text { margin: 0; font-size: 16.5px; line-height: 1.6; color: #333333; }
         .ax-hl { padding: 18px 22px 20px; border-radius: 18px; background: #FFF3E3; }

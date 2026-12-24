@@ -88,7 +88,7 @@
         .ap-sec { scroll-margin-top: 150px; }
         .ap-main { display: flex; flex-direction: column; gap: 44px; margin-top: 26px; }
         .ap-h2 { position: relative; display: flex; align-items: center; gap: 14px; margin: 0 0 22px; padding-bottom: 10px; font-size: clamp(26px, 1.2vw + 18px, 32px); font-weight: 800; color: #111111; }
-        .ap-h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 4px; border-radius: 4px; background: #EB6E00; }
+        .ap-h2::after { content: none; position: absolute; left: 0; bottom: 0; width: 64px; height: 4px; border-radius: 4px; background: #EB6E00; }
         .ap-h2.has-ico::after { left: 54px; }
         .ap-h2 > i { flex: none; font-size: 34px; color: #EB6E00; }
         .ap-chips { display: flex; gap: 6px; margin: -8px 0 18px; padding: 4px; width: max-content; border-radius: 999px; background: #fff; border: 1px solid #C3DACD; }
