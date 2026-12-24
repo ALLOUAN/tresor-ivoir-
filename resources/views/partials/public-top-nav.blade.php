@@ -602,6 +602,17 @@
     #home-top-bar div:has(> .public-topbar-action) { gap: 0 !important; }
     #home-top-bar .public-topbar-action { position: relative; height: 28px; padding: 0 28px; border: 0; border-left: 1.5px solid rgba(255,255,255,.75); border-radius: 0; background: transparent; font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-size: 20px; font-weight: 400; }
     #home-top-bar .public-topbar-action:last-child { padding-right: 0; }
+    #home-top-bar .public-topbar-action.public-topbar-quote { height: 32px; margin: 0 14px 0 18px; padding: 0 18px; gap: 8px; border: 0; border-radius: 999px; background: #FFFFFF; color: #B85600; font-weight: 700; box-shadow: 0 6px 14px -8px rgba(0,0,0,.45); }
+    #home-top-bar .public-topbar-action.public-topbar-quote i { color: #EB6E00; font-size: 14px; }
+    #home-top-bar .public-topbar-action.public-topbar-quote { overflow: hidden; isolation: isolate; animation: tq-pulse 2.6s ease-in-out infinite; }
+    #home-top-bar .public-topbar-action.public-topbar-quote::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; background: linear-gradient(100deg, transparent, rgba(235,110,0,.28), transparent); transform: skewX(-20deg); animation: tq-shine 3.2s ease-in-out infinite; pointer-events: none; z-index: -1; }
+    #home-top-bar .public-topbar-action.public-topbar-quote i { animation: tq-wave 3.2s ease-in-out infinite; transform-origin: 70% 70%; }
+    #home-top-bar .public-topbar-action.public-topbar-quote:hover { animation-play-state: paused; }
+    @keyframes tq-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.7), 0 6px 14px -8px rgba(0,0,0,.45); } 50% { box-shadow: 0 0 0 7px rgba(255,255,255,0), 0 6px 14px -8px rgba(0,0,0,.45); } }
+    @keyframes tq-shine { 0%, 55% { left: -60%; } 85%, 100% { left: 130%; } }
+    @keyframes tq-wave { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-14deg); } 82% { transform: rotate(10deg); } 88% { transform: rotate(-6deg); } }
+    @media (prefers-reduced-motion: reduce) { #home-top-bar .public-topbar-action.public-topbar-quote, #home-top-bar .public-topbar-action.public-topbar-quote::after, #home-top-bar .public-topbar-action.public-topbar-quote i { animation: none; } }
+    #home-top-bar .public-topbar-action.public-topbar-quote:hover, #home-top-bar .public-topbar-action.public-topbar-quote:focus-visible { background: #FFF3E8; color: #8F4300; text-decoration: none; }
     #home-top-bar .public-topbar-action:hover, #home-top-bar .public-topbar-action:focus-visible { background: transparent; color: #FFFFFF; text-decoration: underline; text-underline-offset: 5px; }
     #home-top-bar .public-topbar-action.public-topbar-phone { height: 38px; margin: 0 26px 0 28px; padding: 0 20px; gap: 12px; border: 2px solid #FFFFFF; border-radius: 999px; font-size: 21px; font-weight: 700; }
     #home-top-bar .public-topbar-action.public-topbar-phone::before { content: ''; position: absolute; left: -30px; top: 50%; width: 1.5px; height: 28px; margin-top: -14px; background: rgba(255,255,255,.75); }
@@ -620,6 +631,10 @@
     }
     @media (max-width: 1199px) { #home-top-bar .public-slogan-text { font-size: 12.5px; letter-spacing: .02em; } #home-top-bar .public-topbar-action { padding: 0 12px; font-size: 15px; } }
     @media (max-width: 1100px) { #home-top-bar > .max-w-7xl { padding-left: 24px; padding-right: 24px; } #home-top-bar.public-topbar::before, #home-top-bar.public-topbar::after { display: none; } }
+    /* Bouton « Demander un devis » : la barre reste sur une ligne. */
+    @media (max-width: 1439px) { #home-top-bar#home-top-bar .public-topbar-action { padding: 0 12px; } #home-top-bar#home-top-bar .public-topbar-action.public-topbar-quote { margin: 0 8px 0 10px; padding: 0 14px; } }
+    @media (max-width: 1365px) { #home-top-bar#home-top-bar .public-slogan-text { font-size: 12.5px; letter-spacing: .03em; } #home-top-bar#home-top-bar .public-topbar-action { padding: 0 9px; font-size: 15px; } #home-top-bar#home-top-bar .public-topbar-action.public-topbar-phone { font-size: 15px; padding: 0 14px; margin: 0 10px; } #home-top-bar#home-top-bar .public-topbar-action.public-topbar-quote { font-size: 14px; padding: 0 12px; } }
+    @media (max-width: 1199px) { #home-top-bar#home-top-bar .public-topbar-action { padding: 0 7px; } #home-top-bar#home-top-bar .public-topbar-action.public-topbar-phone { margin: 0 6px; padding: 0 12px; } #home-top-bar#home-top-bar .public-topbar-action.public-topbar-quote { margin: 0 4px 0 6px; padding: 0 11px; } }
 
     /* Logo : emblème officiel « Le Joyau » (images/brand/emblem.png) + nom + signature */
     #main-header .ti-header-logo { padding: 0 !important; margin-right: 0; background: transparent !important; border-radius: 0 !important; }
@@ -834,6 +849,10 @@
                 </a>
                 {{-- Offre aux professionnels (B2B) : sans objet pour un client connecté. --}}
                 @unless(auth()->user()?->role === 'visitor')
+                <button type="button" onclick="openContactModal('devis')" class="public-topbar-action public-topbar-quote cursor-pointer">
+                    <i class="fas fa-handshake" aria-hidden="true"></i>
+                    <span>{{ __('Demander un devis') }}</span>
+                </button>
                 <a href="{{ route('prestations.public') }}" class="public-topbar-action">
                     {{ __('Nos prestations') }}
                 </a>
@@ -1375,8 +1394,8 @@
             <div>
                 <span class="ct-label">{{ __('Votre demande concerne') }} <em>{{ __('(facultatif)') }}</em></span>
                 <div class="ct-topics" data-ct-topics>
-                    @foreach([__('Réservation'), __('Devenir prestataire'), __('Partenariat'), __('Signaler une erreur'), __('Autre')] as $topic)
-                        <button type="button">{{ $topic }}</button>
+                    @foreach(['devis' => __('Demande de devis'), 'reservation' => __('Réservation'), 'prestataire' => __('Devenir prestataire'), 'partenariat' => __('Partenariat'), 'erreur' => __('Signaler une erreur'), 'autre' => __('Autre')] as $topicKey => $topic)
+                        <button type="button" data-topic="{{ $topicKey }}">{{ $topic }}</button>
                     @endforeach
                 </div>
             </div>
@@ -1543,9 +1562,11 @@
         syncHeaderScroll();
 
         // Contact modal
-        window.openContactModal = function () {
+        window.openContactModal = function (topic) {
             const el = document.getElementById('contact-modal');
             if (!el) return;
+            // Motif présélectionné (ex. « Demande de devis ») : remplit l'objet de l'e-mail envoyé à l'équipe.
+            if (typeof topic === 'string') el.querySelector('[data-ct-topics] [data-topic="' + topic + '"]')?.click();
             el.classList.remove('hidden');
             el.classList.add('flex', 'items-center', 'justify-center');
             document.body.style.overflow = 'hidden';

@@ -434,7 +434,7 @@
                             @if($item->link_url)
                                 <a href="{{ $item->link_url }}" class="px-card__link">{{ $item->link_label ?: __('En savoir plus') }} →</a>
                             @else
-                                <button type="button" class="px-card__link" onclick="window.openContactModal && window.openContactModal()">{{ __('Demander un devis') }} →</button>
+                                <button type="button" class="px-card__link" onclick="window.openContactModal && window.openContactModal('devis')">{{ __('Demander un devis') }} →</button>
                             @endif
                         </div>
                     </article>
@@ -449,7 +449,7 @@
                         <div class="px-card__body">
                             <h3>{{ $d['title'] }}</h3>
                             <p>{{ $d['text'] }}</p>
-                            <button type="button" class="px-card__link" onclick="window.openContactModal && window.openContactModal()">{{ __('Demander un devis') }} →</button>
+                            <button type="button" class="px-card__link" onclick="window.openContactModal && window.openContactModal('devis')">{{ __('Demander un devis') }} →</button>
                         </div>
                     </article>
                 @endforeach
@@ -620,7 +620,7 @@
             <h2 id="px-cta-title">{{ __('Prêt à accueillir') }}<br>{{ __('plus de') }} <em>{{ __('visiteurs ?') }}</em></h2>
             <p>{{ __('Rejoignez dès maintenant le réseau des prestataires de Trésors d\'Ivoire.') }}</p>
             <div class="px-cta__btns">
-                <button type="button" class="px-btn px-btn--orange" onclick="window.openContactModal && window.openContactModal()"><i class="fas fa-handshake" aria-hidden="true"></i>{{ __('Demander un devis') }}</button>
+                <button type="button" class="px-btn px-btn--orange" onclick="window.openContactModal && window.openContactModal('devis')"><i class="fas fa-handshake" aria-hidden="true"></i>{{ __('Demander un devis') }}</button>
                 <a href="{{ route('register') }}" class="px-btn px-btn--white-line"><i class="fas fa-user-plus" aria-hidden="true"></i>{{ __('Créer mon compte pro') }}</a>
             </div>
         </section>
